@@ -26,9 +26,8 @@ export const ASSESS = [
   { id: 'vq-4546', mp: 2, date: '2026-11-16', kind: 'vq', title: 'Vocab quiz · 45–46', lessons: [45, 46] },
   { id: 't-1118', mp: 2, date: '2026-11-18', kind: 'test', title: 'Test', lessons: range(42, 48), topics: ['decl', 'pres', 'perf', 'perfp', 'subj', 'clause'], covers: 'Vocabulary, noun and verb forms, identifying subjunctive clauses, review sentences 38–41', guess: 'Vocab assumed to be 42–48, the quizzes since the last test.' },
   { id: 'map-1123', mp: 2, date: '2026-11-23', kind: 'map', title: 'Map quiz', lessons: [], covers: 'The Hellenistic world (study the map handout)' },
-  { id: 'q-1201', mp: 2, date: '2026-12-01', kind: 'quiz', title: 'Subjunctive quiz', lessons: [45, 46, 47, 48], topics: ['subj', 'clause', 'seq'], covers: 'Subjunctive forms, ut clauses, sequence of tenses' },
   { id: 'vq-49', mp: 2, date: '2026-12-03', kind: 'vq', title: 'Vocab quiz · 49', lessons: [49] },
-  { id: 't-1207', mp: 2, date: '2026-12-07', kind: 'test', title: 'Test', lessons: range(42, 49), topics: ['subj', 'clause', 'seq', 'part'], covers: 'Ut clauses, sequence of tenses, cum clauses, indirect questions', guess: 'Scope assumed from the unit: Lessons 42–49 and the clause work.' },
+  { id: 't-1207', mp: 2, date: '2026-12-07', kind: 'test', title: 'Test', lessons: range(42, 49), topics: ['subj', 'clause', 'seq', 'part'], covers: 'Vocabulary (lexical meaning), form review, sentences, use of the subjunctive: ut clauses, cum clauses, indirect questions, sequence of tenses', guess: 'Vocab assumed to be 42–49, the quizzes since the last test.' },
 ];
 export const KIND_NAME = { vq: 'Vocab quiz', gq: 'Grammar quiz', test: 'Test', quiz: 'Quiz', map: 'Map quiz' };
 
