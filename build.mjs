@@ -38,6 +38,9 @@ const page = `<!doctype html>
 <body>
 <div id="root"></div>
 <noscript>Jenney's Latin Hub needs JavaScript.</noscript>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
 <script>${js}</script>
 </body>
 </html>

@@ -74,10 +74,18 @@ function Sox() {
 }
 
 function SaveLine() {
-  const s = store.status();
-  const map = { saved: [Check, 'Saved to your account'], saving: [Cloud, 'Saving…'], error: [CloudOff, 'Couldn’t reach your account. Saved here.'], local: [CloudOff, 'Saved in this browser'] };
+  const s = store.status(), who = store.account() || 'your account';
+  const map = { saved: [Check, 'Synced to ' + who], saving: [Cloud, 'Syncing…'], error: [CloudOff, 'Couldn’t reach ' + who + '. Saved here.'], local: [CloudOff, 'Saved in this browser only'] };
   const [Icon, text] = map[s] || map.local;
-  return <p className="flex items-center gap-1.5 px-1 text-xs text-muted"><Icon size={13} className={s === 'saved' ? 'text-good' : ''} />{text}</p>;
+  const btn = 'px-1 text-left text-xs font-semibold text-accent hover:underline';
+  return (
+    <>
+      <p className="flex items-center gap-1.5 px-1 text-xs text-muted"><Icon size={13} className={s === 'saved' ? 'text-good' : ''} />{text}</p>
+      {store.canSignIn() && (store.account()
+        ? <button type="button" title={store.email()} onClick={() => { if (confirm('Sign out? Your progress stays saved in your Google account and in this browser.')) store.signOut(); }} className={btn}>Sign out</button>
+        : <button type="button" onClick={() => store.signIn()} className={btn}>Sign in with Google to sync</button>)}
+    </>
+  );
 }
 
 function BackupLink({ go }) {

@@ -50,6 +50,36 @@ export function ensureV2(d) {
   return d;
 }
 
+/* ---------- merging two devices' copies of a document ---------- */
+const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+// How much has happened to a record: a word card's last review, a grammar topic's answers, a count.
+const weight = (x) => (typeof x.last === 'number' && x.S != null ? x.last : typeof x.r === 'number' && typeof x.w === 'number' ? x.r + x.w : typeof x.n === 'number' ? x.n : null);
+function mergeIn(n, o, key) {
+  const out = { ...o, ...n };
+  Object.keys(o).forEach((k) => {
+    if (!(k in n)) return;
+    const x = n[k], y = o[k];
+    if (key === 'days' && typeof x === 'number' && typeof y === 'number') out[k] = Math.max(x, y);
+    else if (isObj(x) && isObj(y)) { const wx = weight(x), wy = weight(y); out[k] = wx != null && wy != null ? (wy > wx ? y : x) : mergeIn(x, y, k); }
+  });
+  return out;
+}
+// Keeps everything either copy has: per word the latest review, per topic/day the bigger count;
+// settings, lists and anything else come from the copy saved last.
+// shortcut: something deleted on one device comes back from the other; fine while nothing important is deleted.
+export function mergeDoc(a, b) {
+  a = a || {}; b = b || {};
+  return (b.t || 0) > (a.t || 0) ? mergeIn(b, a, '') : mergeIn(a, b, '');
+}
+function normalize(name, d) {
+  if (SET_DOC(name)) ensureV2(d);
+  if (name === 'hub') Object.assign(d, { days: d.days || {}, mistakes: d.mistakes || [], cards: d.cards || {}, mocks: d.mocks || [], quizDate: d.quizDate || null });
+  if (name === 'grammar') Object.assign(d, { stats: d.stats || {}, topics: d.topics || null, mode: d.mode || 'one' });
+  return d;
+}
+const FIREBASE = { apiKey: 'AIzaSyDMjLl65Jf0YLra4TQk3GaW8lssjdGcujQ', authDomain: 'study-hubs-shxba.firebaseapp.com', projectId: 'study-hubs-shxba', storageBucket: 'study-hubs-shxba.firebasestorage.app', messagingSenderId: '716443763660', appId: '1:716443763660:web:6a0322f9d2537806549369' };
+const inClaude = () => !!(typeof window !== 'undefined' && window.claude && window.claude.use);
+
 /* ---------- backup files: one JSON with every document ---------- */
 export const BACKUP_APP = 'jenneys-latin-hub';
 export const DOC_LABEL = { earlier: 'Lessons 42–44 words', l45: 'Lessons 45–46 words', lessons: 'Every other lesson', grammar: 'Grammar scores', hub: 'Days, mistakes, mocks' };
@@ -75,24 +105,38 @@ export function createStore() {
   let version = 0;
 
   Object.keys(DOCS).forEach((name) => {
-    docs[name] = localDoc(name) || {};
-    if (SET_DOC(name)) ensureV2(docs[name]);
-    if (name === 'hub') Object.assign(docs.hub, { days: docs.hub.days || {}, mistakes: docs.hub.mistakes || [], cards: docs.hub.cards || {}, mocks: docs.hub.mocks || [], quizDate: docs.hub.quizDate || null });
-    if (name === 'grammar') Object.assign(docs.grammar, { stats: docs.grammar.stats || {}, topics: docs.grammar.topics || null, mode: docs.grammar.mode || 'one' });
+    docs[name] = normalize(name, localDoc(name) || {});
   });
 
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* not available */ }
 
   const notify = () => { version++; listeners.forEach((fn) => fn(version)); };
 
+  let cloudName = '', fbUser = null;
+  const chain = {};
+  // Pull the account's copy, merge it with this browser's, save the result in both places.
+  function sync(name) {
+    if (!cloud) return Promise.resolve();
+    const ref = cloud.doc(name);
+    status = 'saving';
+    chain[name] = (chain[name] || Promise.resolve()).then(async () => {
+      const snap = await ref.get();
+      const remote = snap.exists ? snap.data() : null;
+      const m = normalize(name, mergeDoc(docs[name], remote));
+      if (JSON.stringify(m) !== JSON.stringify(docs[name])) { docs[name] = m; lsSet(MIRROR(name), m); }
+      if (!remote || JSON.stringify(m) !== JSON.stringify(remote)) await ref.set(clone(m));
+      status = 'saved';
+    }).catch(() => { status = 'error'; }).then(notify);
+    return chain[name];
+  }
+  const syncAll = () => Promise.all(Object.keys(DOCS).map(sync));
+
   function persist(name) {
     lsSet(MIRROR(name), docs[name]);
     if (!cloud) return;
     status = 'saving';
     clearTimeout(timers[name]);
-    timers[name] = setTimeout(() => {
-      cloud.doc(name).set(clone(docs[name])).then(() => { status = 'saved'; notify(); }, () => { status = 'error'; notify(); });
-    }, 600);
+    timers[name] = setTimeout(() => { timers[name] = 0; sync(name); }, 1500);
   }
 
   const api = {
@@ -137,38 +181,42 @@ export function createStore() {
       return any;
     },
     hasUndo() { return Object.keys(DOCS).some((n) => lsRaw('jlv2-undo:' + n)); },
-    flush() { Object.keys(timers).forEach((n) => { if (timers[n]) { clearTimeout(timers[n]); if (cloud) cloud.doc(n).set(clone(docs[n])); } }); },
+    flush() { Object.keys(timers).forEach((n) => { if (timers[n]) { clearTimeout(timers[n]); timers[n] = 0; sync(n); } }); },
+    // Who progress syncs to: 'your Claude account', 'your Google account', or '' (this browser only).
+    account: () => cloudName,
+    email: () => (fbUser && fbUser.email) || '',
+    canSignIn: () => !inClaude() && typeof window !== 'undefined' && !!window.firebase,
+    signIn() {
+      return window.firebase.auth().signInWithPopup(new window.firebase.auth.GoogleAuthProvider()).catch((e) => {
+        if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') alert('Sign-in didn’t work: ' + (e.message || e.code));
+      });
+    },
+    signOut() { return window.firebase.auth().signOut(); },
     async connect() {
-      try {
-        if (!window.claude || !window.claude.use) return;
-        const db = await window.claude.use('db');
-        const user = await window.claude.use('user');
-        if (!db || !user) return;
-        const uid = await user.id();
-        if (!uid) return;
-        const refs = {};
-        Object.keys(DOCS).forEach((n) => { refs[n] = db.doc('data/users/' + uid + '/' + DOCS[n].doc); });
-        const snaps = await Promise.all(Object.keys(DOCS).map((n) => refs[n].get().then((s) => [n, s.exists ? s.data() : null])));
-        cloud = { doc: (n) => refs[n] };
-        snaps.forEach(([n, remote]) => {
-          const local = docs[n];
-          if (remote && (remote.t || 0) >= (local.t || 0)) {
-            docs[n] = clone(remote);
-            if (SET_DOC(n)) ensureV2(docs[n]);
-            if (n === 'hub') Object.assign(docs.hub, { days: docs.hub.days || {}, mistakes: docs.hub.mistakes || [], cards: docs.hub.cards || {}, mocks: docs.hub.mocks || [], quizDate: docs.hub.quizDate || null });
-            if (n === 'grammar') Object.assign(docs.grammar, { stats: docs.grammar.stats || {}, mode: docs.grammar.mode || 'one' });
-            lsSet(MIRROR(n), docs[n]);
-          } else if (local.t) {
-            // This browser is newer: keep any account-only fields, then save.
-            if (remote) docs[n] = Object.assign(clone(remote), local);
-            persist(n);
-          }
-        });
-        status = 'saved';
-        notify();
-      } catch (e) { status = 'local'; notify(); }
+      if (inClaude()) {
+        try {
+          const db = await window.claude.use('db');
+          const user = await window.claude.use('user');
+          if (!db || !user) return;
+          const uid = await user.id();
+          if (!uid) return;
+          cloud = { doc: (n) => db.doc('data/users/' + uid + '/' + DOCS[n].doc) };
+          cloudName = 'your Claude account';
+          await syncAll();
+        } catch (e) { status = 'local'; notify(); }
+        return;
+      }
+      const fb = typeof window !== 'undefined' && window.firebase;
+      if (!fb) return; // offline or blocked: this browser still saves
+      if (!fb.apps.length) fb.initializeApp(FIREBASE);
+      fb.auth().onAuthStateChanged((u) => {
+        fbUser = u;
+        if (u) { cloud = { doc: (n) => fb.firestore().doc('users/' + u.uid + '/latin/' + DOCS[n].doc) }; cloudName = 'your Google account'; syncAll(); }
+        else { cloud = null; cloudName = ''; status = 'local'; notify(); }
+      });
     },
   };
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') api.flush(); });
+  // Leaving the tab sends what's pending; coming back picks up other devices.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') api.flush(); else if (cloud) syncAll(); });
   return api;
 }
