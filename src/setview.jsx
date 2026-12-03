@@ -200,7 +200,8 @@ function Meet({ store, setOf, chunk, i, onI, onNext, onKnow }) {
             </div>
             <form noValidate autoComplete="off" onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex flex-col gap-3 border-t border-line px-6 py-6 sm:px-8">
               <p className="text-[15px] text-muted">Copy it out once, saying it aloud (optional, but it helps). Press Enter for the next word.</p>
-              <div className="grid gap-3 sm:grid-cols-2">
+              {/* One field per row: a verb's four principal parts don't fit in half the width. */}
+              <div className="grid gap-3">
                 <Field id="meet-la" label="Latin, with the gender" placeholder={entryText(card)} value={la} onChange={(e) => setLa(e.target.value)}
                   state={laOk ? 'ok' : laBad ? 'bad' : null} gold={entryText(card)} typed={la} />
                 <Field id="meet-en" lang="en" label="Every meaning" placeholder={card.meaning} value={en} onChange={(e) => setEn(e.target.value)} state={enOk ? 'ok' : null} />
