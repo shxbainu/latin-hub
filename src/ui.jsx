@@ -87,17 +87,26 @@ export function DrawCheck({ size = 22, className }) {
   );
 }
 
+// One letter as the grader sees it: no macrons, lower case, j = i.
+const letterKey = (ch) => ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace('j', 'i');
+// Which letters of gold differ from typed. Only letters count, so a missing comma or macron doesn't light up the whole answer.
+export function diffLetters(gold, typed) {
+  const gi = [], gk = [];
+  String(gold).split('').forEach((ch, i) => { const k = letterKey(ch); if (/^[a-z]$/.test(k)) { gi.push(i); gk.push(k); } });
+  const tk = String(typed || '').split('').map(letterKey).filter((k) => /^[a-z]$/.test(k));
+  if (!tk.length) return new Set();
+  let p = 0; while (p < gk.length && p < tk.length && gk[p] === tk[p]) p++;
+  let s = 0; while (s < gk.length - p && s < tk.length - p && gk[gk.length - 1 - s] === tk[tk.length - 1 - s]) s++;
+  return new Set(gi.slice(p, gk.length - s));
+}
+
 // The correct answer types itself in; letters that differ from what you wrote are highlighted.
 export function Diff({ gold, typed, className }) {
-  const g = String(gold), t = String(typed || '').trim().toLowerCase();
-  const gl = g.toLowerCase();
-  let p = 0; while (p < gl.length && p < t.length && gl[p] === t[p]) p++;
-  let s = 0; while (s < gl.length - p && s < t.length - p && gl[gl.length - 1 - s] === t[t.length - 1 - s]) s++;
-  const lo = t ? p : -1, hi = t ? gl.length - s : -1;
+  const g = String(gold), on = diffLetters(g, typed);
   return (
     <motion.span className={cx('inline-flex flex-wrap', className)} initial="h" animate="v" variants={{ v: { transition: { staggerChildren: 0.028 } } }} aria-label={g}>
       {g.split('').map((ch, i) => {
-        const diff = i >= lo && i < hi;
+        const diff = on.has(i);
         return (
           <motion.span key={i} aria-hidden="true" variants={{ h: { opacity: 0, y: 6 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.22, ease: EASE }}
             className={cx(ch === ' ' ? 'w-[0.3em]' : '', diff && 'rounded-[4px] bg-hl px-[1px]')}>{ch}</motion.span>

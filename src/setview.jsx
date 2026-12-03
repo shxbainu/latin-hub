@@ -165,43 +165,93 @@ function Meet({ store, setOf, chunk, i, onI, onNext, onKnow }) {
   const squash = (s) => normLatin(s).replace(/\s+/g, '');
   const laOk = squash(la) === squash(entryText(card));
   const enOk = glosses(card.meaning).every((x) => String(en).split(/[;,\/]/).map(normEn).includes(x));
-  const next = () => { setLa(''); setEn(''); if (i < chunk.length - 1) onI(i + 1); else onNext(); };
+  // A wrong copy-out isn't skipped silently: the first Enter shows which letters differ, the second moves on.
+  const [checked, setChecked] = useState(false);
+  const laBad = checked && la.trim() !== '' && !laOk;
+  const next = () => { setLa(''); setEn(''); setChecked(false); if (i < chunk.length - 1) onI(i + 1); else onNext(); };
+  const submit = () => { if (la.trim() && !laOk && !checked) setChecked(true); else next(); };
+  const wash = { f: 'from-gf/15', m: 'from-gm/15', n: 'from-gn/15' }[g] || 'from-accent-soft';
+  const gText = { f: 'text-gf', m: 'text-gm', n: 'text-gn' }[g];
   return (
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div key={card.id} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.3, ease: EASE }}>
-        <Panel className="flex flex-col gap-5 p-6 sm:p-7">
-          <div className="flex flex-wrap gap-2">
-            <Chip tone="accent">New word {i + 1} of {chunk.length}</Chip>
-            <Chip>{set.title}</Chip>
-            <Chip>{POS[card.pos] || 'word'}</Chip>
-            {card.note && <Chip>{card.note}</Chip>}
-          </div>
-          <div className="flex flex-col gap-2">
-            <span lang="la" className="font-serif text-[clamp(48px,10vw,72px)] font-medium leading-none">{card.forms[0]}</span>
-            {entryRest(card) && <span lang="la" className="flex items-center gap-2 font-serif text-2xl text-muted"><GenderDot g={g} className="h-2.5 w-2.5" />{entryRest(card)}</span>}
-            <span className="mt-2 text-[28px] font-semibold tracking-tight">{card.meaning}</span>
-          </div>
-          {r3 && (
-            <p className="text-[15px] text-muted"><span className="font-serif text-base text-ink" lang="la">{r3.rule.end}</span> → usually {GNAME[r3.rule.g]}{!r3.ok && <strong className="text-bad"> · {r3.note || 'exception'}</strong>}</p>
-          )}
-          {hook && <div className="flex items-start gap-3 rounded-xl bg-hl/40 px-4 py-3"><Lightbulb size={18} className="mt-0.5 shrink-0" /><p className="text-[15px] leading-relaxed">{hook}</p></div>}
-          <form noValidate autoComplete="off" onSubmit={(e) => { e.preventDefault(); next(); }} className="flex flex-col gap-3">
-            <p className="text-sm text-muted">Copy it out once, saying it aloud (optional, but it helps). Press Enter for the next word.</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field id="meet-la" label="Latin, with the gender" placeholder={entryText(card)} value={la} onChange={(e) => setLa(e.target.value)} state={laOk ? 'ok' : null} />
-              <Field id="meet-en" lang="en" label="Every meaning" placeholder={card.meaning} value={en} onChange={(e) => setEn(e.target.value)} state={enOk ? 'ok' : null} />
+        <Panel className="grid overflow-hidden lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]">
+          <div className="flex min-w-0 flex-col">
+            <div className={cx('flex flex-col gap-4 bg-gradient-to-br to-transparent px-6 pb-6 pt-6 sm:px-8 sm:pt-7', wash)}>
+              <div className="flex flex-wrap gap-2">
+                <Chip tone="accent">New word {i + 1} of {chunk.length}</Chip>
+                <Chip>{set.title}</Chip>
+                <Chip>{POS[card.pos] || 'word'}</Chip>
+                {card.note && <Chip>{card.note}</Chip>}
+              </div>
+              <div className="flex flex-col gap-2">
+                <motion.span lang="la" aria-label={card.forms[0]} className="flex flex-wrap font-serif text-[clamp(52px,10vw,84px)] font-medium leading-none"
+                  initial="h" animate="v" variants={{ v: { transition: { staggerChildren: 0.035 } } }}>
+                  {card.forms[0].split('').map((ch, k) => (
+                    <motion.span key={k} aria-hidden="true" variants={{ h: { opacity: 0, y: 14 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.4, ease: EASE }}>{ch}</motion.span>
+                  ))}
+                </motion.span>
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  {entryRest(card) && <span lang="la" className="flex items-center gap-2 font-serif text-2xl text-muted"><GenderDot g={g} className="h-2.5 w-2.5" />{entryRest(card)}</span>}
+                  {g && <span className={cx('text-[15px] font-semibold', gText)}>{GNAME[g]}</span>}
+                </span>
+                <motion.span className="mt-2 text-[28px] font-semibold tracking-tight" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25, duration: 0.4, ease: EASE }}>{card.meaning}</motion.span>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Btn variant="primary" type="submit">{i < chunk.length - 1 ? 'Next word' : 'Match them up'} <ArrowRight size={16} /></Btn>
-              {i > 0 && <Btn onClick={() => onI(i - 1)}>Back</Btn>}
-              <Btn variant="ghost" onClick={() => onKnow(card)}>I already know this</Btn>
+            <form noValidate autoComplete="off" onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex flex-col gap-3 border-t border-line px-6 py-6 sm:px-8">
+              <p className="text-[15px] text-muted">Copy it out once, saying it aloud (optional, but it helps). Press Enter for the next word.</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field id="meet-la" label="Latin, with the gender" placeholder={entryText(card)} value={la} onChange={(e) => setLa(e.target.value)}
+                  state={laOk ? 'ok' : laBad ? 'bad' : null} gold={entryText(card)} typed={la} />
+                <Field id="meet-en" lang="en" label="Every meaning" placeholder={card.meaning} value={en} onChange={(e) => setEn(e.target.value)} state={enOk ? 'ok' : null} />
+              </div>
+              <AnimatePresence initial={false}>
+                {laBad && <motion.p key="bad" {...FADE} className="text-[15px] text-bad">Not quite: the highlighted letters are different. Fix them, or press Enter again to move on.</motion.p>}
+                {laOk && enOk && <motion.p key="ok" {...FADE} className="flex items-center gap-2 text-[15px] font-semibold text-good"><DrawCheck size={18} />Copied exactly. Enter for the next word.</motion.p>}
+              </AnimatePresence>
+              <div className="flex flex-wrap gap-2.5">
+                <Btn variant="primary" type="submit">{i < chunk.length - 1 ? 'Next word' : 'Match them up'} <ArrowRight size={16} /></Btn>
+                {i > 0 && <Btn onClick={() => { setChecked(false); onI(i - 1); }}>Back</Btn>}
+                <Btn variant="ghost" onClick={() => onKnow(card)}>I already know this</Btn>
+              </div>
+            </form>
+          </div>
+          <aside className="flex flex-col gap-4 border-t border-line bg-sunken/60 px-6 py-6 sm:px-7 lg:border-l lg:border-t-0">
+            {hook && (
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.35, ease: EASE }} className="flex flex-col gap-2 rounded-xl bg-hl/45 px-4 py-3.5">
+                <span className="flex items-center gap-2 text-[13px] font-semibold text-ink"><Lightbulb size={16} />Memory hook</span>
+                <p className="text-[15px] leading-relaxed">{hook}</p>
+              </motion.div>
+            )}
+            {r3 && (
+              <div className="flex flex-col gap-1 rounded-xl border border-line bg-surface px-4 py-3.5">
+                <span className="text-[13px] font-semibold text-muted">Gender rule</span>
+                <p className="text-[15px]"><span className="font-serif text-lg" lang="la">{r3.rule.end}</span> → usually {GNAME[r3.rule.g]}{!r3.ok && <strong className="text-bad"> · {r3.note || 'exception'}</strong>}</p>
+              </div>
+            )}
+            <div className="flex flex-col gap-2">
+              <span className="text-[13px] font-semibold text-muted">This group</span>
+              <ol className="flex flex-col gap-1.5">
+                {chunk.map((c, k) => (
+                  <li key={c.id}>
+                    <button type="button" onClick={() => { setChecked(false); onI(k); }} aria-current={k === i ? 'step' : undefined}
+                      className={cx('flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors', k === i ? 'bg-surface shadow-sm ring-1 ring-accent/40' : 'hover:bg-surface/70')}>
+                      <span className={cx('flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold tabular', k < i ? 'bg-good text-white' : k === i ? 'bg-accent text-accent-ink' : 'bg-line text-muted')}>
+                        {k < i ? <Check size={14} strokeWidth={3} /> : k + 1}
+                      </span>
+                      <span lang="la" className={cx('flex items-center gap-2 font-serif text-lg', k > i && 'text-muted')}><GenderDot g={genderClass(c.gender)} />{c.forms[0]}</span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
             </div>
-          </form>
+          </aside>
         </Panel>
       </motion.div>
     </AnimatePresence>
   );
 }
+const FADE = { initial: { opacity: 0, height: 0 }, animate: { opacity: 1, height: 'auto' }, exit: { opacity: 0, height: 0 }, transition: { duration: 0.22, ease: EASE } };
 
 function Match({ chunk, onMiss, onDone, onBack }) {
   const [left] = useState(() => shuffle(chunk));
