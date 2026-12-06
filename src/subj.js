@@ -6,7 +6,8 @@ import { G, G_RULE, SETS, verbOf, pick, gCheck } from './model.js';
 export const SUBJ_TENSES = [['all', 'All'], ['spres', 'Present'], ['simpf', 'Imperfect'], ['sperf', 'Perfect'], ['splup', 'Pluperfect']];
 export const SUBJ_VOICES = [['both', 'Both'], ['a', 'Active'], ['p', 'Passive']];
 export const SUBJ_VERBS = [['all', 'All verbs'], ['core', 'Common verbs'], ['irr', 'Irregulars only']];
-export const SUBJ_DEFAULT = { tense: 'all', voice: 'both', verbs: 'all' };
+export const SUBJ_FORMS = [['subj', 'Subjunctive'], ['part', 'Participles'], ['both', 'Both']];
+export const SUBJ_DEFAULT = { form: 'subj', tense: 'all', voice: 'both', verbs: 'all' };
 const T4 = ['spres', 'simpf', 'sperf', 'splup'];
 
 /* ---------- irregular verbs ---------- */
@@ -116,8 +117,31 @@ export function lessonVerbs() {
 
 /* ---------- questions ---------- */
 export function formsOf(v, tk) { return v.irr ? v.t[tk] || null : G.TENSES[tk].build(v); }
+const PART_RULE = {
+  pap: 'Present active participle (-ing): present stem + ns. 1st -ans, 2nd and 3rd -ens, 3rd -io and 4th -iens (vocans, monens, regens, capiens, audiens). Genitive -ntis.',
+  ppp: 'Perfect passive participle (having been ___ed): the 4th principal part with -us, -a, -um (vocatus, monitus, rectus, captus, auditus).',
+  fap: 'Future active participle (about to ___): the 4th principal part minus -um, plus -urus, -a, -um (vocaturus, moniturus, recturus).',
+};
+// Participle question: one verb, one of its participles, nominative singular masculine.
+export function partQ(cfg, last) {
+  const pool = (cfg.verbs === 'core' || cfg.verbs === 'irr' ? G.VERBS : lessonVerbs()).filter((v) => /um$/.test(v.p[3] || ''));
+  let v = pick(pool);
+  for (let i = 0; i < 20 && last && v.id === last; i++) v = pick(pool);
+  const list = G.participles(v), one = pick(list);
+  return {
+    topic: 'part', part: true, verb: v, key: one.key, head: v.p[0], parts: v.p.filter(Boolean).join(', '), meaning: v.m,
+    conj: G.CONJ_NAME[v.k], ask: one.label + ' participle', cell: one.cell, full: list.map((x) => x.cell), list, rule: PART_RULE[one.key], irr: false,
+  };
+}
+// Typed a different participle of the same verb?
+export function diagnosePart(q, typed) {
+  const hit = q.list.find((x) => x.key !== q.key && gCheck(x.cell, typed));
+  return hit ? { cat: 'tense', msg: 'That is the ' + hit.label + ' participle (' + hit.cell.gold + ').' } : null;
+}
+
 export function subjQ(cfg, last) {
   const c = { ...SUBJ_DEFAULT, ...cfg };
+  if (c.form === 'part' || (c.form === 'both' && Math.random() < 0.5)) return partQ(c, last);
   const tenses = c.tense === 'all' ? T4 : [c.tense];
   const voices = c.voice === 'both' ? ['a', 'p'] : [c.voice];
   let v = null, tk = null;

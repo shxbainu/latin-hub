@@ -1,5 +1,5 @@
 import { G, gCheck } from '../src/model.js';
-import { IRREG, lessonVerbs, subjQ, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
+import { IRREG, lessonVerbs, subjQ, partQ, diagnosePart, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
 let bad = 0; const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const find = (id, tk, i) => IRREG.find((v) => v.id === id).t[tk][i];
 const gold = (id, tk) => IRREG.find((v) => v.id === id).t[tk].map((c) => c.gold).join(' ');
@@ -88,4 +88,20 @@ const lastCheck = new Set(); for (let i = 0; i < 100; i++) lastCheck.add(subjQ({
 eq(lastCheck.has(true), false, 'no immediate repeat');
 IRR_GUIDE_ORDER.forEach((id) => { const g = irregGuide(id); if (!g || g.rows.length < 4) { bad++; console.log('FAIL guide', id); } });
 console.log(pool.map((v) => v.p[0] + ' ' + v.k).join(', '));
+// participles
+const partsOf = (id) => { const q = { verbs: 'core' }; for (let i = 0; i < 500; i++) { const x = partQ(q, null); if (x.head === id) return x.list.map((p) => p.cell.gold).join(' '); } return null; };
+eq(partsOf('laudo'), 'laudans laudatus laudaturus', 'laudo participles');
+eq(partsOf('moneo'), 'monens monitus moniturus', 'moneo participles');
+eq(partsOf('rego'), 'regens rectus recturus', 'rego participles');
+eq(partsOf('capio'), 'capiens captus capturus', 'capio participles');
+eq(partsOf('audio'), 'audiens auditus auditurus', 'audio participles');
+for (let i = 0; i < 2000; i++) {
+  const q = partQ({ verbs: 'all' }, null);
+  if (!q.cell || !/(ns|us)$/.test(q.cell.gold) || !gCheck(q.cell, q.cell.gold) || q.full.length < 1) { bad++; console.log('FAIL participle', q.head, q.key, q.cell && q.cell.gold); break; }
+  if (q.key !== 'pap' && !q.cell.gold.startsWith(q.verb.p[3].slice(0, -2))) { bad++; console.log('FAIL participle stem', q.head, q.cell.gold); break; }
+}
+only({ form: 'part', verbs: 'all' }, (q) => q.part, 'participles only');
+let mixed = { part: 0, subj: 0 }; for (let i = 0; i < 400; i++) mixed[subjQ({ form: 'both' }, null).part ? 'part' : 'subj']++;
+eq(mixed.part > 100 && mixed.subj > 100, true, 'both mixes');
+{ const q = partQ({ verbs: 'core' }, null); const other = q.list.find((x) => x.key !== q.key); if (other) eq(!!diagnosePart(q, other.cell.gold), true, 'diagnose other participle'); }
 if (bad) console.log('FAILS', bad); else console.log('subj ok');

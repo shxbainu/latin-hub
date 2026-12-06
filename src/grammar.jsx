@@ -71,7 +71,7 @@ export function Grammar({ store, initialTopic, initialTab }) {
           <p className="text-[13px] font-semibold uppercase tracking-wider text-accent">Forms & paradigms · every answer shows its rule</p>
           <h1 className="font-serif text-[40px] font-medium leading-none tracking-tight">Grammar</h1>
         </div>
-        <Tabs id="gram" value={tab} onChange={goTab} tabs={[['drill', run ? 'Drill ●' : 'Drill'], ['subj', 'Subjunctive'], ['ref', 'Guides']]} />
+        <Tabs id="gram" value={tab} onChange={goTab} tabs={[['drill', run ? 'Drill ●' : 'Drill'], ['subj', 'Subjunctive & participles'], ['ref', 'Guides']]} />
       </header>
 
       <div className={show('drill')}>
