@@ -286,31 +286,21 @@ const GUIDES = {
     <Table head={['main verb', 'same time / after', 'before']} rows={[['present, future', 'present subj.', 'perfect subj.'], ['past', 'imperfect subj.', 'pluperfect subj.']]} />
   ) },
   vcase: { title: 'Which case does the verb take?', rows: [
-    ['The idea', 'Most verbs put their object in the accusative. A few take the dative or the ablative instead, so “him” can be ei, not eum. Learn these as verb + case, like a preposition.'],
-    ['Dative trick', 'Turn the English into “be ___ TO someone”: noceo = be harmful to, pareo = be obedient to, placeo = be pleasing to, parco = be merciful to, credo = give trust to, resisto = stand up to.'],
-    ['Dative verbs', 'credo, confido, noceo, parco, pareo, placeo, resisto, studeo, desum, praesum.'],
-    ['Orders', 'impero, mando, persuadeo + dative · rogo, oro + accusative · postulo, quaero + ab / ex + ablative.'],
-    ['Two objects', 'praeficio: the person in accusative, the thing in dative (Labienum legioni praefecit).'],
-    ['Ablative verbs', 'utor (use) and potior (get possession of) are deponents + ablative. Think “I help myself BY MEANS OF swords”: gladiis utor.'],
-    ['Either way', 'appropinquo + dative or ad + accusative. consulo + accusative = consult, + dative = look out for. bellum infero + dative = make war on.'],
-    ['When you translate', 'A dative or ablative right next to one of these verbs is its object: translate it as a plain English object (“obey the general”, not “obey to the general”).'],
+    ['The idea', 'Most verbs put the person in the accusative (eum = him). The ordering verbs in Lessons 44–49 don’t all do that, so learn each one as verb + case.'],
+    ['Dative', 'impero, mando, persuadeo. Think “give an order TO someone”: militibus imperavit = he gave an order to the soldiers.'],
+    ['Accusative', 'rogo, oro. Asking and begging work like English: eum rogavit = he asked him.'],
+    ['ab / ex + ablative', 'postulo, quaero. You demand or seek something FROM someone: ab eo postulavit = he demanded from him.'],
+    ['What follows', 'The first six + ut / ne + subjunctive (indirect command). quaero + a question word + subjunctive (indirect question).'],
+    ['When you translate', 'The dative is just the English object: “he persuaded him”, not “he persuaded to him”.'],
   ], Body: () => (
-    <Table head={['verb', 'takes', 'Latin', 'English']} rows={[
-      ['noceo', 'dative', 'Hostes nobis nocent.', 'The enemy harms us.'],
-      ['pareo', 'dative', 'Milites duci parent.', 'The soldiers obey the general.'],
-      ['credo', 'dative', 'Mihi crede.', 'Believe me.'],
-      ['parco', 'dative', 'Captivis pepercit.', 'He spared the prisoners.'],
-      ['placeo', 'dative', 'Consilium Caesari placuit.', 'The plan pleased Caesar.'],
-      ['resisto', 'dative', 'Hostibus restiterunt.', 'They resisted the enemy.'],
-      ['studeo', 'dative', 'Litteris student.', 'They are eager for learning.'],
-      ['praesum', 'dative', 'Labienus legioni praeerat.', 'Labienus was in command of the legion.'],
-      ['persuadeo', 'dative', 'Ei persuasit ut veniret.', 'He persuaded him to come.'],
+    <Table head={['verb', 'person in', 'Latin', 'English']} rows={[
       ['impero', 'dative', 'Militibus imperavit ut pugnarent.', 'He ordered the soldiers to fight.'],
+      ['mando', 'dative', 'Legato mandavit ne discederet.', 'He ordered the lieutenant not to leave.'],
+      ['persuadeo', 'dative', 'Ei persuasit ut veniret.', 'He persuaded him to come.'],
       ['rogo', 'accusative', 'Eum rogavit ut veniret.', 'He asked him to come.'],
-      ['praeficio', 'acc. + dat.', 'Labienum legioni praefecit.', 'He put Labienus in command of the legion.'],
-      ['utor', 'ablative', 'Gladiis utuntur.', 'They use swords.'],
-      ['potior', 'ablative', 'Castris potiti sunt.', 'They got possession of the camp.'],
-      ['appropinquo', 'dat. or ad + acc.', 'Urbi (ad urbem) appropinquant.', 'They approach the city.'],
+      ['oro', 'accusative', 'Caesarem oraverunt ne oppidum deleret.', 'They begged Caesar not to destroy the town.'],
+      ['postulo', 'ab + ablative', 'Ab eis postulavit ut obsides darent.', 'He demanded of them that they give hostages.'],
+      ['quaero', 'ex / ab + ablative', 'Ex captivis quaesivit cur venissent.', 'He asked the prisoners why they had come.'],
     ]} />
   ) },
 };
