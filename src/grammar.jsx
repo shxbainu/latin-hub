@@ -16,9 +16,7 @@ export const GROUPS = [
 ];
 
 const SUBJ_ID = 'subj';
-const NAME_HERE = { subj: 'Subjunctive forms', vcase: 'Verbs & their cases' };
-// Guides with no drill of their own.
-const GUIDE_GROUPS = GROUPS.concat([['V', 'Verbs & cases', ['vcase']]]);
+const NAME_HERE = { subj: 'Subjunctive forms' };
 const LABEL = (id) => NAME_HERE[id] || TNAME[id];
 
 // A tick-box tile: tap to add a topic to the drill. The bar is the score over the last 20 answers.
@@ -272,26 +270,11 @@ const GUIDES = {
   clause: { title: 'Subjunctive clauses', rows: [
     ['Purpose', 'ut + subjunctive (negative ne) = “in order to”: venit ut videret.'],
     ['Indirect command', 'order / ask verb + ut / ne + subjunctive: imperat eis ut veniant.'],
-    ['Who gets it', 'impero, mando, persuadeo + dative · rogo, oro + accusative · postulo, quaero + ab / ex + ablative.'],
+    ['Who gets the order', 'impero, mando, persuadeo + dative (“give an order TO someone”) · rogo, oro + accusative · postulo, quaero + ab / ex + ablative (demand FROM someone). Table below.'],
     ['Result', 'a “so” word (tam, ita, tantus, tot, talis, sic) + ut + subjunctive. Negative ut non.'],
     ['Indirect question', 'asking / knowing / telling verb + question word (cur, ubi, quid, quot, num) + subjunctive.'],
     ['cum', 'cum + subjunctive = when, since, although. tamen in the main clause means “although”.'],
     ['No subjunctive', 'Indirect statement: accusative + infinitive (dixit hostes venire).'],
-  ] },
-  seq: { title: 'Sequence of tenses', rows: [
-    ['Main verb present or future', 'same time or after → present subjunctive · before → perfect subjunctive.'],
-    ['Main verb past', 'same time or after → imperfect subjunctive · before → pluperfect subjunctive.'],
-    ['Purpose and indirect command', 'Only present (after a present main verb) or imperfect (after a past one).'],
-  ], Body: () => (
-    <Table head={['main verb', 'same time / after', 'before']} rows={[['present, future', 'present subj.', 'perfect subj.'], ['past', 'imperfect subj.', 'pluperfect subj.']]} />
-  ) },
-  vcase: { title: 'Which case does the verb take?', rows: [
-    ['The idea', 'Most verbs put the person in the accusative (eum = him). The ordering verbs in Lessons 44–49 don’t all do that, so learn each one as verb + case.'],
-    ['Dative', 'impero, mando, persuadeo. Think “give an order TO someone”: militibus imperavit = he gave an order to the soldiers.'],
-    ['Accusative', 'rogo, oro. Asking and begging work like English: eum rogavit = he asked him.'],
-    ['ab / ex + ablative', 'postulo, quaero. You demand or seek something FROM someone: ab eo postulavit = he demanded from him.'],
-    ['What follows', 'The first six + ut / ne + subjunctive (indirect command). quaero + a question word + subjunctive (indirect question).'],
-    ['When you translate', 'The dative is just the English object: “he persuaded him”, not “he persuaded to him”.'],
   ], Body: () => (
     <Table head={['verb', 'person in', 'Latin', 'English']} rows={[
       ['impero', 'dative', 'Militibus imperavit ut pugnarent.', 'He ordered the soldiers to fight.'],
@@ -302,6 +285,13 @@ const GUIDES = {
       ['postulo', 'ab + ablative', 'Ab eis postulavit ut obsides darent.', 'He demanded of them that they give hostages.'],
       ['quaero', 'ex / ab + ablative', 'Ex captivis quaesivit cur venissent.', 'He asked the prisoners why they had come.'],
     ]} />
+  ) },
+  seq: { title: 'Sequence of tenses', rows: [
+    ['Main verb present or future', 'same time or after → present subjunctive · before → perfect subjunctive.'],
+    ['Main verb past', 'same time or after → imperfect subjunctive · before → pluperfect subjunctive.'],
+    ['Purpose and indirect command', 'Only present (after a present main verb) or imperfect (after a past one).'],
+  ], Body: () => (
+    <Table head={['main verb', 'same time / after', 'before']} rows={[['present, future', 'present subj.', 'perfect subj.'], ['past', 'imperfect subj.', 'pluperfect subj.']]} />
   ) },
 };
 
@@ -347,7 +337,7 @@ function Guides({ topic, setTopic, onDrill }) {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
       <nav aria-label="Guides" className="flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-        {GUIDE_GROUPS.map(([num, name, ids]) => (
+        {GROUPS.map(([num, name, ids]) => (
           <div key={name} className="flex flex-col gap-1">
             <p className="flex items-baseline gap-2"><span className="font-serif text-[16px] text-accent">{num}</span><span className="text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">{name}</span></p>
             <div className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-0">
@@ -361,7 +351,7 @@ function Guides({ topic, setTopic, onDrill }) {
           </div>
         ))}
       </nav>
-      <Panel className="p-5 sm:p-6"><GuideBody topic={topic} onDrill={TNAME[topic] ? onDrill : null} /></Panel>
+      <Panel className="p-5 sm:p-6"><GuideBody topic={topic} onDrill={onDrill} /></Panel>
     </div>
   );
 }
