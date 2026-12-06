@@ -71,7 +71,11 @@ export function Grammar({ store, initialTopic, initialTab }) {
           <p className="text-[13px] font-semibold uppercase tracking-wider text-accent">Forms & paradigms · every answer shows its rule</p>
           <h1 className="font-serif text-[40px] font-medium leading-none tracking-tight">Grammar</h1>
         </div>
-        <Tabs id="gram" value={tab} onChange={goTab} tabs={[['drill', run ? 'Drill ●' : 'Drill'], ['subj', 'Subjunctive'], ['ref', 'Guides']]} />
+        <div className="flex flex-wrap items-center gap-3">
+          <a href="https://shxbainu.github.io/latin-hub/subjunctive.html" target="_blank" rel="noopener"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-[15px] font-semibold text-accent hover:border-accent">Subjunctive lesson (42–49) <ArrowRight size={16} /></a>
+          <Tabs id="gram" value={tab} onChange={goTab} tabs={[['drill', run ? 'Drill ●' : 'Drill'], ['subj', 'Subjunctive'], ['ref', 'Guides']]} />
+        </div>
       </header>
 
       <div className={show('drill')}>

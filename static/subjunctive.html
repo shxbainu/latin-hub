@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subjunctive Lessons 42–49</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+/* VOICE a study coach: short, punchy, one idea per card
+   IDEA flashcard-style chunks: spot it → formula → example → hook → check yourself
+   PICTURE the sequence machine, and a drill where misses come back
+   COLOUR Latin Hub tokens: white, ink, lapis accent, yellow for hooks, green/red only for right/wrong
+   TYPE Newsreader for Latin and titles, Inter for explanation
+   LAYOUT full width; lapis band; card grid; stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15181f);--surface:light-dark(#ffffff,#1d212a);--sunken:light-dark(#f1f3f7,#242934);
+--ink:light-dark(#1e2534,#e8ebf1);--muted:light-dark(#5c677c,#a0a8b8);--line:light-dark(#e2e6ed,#323846);
+--accent:light-dark(#405ccd,#8ca4f5);--accent-soft:light-dark(#eaeefb,#2b334e);--accent-ink:light-dark(#ffffff,#121622);
+--band:light-dark(#2f47a8,#1f2a55);--band-ink:#ffffff;
+--hl:light-dark(#fce796,#5f4f1a);--good:light-dark(#1e8056,#68c898);--good-soft:light-dark(#e4f3ec,#1c3329);
+--bad:light-dark(#c0482e,#f08a74);--bad-soft:light-dark(#faece8,#40231e)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.la{font-family:Newsreader,Georgia,serif;font-style:normal;font-size:1.12em}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:500;line-height:1.1;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,50px)}
+h2{font-size:clamp(26px,3vw,34px)}
+h3{font-size:24px}
+p{margin:0 0 10px}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+mark{background:var(--hl);color:inherit;border-radius:4px;padding:0 3px}
+.kick{font-size:14px;font-weight:600;color:var(--accent);margin-bottom:4px}
+.sub{color:var(--muted);margin:4px 0 18px;max-width:70ch}
+.sub b{color:var(--ink)}
+
+/* header */
+.top{background:var(--band);color:var(--band-ink)}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.top .lede{color:#dfe5ff;font-size:18px;margin:12px 0 0;max-width:50ch}
+.top a{color:#fff}
+.how{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.how li{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.09);border-radius:12px;padding:10px 14px}
+.how b{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;color:#2f47a8;display:grid;place-items:center;font-size:14px}
+.machine{background:var(--surface);color:var(--ink);border-radius:20px;padding:clamp(16px,2.2vw,26px)}
+.machine h2{font-size:24px}
+.lab{font-size:13.5px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:15px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.grid2{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:14px;font-size:15px}
+.grid2 .h{font-size:13px;font-weight:600;color:var(--muted);align-self:end;padding:0 4px 2px}
+.cell{border-radius:12px;background:var(--sunken);padding:10px 12px;transition:background .25s,color .25s,transform .25s}
+.cell .t{font-family:Newsreader,Georgia,serif;font-size:21px;line-height:1.1}
+.cell small{display:block;color:var(--muted);font-size:13.5px}
+.cell.on{background:var(--accent);color:var(--accent-ink);transform:scale(1.02)}
+.cell.on small{color:inherit;opacity:.85}
+.out{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.out .la{font-size:23px;display:block;line-height:1.25}
+.out .en{color:var(--muted)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav div{display:flex;gap:4px;padding:8px max(4vw,16px);overflow-x:auto;scrollbar-width:none}
+.nav a{flex:none;color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:500;padding:8px 10px;border-radius:9px;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--sunken)}
+.nav a.go{background:var(--accent);color:var(--accent-ink);font-weight:600}
+section.band{border-bottom:1px solid var(--line)}
+section.alt{background:var(--sunken)}
+
+/* big 4 */
+.big4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.tile .n{font-family:Newsreader,Georgia,serif;font-size:44px;line-height:1;color:var(--accent)}
+.tile h3{font-size:22px}
+.tile .f{font-size:17px;font-weight:600;margin:0}
+.tile .hook{margin:auto 0 0}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card .ls{font-size:13.5px;color:var(--muted);font-weight:600;flex:none}
+.spot{display:flex;gap:8px;align-items:baseline}
+.spot b{flex:none;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.formula{background:var(--accent-soft);border-radius:14px;padding:12px 14px;font-size:17px;line-height:1.5}
+.formula .la{font-weight:600}
+.ex{border-left:3px solid var(--line);padding:2px 0 2px 12px}
+.ex .la{display:block;font-size:20px;line-height:1.3}
+.ex .en{color:var(--muted);font-size:15.5px}
+.hook{background:var(--hl);border-radius:12px;padding:10px 14px;line-height:1.45;margin:0}
+.hook::before{content:"Remember: ";font-weight:700}
+.mini{width:100%;border-collapse:collapse;font-size:15.5px}
+.mini td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.mini td:first-child{font-weight:600;white-space:nowrap}
+
+/* quick check + drill options */
+.qc{border-top:1px dashed var(--line);padding-top:12px;margin-top:auto}
+.q{font-weight:600;margin-bottom:8px}
+.qc .q::before{content:"Check yourself";display:block;color:var(--accent);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;min-height:44px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--sunken);cursor:pointer;line-height:1.35}
+.opts button:hover:not(:disabled){border-color:var(--accent)}
+.opts button:disabled{cursor:default}
+.opts button.right{background:var(--good-soft);border-color:var(--good);color:var(--good);font-weight:600}
+.opts button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:8px;font-size:15.5px}
+.fb b.ok{color:var(--good)}.fb b.no{color:var(--bad)}
+
+/* forms */
+.fgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.recipes{display:grid;gap:10px}
+.recipe{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 14px;align-items:baseline}
+.recipe .nm{font-weight:700}
+.recipe .eg{grid-column:2;color:var(--muted);font-size:15px}
+.recipe .eg b{color:var(--accent)}
+.vowels{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.vowels span{background:var(--accent-soft);border-radius:8px;padding:2px 8px;font-size:15px;color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tabs button{font-size:15px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table.conj{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--surface);border-radius:14px;overflow:hidden}
+.conj th,.conj td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.conj th{font-size:13.5px;color:var(--muted);font-weight:600}
+.conj td{font-family:Newsreader,Georgia,serif;font-size:18px}
+.conj td b{color:var(--accent);font-weight:600}
+
+/* english to latin */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:s}
+.step::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;display:grid;place-items:center;font-size:14px;margin-bottom:8px}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p{margin:0 0 6px}
+.step .wk{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px;font-size:15.5px}
+.result{margin-top:14px;background:var(--good-soft);border-radius:14px;padding:14px 16px}
+.result .la{font-size:22px}
+.which{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.which div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.which .en{font-weight:600}
+.which .la{display:block;font-size:19px}
+.which small{color:var(--muted);font-size:14px}
+
+/* drill */
+.drill{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:clamp(16px,3vw,36px);align-items:start}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.6vw,30px);min-height:360px;display:flex;flex-direction:column;gap:12px}
+.dcard .q{font-size:20px;line-height:1.4;font-weight:500}
+.dcard .opts button{font-size:17px}
+.bar{height:8px;border-radius:99px;background:var(--sunken);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px;font-weight:500}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:2px 10px;font-weight:600}
+.btn{align-self:flex-start;min-height:44px;padding:10px 20px;border-radius:12px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--sunken);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.side{display:grid;gap:12px}
+.side .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.side h3{font-size:19px;margin-bottom:6px}
+.side p{margin:0;color:var(--muted);font-size:15.5px}
+.score{font-family:Newsreader,Georgia,serif;font-size:56px;line-height:1}
+.tops{display:grid;gap:6px}
+.tops div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px}
+.tops .bad{color:var(--bad);font-weight:600}.tops .good{color:var(--good);font-weight:600}
+
+/* cheat sheet */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.sheet div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sheet .la{font-size:19px;font-weight:600;display:block}
+.sheet small{color:var(--muted);font-size:14.5px;display:block}
+
+@media(max-width:1100px){.big4,.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.top .in,.fgrid,.drill{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.big4,.flow{grid-template-columns:minmax(0,1fr)}.recipe{grid-template-columns:minmax(0,1fr)}.recipe .eg{grid-column:1}.conj td{font-size:15.5px}.conj th,.conj td{padding:6px}.grid2{font-size:13.5px}.cell .t{font-size:18px}.card{padding:16px}.mini td:first-child{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.cell,.bar i{transition:none}.cell.on{transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top band">
+  <div class="in">
+    <div>
+      <h1>The subjunctive in 4 rules and 7 clauses</h1>
+      <p class="lede">Lessons 42–49 of Jenney's, cut into small cards. Don't just read: every card ends with a question. Answer it before you look anything up.</p>
+      <ul class="how">
+        <li><b>1</b><span>Learn the <a href="#rules">4 rules</a> and play with the tense machine.</span></li>
+        <li><b>2</b><span>Go card by card. Cover the formula, say it, then check yourself.</span></li>
+        <li><b>3</b><span>Finish with the <a href="#drill">mixed drill</a>. Anything you miss comes back, today and next time.</span></li>
+      </ul>
+    </div>
+    <div class="machine" aria-label="Sequence of tenses">
+      <h2>Tense machine: which subjunctive?</h2>
+      <p style="color:var(--muted);margin:0">Pick the main verb, then when the clause happens.</p>
+      <div class="lab">Main verb</div>
+      <div class="chips" id="mv"></div>
+      <div class="lab">The clause happens…</div>
+      <div class="chips" id="rel"></div>
+      <div class="grid2" id="g"></div>
+      <div class="out" id="out" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div>
+  <a href="./">← Latin Hub</a><a href="#rules">4 rules</a><a href="#forms">Forms</a><a href="#clauses">7 clauses</a><a href="#cum">Cum</a><a href="#english">English → Latin</a><a href="#sheet">Cheat sheet</a><a href="#drill" class="go">Mixed drill</a>
+</div></nav>
+
+<section class="band alt" id="rules">
+  <div class="kick">If you remember nothing else</div>
+  <h2>The 4 rules</h2>
+  <p class="sub">Say each one out loud, then close your eyes and say it again. These four answer most test questions.</p>
+  <div class="big4">
+    <div class="tile"><div class="n">1</div><h3>Now world</h3>
+      <p class="f">Present, future, future perfect main verb → <span class="la">present</span> or <span class="la">perfect</span> subjunctive</p>
+      <p class="hook">"Now" verbs get "now" subjunctives. Same time → present; already done → perfect.</p></div>
+    <div class="tile"><div class="n">2</div><h3>Past world</h3>
+      <p class="f">Imperfect, perfect, pluperfect main verb → <span class="la">imperfect</span> or <span class="la">pluperfect</span> subjunctive</p>
+      <p class="hook">Past verbs get past subjunctives. Same time → imperfect; already done → pluperfect.</p></div>
+    <div class="tile"><div class="n">3</div><h3>ne = wish, ut non = fact</h3>
+      <p class="f"><span class="la">ne</span> for purpose and commands · <span class="la">ut non</span> for result</p>
+      <p class="hook">You <i>want</i> it not to happen → ne. It just <i>didn't</i> happen → ut non.</p></div>
+    <div class="tile"><div class="n">4</div><h3>Fear flips</h3>
+      <p class="f">After fear: <span class="la">ne</span> = that · <span class="la">ut</span> = that… not</p>
+      <p class="hook"><span class="la">Timeo ne veniat</span> = "Oh no, may he not come!" → I fear he <i>will</i> come.</p></div>
+  </div>
+  <p class="sub" style="margin:18px 0 0"><b>Bonus:</b> purpose, commands and result only ever use <b>present or imperfect</b>. And Latin <b>never</b> uses an infinitive for purpose: "came to see" = <span class="la">venit ut videret</span>.</p>
+</section>
+
+<section class="band" id="forms">
+  <div class="kick">Lesson 42 · forms</div>
+  <h2>Build any subjunctive with 4 recipes</h2>
+  <p class="sub">Only the present needs memorizing. The other three are "take a form you know, add endings".</p>
+  <div class="fgrid">
+    <div class="recipes">
+      <div class="recipe"><span class="nm">Present</span><span>Swap the stem vowel. Say <b>"wE fEAr A lIAr"</b>.</span>
+        <span class="eg"><span class="vowels"><span>1st → <b>e</b> · <span class="la">vocet</span></span><span>2nd → <b>ea</b> · <span class="la">moneat</span></span><span>3rd → <b>a</b> · <span class="la">regat</span></span><span>3rd -io, 4th → <b>ia</b> · <span class="la">capiat, audiat</span></span></span></span></div>
+      <div class="recipe"><span class="nm">Imperfect</span><span>Infinitive + endings</span>
+        <span class="eg"><span class="la">vocare</span> → <span class="la">vocare<b>m</b>, vocare<b>s</b>, vocare<b>t</b></span></span></div>
+      <div class="recipe"><span class="nm">Perfect</span><span>Perfect stem + <b>eri</b> + endings</span>
+        <span class="eg"><span class="la">vocav-</span> → <span class="la">vocav<b>erim</b>, vocav<b>eris</b>, vocav<b>erit</b></span></span></div>
+      <div class="recipe"><span class="nm">Pluperfect</span><span>Perfect infinitive + endings</span>
+        <span class="eg"><span class="la">vocavisse</span> → <span class="la">vocavisse<b>m</b>, vocavisse<b>s</b></span></span></div>
+      <div class="recipe"><span class="nm">Passive</span><span>Present, imperfect: <b>-r</b> endings. Perfect: participle + <span class="la">sim</span>. Pluperfect: participle + <span class="la">essem</span>.</span>
+        <span class="eg"><span class="la">vocetur · vocaretur · vocatus sit · vocatus esset</span></span></div>
+      <div class="qc" data-q="form"></div>
+    </div>
+    <div>
+      <div class="lab" style="margin-top:0">Try any verb</div>
+      <div class="tabs" id="vt"></div>
+      <div class="tabs" id="voice"></div>
+      <div style="overflow-x:auto"><table class="conj" id="conj"></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="clauses">
+  <div class="kick">Lessons 43–48</div>
+  <h2>The clauses, one card each</h2>
+  <p class="sub">Every card: how to <b>spot</b> it, the <b>formula</b>, an example, a hook, and a question. (Cum, the seventh, has its own section below.)</p>
+  <div class="cards">
+
+    <article class="card">
+      <div class="head"><h3>Let us… (hortatory)</h3><span class="ls">Lesson 43</span></div>
+      <div class="spot"><b>Spot it</b><span>The <i>main</i> verb is subjunctive, "we" form. No ut.</span></div>
+      <div class="formula">present subjunctive, <b>we</b> form · negative: <span class="la">ne</span></div>
+      <div class="ex"><span class="la"><mark>Pugnemus</mark> fortiter!</span><span class="en">Let us fight bravely!</span></div>
+      <div class="ex"><span class="la"><mark>Ne fugiamus.</mark></span><span class="en">Let us not flee.</span></div>
+      <p class="hook">A coach yelling "Let's go!" at the team: -<b>emus</b> / -<b>amus</b>.</p>
+      <div class="qc" data-q="hort"></div>
+    </article>
+
+    <article class="card">
+      <div class="head"><h3>Purpose: "in order to"</h3><span class="ls">Lesson 44</span></div>
+      <div class="spot"><b>Spot it</b><span>English "to / in order to / so that" answering <b>why?</b></span></div>
+      <div class="formula"><span class="la">ut</span> + subj (to) · <span class="la">ne</span> + subj (not to)<br>only <b>present</b> or <b>imperfect</b></div>
+      <div class="ex"><span class="la">Venit <mark>ut nos videret</mark>.</span><span class="en">He came to see us.</span></div>
+      <table class="mini">
+        <tr><td><span class="la">qui</span> + subj</td><td>when there's a noun to point back to: <span class="la">Nuntios misit <mark>qui pacem peterent</mark></span>, he sent messengers to ask for peace.</td></tr>
+        <tr><td><span class="la">quo</span> + -er</td><td>with a comparative: <span class="la">quo facilius</span>, so that more easily.</td></tr>
+      </table>
+      <p class="hook">A "to" that answers <b>why?</b> is never an infinitive in Latin. Why → <span class="la">ut</span>.</p>
+      <div class="qc" data-q="purp"></div>
+    </article>
+
+    <article class="card">
+      <div class="head"><h3>Indirect command: "told him to"</h3><span class="ls">Lesson 45</span></div>
+      <div class="spot"><b>Spot it</b><span>A verb of ordering, asking or urging + "to do something".</span></div>
+      <div class="formula">verb + person + <span class="la">ut</span> / <span class="la">ne</span> + subj</div>
+      <div class="ex"><span class="la">Militibus imperavit <mark>ne discederent</mark>.</span><span class="en">He ordered the soldiers not to leave.</span></div>
+      <table class="mini">
+        <tr><td>Give TO → dative</td><td><span class="la">impero, mando, persuadeo</span></td></tr>
+        <tr><td>Accusative</td><td><span class="la">moneo, oro, rogo</span></td></tr>
+        <tr><td>Ask FROM → <span class="la">a/ab</span></td><td><span class="la">peto, postulo, quaero</span></td></tr>
+        <tr><td>Odd one out</td><td><span class="la">iubeo</span> + accusative + <b>infinitive</b>: <span class="la">Eos ire iussit.</span></td></tr>
+      </table>
+      <p class="hook">You give an order <b>to</b> someone (dative); you ask a favor <b>from</b> someone (<span class="la">a/ab</span>). <span class="la">se, suus</span> = the one giving the order.</p>
+      <div class="qc" data-q="cmd"></div>
+    </article>
+
+    <article class="card">
+      <div class="head"><h3>Fearing: "afraid that"</h3><span class="ls">Lesson 46</span></div>
+      <div class="spot"><b>Spot it</b><span><span class="la">timeo</span> or another fear word + a clause.</span></div>
+      <div class="formula"><span class="la">ne</span> = that · <span class="la">ut</span> or <span class="la">ne non</span> = that… not<br>all four tenses (normal sequence)</div>
+      <div class="ex"><span class="la">Timeo <mark>ne veniat</mark>.</span><span class="en">I'm afraid that he will come.</span></div>
+      <div class="ex"><span class="la">Timebat <mark>ut amicus veniret</mark>.</span><span class="en">He was afraid that his friend would not come.</span></div>
+      <p class="hook">Hear the wish inside: <span class="la">ne veniat</span> = "may he not come!" You only wish that if you fear he <b>will</b>.</p>
+      <div class="qc" data-q="fear"></div>
+    </article>
+
+    <article class="card">
+      <div class="head"><h3>Indirect question: "asked where"</h3><span class="ls">Lesson 47</span></div>
+      <div class="spot"><b>Spot it</b><span>Ask / know / tell verb + question word, no question mark.</span></div>
+      <div class="formula">question word + subj · <b>all four tenses</b><br>future: <span class="la">-urus sim</span> / <span class="la">-urus essem</span></div>
+      <div class="ex"><span class="la">Rogavit <mark>cur mansissent</mark>.</span><span class="en">He asked why they had stayed.</span></div>
+      <table class="mini">
+        <tr><td><span class="la">num</span></td><td>whether, if</td></tr>
+        <tr><td><span class="la">utrum… an</span></td><td>whether… or</td></tr>
+        <tr><td><span class="la">utrum… necne</span></td><td>whether… or not</td></tr>
+        <tr><td>also</td><td><span class="la">cur, ubi, quis, quid, quot, quantus</span></td></tr>
+      </table>
+      <p class="hook">A question swallowed by another sentence loses its "?" and its verb goes subjunctive.</p>
+      <div class="qc" data-q="iq"></div>
+    </article>
+
+    <article class="card">
+      <div class="head"><h3>Result: "so… that"</h3><span class="ls">Lesson 48</span></div>
+      <div class="spot"><b>Spot it</b><span>A <b>so-word</b> in the main clause: <span class="la">sic, ita, tam, tantus, tot, talis</span>.</span></div>
+      <div class="formula">so-word … <span class="la">ut</span> + subj · negative <span class="la">ut non, ut nemo, ut numquam</span><br>never <span class="la">ne</span></div>
+      <div class="ex"><span class="la">Tam celeriter cucurrit <mark>ut nemo eum caperet</mark>.</span><span class="en">He ran so fast that no one caught him.</span></div>
+      <div class="ex"><span class="la"><mark>Accidit ut</mark> consul abesset.</span><span class="en">It happened that the consul was away. Same with <span class="la">efficio ut, fit ut, necesse est ut, fac ut</span>.</span></div>
+      <p class="hook">See a so-word? Expect <span class="la">ut</span>. Results are facts, so "not" is a plain <span class="la">non</span>.</p>
+      <div class="qc" data-q="res"></div>
+    </article>
+
+  </div>
+</section>
+
+<section class="band" id="cum">
+  <div class="kick">Lesson 49</div>
+  <h2>Cum: one word, four meanings</h2>
+  <p class="sub">Decide from the mood, and from what the main clause says.</p>
+  <div class="cards">
+    <article class="card">
+      <h3>Which cum is it?</h3>
+      <table class="mini">
+        <tr><td>+ indicative</td><td><b>when</b>: pure time. In present and future time, cum always takes the indicative.</td></tr>
+        <tr><td>+ subj (past)</td><td><b>when</b>: the circumstances. <span class="la">Cum Romam venisset, consulem vidit.</span></td></tr>
+        <tr><td>+ subj</td><td><b>since</b>: a reason. <span class="la">Cum manere non possent, discesserunt.</span></td></tr>
+        <tr><td>+ subj + <span class="la">tamen</span></td><td><b>although</b>. <span class="la">Cum pauci essent, tamen fortiter pugnaverunt.</span></td></tr>
+        <tr><td><span class="la">cum primum, postquam</span></td><td><b>as soon as, after</b> + perfect <b>indicative</b>, not subjunctive.</td></tr>
+      </table>
+    </article>
+    <article class="card">
+      <h3>Three hooks</h3>
+      <p class="hook"><span class="la">tamen</span> ("nevertheless") in the main clause → cum = <b>although</b>.</p>
+      <p class="hook">Past + subjunctive → try "when" first; if "since" makes more sense, use it.</p>
+      <p class="hook">A shared subject goes <b>before</b> cum: <span class="la">Caesar, cum hoc vidisset, …</span></p>
+      <div class="qc" data-q="cum"></div>
+    </article>
+  </div>
+</section>
+
+<section class="band alt" id="english">
+  <div class="kick">Making Latin</div>
+  <h2>English → Latin in 4 steps</h2>
+  <p class="sub">Worked example: <b>"The general sent soldiers to seize the bridge."</b></p>
+  <div class="flow">
+    <div class="step"><h3>Find the clause</h3><p>Look for <b>to, that, so… that, whether, why, where</b>.</p><div class="wk">"to seize the bridge" answers <b>why?</b> → purpose.</div></div>
+    <div class="step"><h3>Pick the connector</h3><p>ut, ne, ut non, qui, quo, or the question word.</p><div class="wk">Purpose, positive → <span class="la">ut</span> (or <span class="la">qui</span>, pointing back to the soldiers).</div></div>
+    <div class="step"><h3>Pick the tense</h3><p>Look at the main verb. Now → present/perfect. Past → imperfect/pluperfect.</p><div class="wk"><span class="la">misit</span> is past, same time → <b>imperfect</b>.</div></div>
+    <div class="step"><h3>Build it, put it last</h3><p>Use a recipe. The verb goes at the end of its clause.</p><div class="wk"><span class="la">capere</span> + <span class="la">nt</span> → <span class="la">caperent</span>.</div></div>
+  </div>
+  <div class="result"><span class="la">Dux milites misit ut pontem caperent.</span></div>
+
+  <h3 style="margin-top:26px">Which "to"? The trap list</h3>
+  <div class="which">
+    <div><span class="en">He came <u>to see</u> us.</span><span class="la">ut nos videret</span><small>why? → purpose, subjunctive</small></div>
+    <div><span class="en">He told them <u>to stay</u>.</span><span class="la">eis imperavit ut manerent</span><small>ordered → indirect command</small></div>
+    <div><span class="en">He ordered them <u>to stay</u> (iubeo).</span><span class="la">eos manere iussit</span><small>iubeo → accusative + infinitive</small></div>
+    <div><span class="en">He wants <u>to stay</u>.</span><span class="la">manere vult</span><small>completes the verb → plain infinitive</small></div>
+    <div><span class="en">He said <u>that</u> they stayed.</span><span class="la">dixit eos mansisse</span><small>said/thought → indirect statement, no subjunctive</small></div>
+    <div><span class="en">He asked <u>why</u> they stayed.</span><span class="la">rogavit cur mansissent</span><small>question word → indirect question</small></div>
+  </div>
+</section>
+
+<section class="band" id="sheet">
+  <div class="kick">One-glance review</div>
+  <h2>Cheat sheet: signal words</h2>
+  <p class="sub">Cover the grey line and say what each word triggers.</p>
+  <div class="sheet" id="sw"></div>
+</section>
+
+<section class="band alt" id="drill">
+  <div class="kick">Practice that sticks</div>
+  <h2>Mixed drill</h2>
+  <p class="sub">Topics are shuffled on purpose: it feels harder, and that's why it works. Miss one and it comes back a few questions later. Misses are saved for next time.</p>
+  <div class="drill">
+    <div class="dcard" id="dcard" aria-live="polite"></div>
+    <div class="side">
+      <div class="box"><h3>This round</h3><div id="tally"></div></div>
+      <div class="box"><h3>Saved misses</h3><p id="saved"></p></div>
+      <div class="box"><h3>Tip</h3><p>Before tapping, say the answer in your head. Recalling it beats recognizing it in a list.</p></div>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// *word* = Latin, _word_ = highlight
+const fmt = (s) => esc(s).replace(/\*([^*]+)\*/g, '<span class="la">$1</span>').replace(/_([^_]+)_/g, '<mark>$1</mark>');
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---- sequence machine ---- */
+const MAIN = [
+  ['present', 'Timet', 'He fears', 'p'], ['future', 'Timebit', 'He will fear', 'p'], ['future perfect', 'Timuerit', 'He will have feared', 'p'],
+  ['imperfect', 'Timebat', 'He was afraid', 's'], ['perfect', 'Timuit', 'He feared', 's'], ['pluperfect', 'Timuerat', 'He had feared', 's'],
+];
+const REL = [['same', 'same time or later'], ['before', 'before (already over)']];
+const OUT = {
+  'p-same': ['present', 'veniat', 'that she is coming / will come'],
+  'p-before': ['perfect', 'venerit', 'that she has come / came'],
+  's-same': ['imperfect', 'veniret', 'that she was coming / would come'],
+  's-before': ['pluperfect', 'venisset', 'that she had come'],
+};
+let mi = 0, ri = 0;
+const mv = document.getElementById('mv'), rel = document.getElementById('rel'), g = document.getElementById('g'), out = document.getElementById('out');
+function drawSeq() {
+  mv.innerHTML = MAIN.map((m, i) => `<button type="button" data-i="${i}" aria-pressed="${i === mi}">${m[0]}</button>`).join('');
+  rel.innerHTML = REL.map((r, i) => `<button type="button" data-i="${i}" aria-pressed="${i === ri}">${r[1]}</button>`).join('');
+  const seq = MAIN[mi][3], key = seq + '-' + REL[ri][0];
+  const cell = (k) => `<div class="cell${k === key ? ' on' : ''}"><span class="t">${OUT[k][0]}</span><small>ne ${OUT[k][1]}</small></div>`;
+  g.innerHTML = `<span></span><span class="h">Same time / later</span><span class="h">Already over</span>
+    <span class="h" style="align-self:center">Now world</span>${cell('p-same')}${cell('p-before')}
+    <span class="h" style="align-self:center">Past world</span>${cell('s-same')}${cell('s-before')}`;
+  const o = OUT[key], m = MAIN[mi];
+  out.innerHTML = `<span class="la">${m[1]} ne ${o[1]}.</span><span class="en">${m[2]} ${o[2]}.</span>
+    <p style="margin:6px 0 0">${m[0][0].toUpperCase() + m[0].slice(1)} = <b>${seq === 'p' ? 'now world' : 'past world'}</b> + ${ri ? 'already over' : 'same time'} → <b>${o[0]}</b>.</p>`;
+}
+mv.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { mi = +b.dataset.i; drawSeq(); } });
+rel.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ri = +b.dataset.i; drawSeq(); } });
+drawSeq();
+
+/* ---- conjugation explorer ---- */
+const ACT = ['m', 's', 't', 'mus', 'tis', 'nt'], PAS = ['r', 'ris', 'tur', 'mur', 'mini', 'ntur'];
+const PERS = ['I', 'you', 'he/she/it', 'we', 'you all', 'they'];
+const VERBS = [
+  { title: 'voco (1st)', pres: 'voce', inf: 'vocare', perf: 'vocav', ppp: 'vocat' },
+  { title: 'moneo (2nd)', pres: 'monea', inf: 'monere', perf: 'monu', ppp: 'monit' },
+  { title: 'rego (3rd)', pres: 'rega', inf: 'regere', perf: 'rex', ppp: 'rect' },
+  { title: 'capio (3rd -io)', pres: 'capia', inf: 'capere', perf: 'cep', ppp: 'capt' },
+  { title: 'audio (4th)', pres: 'audia', inf: 'audire', perf: 'audiv', ppp: 'audit' },
+  { title: 'sum', presList: ['sim', 'sis', 'sit', 'simus', 'sitis', 'sint'], inf: 'esse', perf: 'fu' },
+  { title: 'possum', presList: ['possim', 'possis', 'possit', 'possimus', 'possitis', 'possint'], inf: 'posse', perf: 'potu' },
+];
+const SUMP = ['sim', 'sis', 'sit', 'simus', 'sitis', 'sint'], SUMI = ['essem', 'esses', 'esset', 'essemus', 'essetis', 'essent'];
+let vi = 0, pass = false;
+const vt = document.getElementById('vt'), voice = document.getElementById('voice'), conj = document.getElementById('conj');
+const B = (stem, end) => esc(stem) + '<b>' + esc(end) + '</b>';
+function forms(v, p) {
+  return [0, 1, 2, 3, 4, 5].map((i) => p
+    ? [B(v.pres, PAS[i]), B(v.inf, PAS[i]), esc(v.ppp + (i < 3 ? 'us' : 'i')) + ' <b>' + SUMP[i] + '</b>', esc(v.ppp + (i < 3 ? 'us' : 'i')) + ' <b>' + SUMI[i] + '</b>']
+    : [v.presList ? esc(v.presList[i]) : B(v.pres, ACT[i]), B(v.inf, ACT[i]), B(v.perf, 'eri' + ACT[i]), B(v.perf, 'isse' + ACT[i])]);
+}
+function drawConj() {
+  const v = VERBS[vi];
+  if (!v.ppp) pass = false;
+  vt.innerHTML = VERBS.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === vi}" class="la">${esc(x.title)}</button>`).join('');
+  voice.innerHTML = `<button type="button" data-p="0" aria-pressed="${!pass}">Active</button>` + (v.ppp ? `<button type="button" data-p="1" aria-pressed="${pass}">Passive</button>` : '');
+  conj.innerHTML = `<thead><tr><th></th><th>Present</th><th>Imperfect</th><th>Perfect</th><th>Pluperfect</th></tr></thead><tbody>` +
+    forms(v, pass).map((r, i) => `<tr><th>${PERS[i]}</th>${r.map((f) => `<td>${f}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+vt.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { vi = +b.dataset.i; drawConj(); } });
+voice.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { pass = b.dataset.p === '1'; drawConj(); } });
+drawConj();
+
+/* ---- cheat sheet ---- */
+const SW = [
+  ['ut', 'to, so that (purpose, command, result) · after fear: that… not'],
+  ['ne', 'not to, so that… not · "let… not" · after fear: that'],
+  ['ut non · ut nemo · ut numquam', 'that… not / no one / never (result)'],
+  ['ne non', 'that… not (after fear)'],
+  ['qui, quae, quod + subj', 'who / which to… (purpose)'],
+  ['quo + comparative', 'so that… -er (purpose)'],
+  ['sic · ita · tam', 'so → a result is coming'],
+  ['tantus · tot · talis', 'so great · so many · such → a result is coming'],
+  ['efficio ut · accidit ut · fit ut · necesse est ut', 'bring about · it happened · it happens · it is necessary that'],
+  ['num', 'whether, if (indirect question)'],
+  ['utrum… an · utrum… necne', 'whether… or · whether… or not'],
+  ['cur · ubi · quis · quid · quot', 'why · where · who · what · how many'],
+  ['cum + subj', 'when · since · although'],
+  ['tamen', 'in the main clause → cum = although'],
+  ['cum primum · postquam', 'as soon as · after, + perfect indicative'],
+  ['iubeo', 'accusative + infinitive, no ut'],
+];
+document.getElementById('sw').innerHTML = SW.map((r) => `<div><span class="la">${esc(r[0])}</span><small>${esc(r[1])}</small></div>`).join('');
+
+/* ---- questions: o[0] is always the right answer (options get shuffled) ---- */
+const CHECKS = {
+  form: { q: 'Present subjunctive of *rego*, "they"?', o: ['*regant*', '*regunt*', '*regent*', '*regerent*'], why: '3rd conjugation → a (lIAr → A). *regent* is the future indicative, a classic trap.' },
+  hort: { q: '"Let us praise the gods."', o: ['*Deos laudemus.*', '*Deos laudamus.*', '*Deos laudabimus.*', '*Deos laudaremus.*'], why: '1st conjugation present subjunctive swaps a → e: *laudemus*.' },
+  purp: { q: '"He hurried home _so that he would not be seen_." Which connector?', o: ['*ne*', '*ut non*', '*non*', '*ne non*'], why: 'Purpose is a wish, negative → *ne*. *ut non* is for result.' },
+  cmd: { q: '*Persuasit ___ ut manerent.*', o: ['*eis* (dative)', '*eos* (accusative)', '*ab eis*', '*eorum*'], why: '*persuadeo* is in the "give TO" group with *impero, mando* → dative.' },
+  fear: { q: '*Timeo ne hostes veniant.* means…', o: ['I fear that the enemy will come.', 'I fear that the enemy will not come.', 'I fear the enemy so that they do not come.', 'I order the enemy not to come.'], why: 'Fear flips: *ne* = that.' },
+  iq: { q: '*Rogavit ubi pater ___.* (where father had been)', o: ['*fuisset*', '*esset*', '*sit*', '*fuerit*'], why: '*rogavit* is past world, and "had been" is already over → pluperfect.' },
+  res: { q: 'Which word in the main clause warns you a result clause is coming?', o: ['*tantus*', '*ne*', '*num*', '*postquam*'], why: 'So-words: *sic, ita, tam, tantus, tot, talis*.' },
+  cum: { q: '*Cum hostes multi essent, tamen non fugimus.* Here cum means…', o: ['although', 'when', 'as soon as', 'whether'], why: '*tamen* in the main clause → although.' },
+};
+
+const BANK = [
+  { t: 'Tenses', q: 'Main verb *rogat* (present). The clause happens at the same time. Which subjunctive?', o: ['present', 'imperfect', 'perfect', 'pluperfect'], why: 'Now world + same time → present.' },
+  { t: 'Tenses', q: 'Main verb *rogavit* (perfect). The clause was already over. Which subjunctive?', o: ['pluperfect', 'perfect', 'imperfect', 'present'], why: 'Perfect main verb = past world. Already over → pluperfect.' },
+  { t: 'Tenses', q: 'Main verb *mittet* (future), purpose clause. Which subjunctive?', o: ['present', 'imperfect', 'perfect', 'future'], why: 'Future = now world. Purpose only uses present or imperfect → present.' },
+  { t: 'Tenses', q: 'Main verb *misit*, purpose clause. Which subjunctive?', o: ['imperfect', 'present', 'pluperfect', 'perfect'], why: 'Past world, and purpose only uses present/imperfect → imperfect.' },
+  { t: 'Tenses', q: 'Which main-verb tenses make the "now world" (primary)?', o: ['present, future, future perfect', 'present, perfect, future', 'imperfect, perfect, pluperfect', 'present and imperfect'], why: 'Primary = present, future, future perfect.' },
+  { t: 'Tenses', q: '*Scio quid feceris.* What does *feceris* show?', o: ['what you did (already over)', 'what you are doing', 'what you were doing', 'what you will do'], why: 'Perfect subjunctive in the now world = already over.' },
+  { t: 'Tenses', q: '*Rogabam quid faceret.* means…', o: ['I was asking what he was doing.', 'I was asking what he had done.', 'I ask what he is doing.', 'I was asking what he will do.'], why: 'Past world + imperfect = same time.' },
+  { t: 'Connectors', q: 'Result, negative: "so tired _that he could not walk_"', o: ['*ut non*', '*ne*', '*ne non*', '*non ut*'], why: 'Result is a fact → *ut non*. Never *ne* in result.' },
+  { t: 'Connectors', q: '"I fear _that he will not come_."', o: ['*Timeo ut veniat.*', '*Timeo ne veniat.*', '*Timeo non veniat.*', '*Timeo veniat non.*'], why: 'Fear flips: *ut* (or *ne non*) = that… not.' },
+  { t: 'Connectors', q: '"whether… or not"', o: ['*utrum… necne*', '*utrum… an*', '*num… non*', '*ut… ne*'], why: '*utrum… necne* = whether or not; *utrum… an* = whether… or.' },
+  { t: 'Connectors', q: '*Viros misit ___ frumentum peterent.* (men to look for grain)', o: ['*qui*', '*quos*', '*quo*', '*ut non*'], why: 'Relative purpose: *qui* is the subject of *peterent* and points back to *viros*.' },
+  { t: 'Connectors', q: '"…_so that they could fight more easily_"', o: ['*quo facilius pugnarent*', '*ut non facilius pugnarent*', '*qui facilius pugnarent*', '*ne facilius pugnarent*'], why: 'Purpose with a comparative → *quo*.' },
+  { t: 'Connectors', q: '"Let us _not_ wait."', o: ['*Ne exspectemus.*', '*Non exspectemus.*', '*Ut non exspectemus.*', '*Ne exspectamus.*'], why: 'Hortatory negative = *ne* + present subjunctive.' },
+  { t: 'Which clause?', q: '*Tantum erat periculum ut omnes fugerent.*', o: ['result', 'purpose', 'indirect command', 'fearing'], why: '*tantum* is a so-word → result: "so great that everyone fled".' },
+  { t: 'Which clause?', q: '*Venit ut nos videret.*', o: ['purpose', 'result', 'indirect question', 'indirect command'], why: 'No so-word, answers why → purpose.' },
+  { t: 'Which clause?', q: '*Rogavit ubi esses.*', o: ['indirect question', 'purpose', 'cum clause', 'indirect statement'], why: 'Asking verb + question word → indirect question.' },
+  { t: 'Which clause?', q: '*Eis persuasit ut manerent.*', o: ['indirect command', 'purpose', 'result', 'fearing'], why: 'Persuading someone to do something → indirect command.' },
+  { t: 'Which clause?', q: '*Timuit ne caperetur.*', o: ['fearing', 'purpose', 'result', 'hortatory'], why: '*timuit* + *ne* → fearing: he was afraid he would be captured.' },
+  { t: 'Which clause?', q: '*Pugnemus fortiter!*', o: ['hortatory', 'purpose', 'indirect command', 'result'], why: 'Main verb in the subjunctive, "we" form → let us.' },
+  { t: 'Which clause?', q: '*Dixit hostes appropinquare.*', o: ['indirect statement (no subjunctive)', 'indirect question', 'indirect command', 'purpose'], why: 'Said that → accusative + infinitive.' },
+  { t: 'Which clause?', q: '*Accidit ut consul abesset.*', o: ['result (after accidit)', 'purpose', 'fearing', 'indirect question'], why: '*accidit ut* = it happened that → result.' },
+  { t: 'Command verbs', q: '*Imperavit ___ ut discederent.*', o: ['*militibus*', '*milites*', '*a militibus*', '*militum*'], why: '*impero* → dative.' },
+  { t: 'Command verbs', q: '*Monuit ___ ne venirent.*', o: ['*pueros*', '*pueris*', '*a pueris*', '*puerorum*'], why: '*moneo* takes the accusative.' },
+  { t: 'Command verbs', q: '*Petivit ___ ut auxilium mitterent.*', o: ['*a sociis*', '*socios*', '*sociis*', '*sociorum*'], why: '*peto, postulo, quaero* → ask FROM: *a/ab* + ablative.' },
+  { t: 'Command verbs', q: '"He ordered them to go" with *iubeo*:', o: ['*Eos ire iussit.*', '*Eis iussit ut irent.*', '*Eos iussit ut irent.*', '*Iussit ne irent.*'], why: '*iubeo* is the exception: accusative + infinitive.' },
+  { t: 'Command verbs', q: '*Mandavit eis ut se adiuvarent.* Who is *se*?', o: ['the person giving the order', 'the people being ordered', 'someone else', 'nobody, it is passive'], why: 'In an indirect command, *se/suus* point back to the main subject.' },
+  { t: 'Cum', q: 'What follows *cum primum* (as soon as)?', o: ['perfect indicative', 'imperfect subjunctive', 'pluperfect subjunctive', 'present subjunctive'], why: '*cum primum* and *postquam* take the perfect indicative.' },
+  { t: 'Cum', q: 'In present or future time, *cum* takes…', o: ['the indicative', 'the subjunctive', 'the infinitive', 'either, no rule'], why: 'Subjunctive cum clauses are past; present/future "when" is indicative.' },
+  { t: 'Cum', q: '*Cum manere non possent, discesserunt.* Here cum means…', o: ['since', 'although', 'as soon as', 'whether'], why: 'Subjunctive giving a reason, no *tamen* → since.' },
+  { t: 'Cum', q: 'Where does a shared subject usually go?', o: ['before cum', 'right after cum', 'at the very end', 'last in the cum clause'], why: '*Caesar, cum hoc vidisset, ...*' },
+  { t: 'Forms', q: 'Present subjunctive of *voco*, "he":', o: ['*vocet*', '*vocat*', '*vocaret*', '*vocabit*'], why: '1st conjugation swaps a → e.' },
+  { t: 'Forms', q: 'Present subjunctive of *moneo*, "we":', o: ['*moneamus*', '*monemus*', '*monebimus*', '*moneremus*'], why: '2nd → ea.' },
+  { t: 'Forms', q: 'Imperfect subjunctive of *audio*, "I":', o: ['*audirem*', '*audiam*', '*audiebam*', '*audivissem*'], why: 'Infinitive *audire* + m.' },
+  { t: 'Forms', q: 'Pluperfect subjunctive of *capio*, "they":', o: ['*cepissent*', '*caperent*', '*ceperint*', '*ceperant*'], why: 'Perfect infinitive *cepisse* + nt.' },
+  { t: 'Forms', q: 'Imperfect subjunctive of *sum*, "he":', o: ['*esset*', '*sit*', '*erat*', '*fuisset*'], why: '*esse* + t.' },
+  { t: 'Forms', q: 'Present subjunctive of *capio*, "he":', o: ['*capiat*', '*capit*', '*capiet*', '*caperet*'], why: '3rd -io → ia. *capiet* is the future indicative.' },
+  { t: 'Forms', q: 'Present subjunctive of *audio*, "you":', o: ['*audias*', '*audis*', '*audies*', '*audires*'], why: '4th → ia.' },
+  { t: 'Forms', q: 'Imperfect passive subjunctive of *voco*, "they":', o: ['*vocarentur*', '*vocentur*', '*vocabantur*', '*vocati essent*'], why: 'Infinitive *vocare* + passive *-ntur*.' },
+  { t: 'Forms', q: 'Perfect subjunctive of *moneo*, "he":', o: ['*monuerit*', '*monuisset*', '*moneret*', '*monuit*'], why: 'Perfect stem *monu-* + erit.' },
+  { t: 'English → Latin', q: '"He came _to see_ the city."', o: ['*Venit ut urbem videret.*', '*Venit urbem videre.*', '*Venit ut urbem videat.*', '*Venit ne urbem videret.*'], why: 'Purpose: never the infinitive. Past main verb → imperfect.' },
+  { t: 'English → Latin', q: '"We asked him _not to leave_."', o: ['*Eum rogavimus ne discederet.*', '*Eum rogavimus ut non discederet.*', '*Eum rogavimus ne discedat.*', '*Eum rogavimus non discedere.*'], why: 'Indirect command, negative → *ne*. Past → imperfect.' },
+  { t: 'English → Latin', q: '"He was so brave _that everyone praised him_."', o: ['*Tam fortis erat ut omnes eum laudarent.*', '*Tam fortis erat ne omnes eum laudarent.*', '*Tam fortis erat omnes eum laudare.*', '*Tam fortis erat ut omnes eum laudent.*'], why: 'Result after *tam*, past → imperfect.' },
+  { t: 'English → Latin', q: '"I don\'t know _where he is_."', o: ['*Nescio ubi sit.*', '*Nescio ubi est.*', '*Nescio ubi esset.*', '*Nescio ubi esse.*'], why: 'Indirect question, now world, same time → present.' },
+  { t: 'English → Latin', q: '"Let us hurry home."', o: ['*Domum properemus.*', '*Domum properamus.*', '*Domum properabimus.*', '*Domum properaremus.*'], why: 'Hortatory: present subjunctive, a → e.' },
+  { t: 'English → Latin', q: '"He asked _whether they had seen_ the enemy."', o: ['*Rogavit num hostes vidissent.*', '*Rogavit num hostes viderint.*', '*Rogavit num hostes viderent.*', '*Rogavit num hostes viderunt.*'], why: 'Past world + already over → pluperfect.' },
+];
+BANK.forEach((b, i) => { b.id = i; });
+
+/* ---- shared multiple choice ---- */
+function ask(el, item, onDone) {
+  const order = shuffle(item.o.map((text, i) => ({ text, right: i === 0 })));
+  el.innerHTML = `<div class="q">${fmt(item.q)}</div><div class="opts">${order.map((o, i) => `<button type="button" data-i="${i}">${fmt(o.text)}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+  el.querySelector('.opts').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    const pick = order[+b.dataset.i];
+    el.querySelectorAll('.opts button').forEach((x, i) => { x.disabled = true; if (order[i].right) x.classList.add('right'); });
+    if (!pick.right) b.classList.add('wrong');
+    el.querySelector('.fb').innerHTML = (pick.right ? '<b class="ok">Right.</b> ' : '<b class="no">Not quite.</b> ') + fmt(item.why);
+    if (onDone) onDone(pick.right);
+  });
+}
+document.querySelectorAll('.qc').forEach((el) => ask(el, CHECKS[el.dataset.q]));
+
+/* ---- drill: misses come back 3 later in the round, and are saved for the next visit ---- */
+const KEY = 'subj-lesson-misses';
+const load = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } };
+const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch {} };
+let misses = load();
+const ROUND = 15;
+let queue, done, total, tally, missedNow;
+const dcard = document.getElementById('dcard'), tallyEl = document.getElementById('tally'), savedEl = document.getElementById('saved');
+
+function showSide() {
+  const rows = Object.entries(tally);
+  tallyEl.innerHTML = rows.length
+    ? `<div class="tops">${rows.map(([t, s]) => `<div><span>${esc(t)}</span><span class="${s.miss ? 'bad' : 'good'}">${s.right} / ${s.right + s.miss}</span></div>`).join('')}</div>`
+    : '<p>Answer to see how each topic is going.</p>';
+  savedEl.textContent = misses.size ? `${misses.size} question${misses.size > 1 ? 's' : ''} you missed before. They come first in every new round.` : 'None yet. Missed questions are kept here between visits.';
+}
+function start(onlyMisses) {
+  const old = shuffle(BANK.filter((b) => misses.has(b.id)));
+  const rest = onlyMisses ? [] : shuffle(BANK.filter((b) => !misses.has(b.id)));
+  queue = shuffle([...old, ...rest].slice(0, onlyMisses ? old.length : ROUND));
+  total = queue.length; done = 0; tally = {}; missedNow = new Set();
+  next();
+}
+function next() {
+  showSide();
+  if (!queue.length) return finish();
+  const item = queue[0], retry = missedNow.has(item.id);
+  dcard.innerHTML = `<div class="bar"><i style="width:${(done / total) * 100}%"></i></div>
+    <div class="meta"><span class="tag">${esc(item.t)}</span><span>${retry ? 'Back again · ' : ''}${done} of ${total} cleared</span></div><div></div>`;
+  ask(dcard.lastElementChild, item, (ok) => {
+    const s = tally[item.t] || (tally[item.t] = { right: 0, miss: 0 });
+    queue.shift();
+    if (ok) {
+      s.right++; done++;
+      if (!retry) misses.delete(item.id); // only a first-try right clears an old miss
+    } else {
+      s.miss++; misses.add(item.id); missedNow.add(item.id);
+      queue.splice(Math.min(3, queue.length), 0, item);
+    }
+    save(misses); showSide();
+    const btn = document.createElement('button');
+    btn.className = 'btn'; btn.type = 'button'; btn.textContent = queue.length ? 'Next' : 'See results';
+    btn.addEventListener('click', next);
+    dcard.appendChild(btn); btn.focus({ preventScroll: true });
+  });
+}
+function finish() {
+  const first = total - missedNow.size, pct = total ? Math.round((first / total) * 100) : 100;
+  const weak = Object.entries(tally).filter(([, s]) => s.miss).map(([t]) => t);
+  dcard.innerHTML = `<div class="bar"><i style="width:100%"></i></div>
+    <div class="score">${pct}%</div><p>Right on the first try: ${first} of ${total}.</p>
+    <p>${weak.length ? 'Re-read these cards, then drill again: <b>' + weak.map(esc).join(', ') + '</b>.' : 'Clean round. Come back tomorrow: spacing it out is what makes it stick.'}</p>
+    <div class="row"><button class="btn" type="button" id="again">New mixed round</button>${misses.size ? `<button class="btn ghost" type="button" id="only">Drill my ${misses.size} misses</button>` : ''}</div>`;
+  document.getElementById('again').addEventListener('click', () => start(false));
+  const only = document.getElementById('only');
+  if (only) only.addEventListener('click', () => start(true));
+}
+start(false);
+}
+</script>
+</body>
+</html>

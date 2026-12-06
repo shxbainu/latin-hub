@@ -34,6 +34,7 @@ jobs:
         run: |
           mkdir _site
           cp dist/index.html _site/
+          cp static/* _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
