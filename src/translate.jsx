@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Check, ChevronDown, X } from 'lucide-react';
-import { Btn, Chip, Panel, Choice, cx, EASE, SPRING } from './ui.jsx';
+import { ArrowRight, Check, X } from 'lucide-react';
+import { Btn, Chip, Panel, Choice, cx, EASE } from './ui.jsx';
 import { grade, shuffle } from './model.js';
 import { SENTENCES, TR_TYPES, TR_DIRS, TR_TYPE_NAME, hasKey } from './sentences.js';
 
@@ -27,7 +27,7 @@ const HOW = [
 ];
 const TENSE = [['present', 'is / will'], ['imperfect', 'was / would'], ['perfect', 'has / did'], ['pluperfect', 'had']];
 
-function Sheet() {
+export function TranslateSheet() {
   return (
     <div className="flex flex-col gap-6">
       <section>
@@ -58,26 +58,10 @@ function Sheet() {
     </div>
   );
 }
-function SheetAside() {
-  const [open, setOpen] = useState(false);
-  return (
-    <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-left text-[15px] font-semibold lg:hidden">
-        Cheat sheet
-        <motion.span className="ml-auto text-muted" animate={{ rotate: open ? 180 : 0 }} transition={SPRING}><ChevronDown size={16} /></motion.span>
-      </button>
-      <div className={cx(open ? 'mt-3 block' : 'hidden', 'lg:mt-0 lg:block')}>
-        <Panel className="p-5 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto"><Sheet /></Panel>
-      </div>
-    </aside>
-  );
-}
-
 /* ---------- practice ---------- */
 const deckOf = (cfg) => shuffle(SENTENCES.filter((s) => (cfg.dir === 'both' || s.dir === cfg.dir) && (cfg.type === 'all' || s.type === cfg.type)));
 
-export function Translate({ store }) {
+export function TranslatePractice({ store }) {
   const [cfg, setCfg] = useState(() => ({ dir: 'both', type: 'all', ...(store.get('hub').trCfg || {}) }));
   const [deck, setDeck] = useState(() => deckOf(cfg));
   const [val, setVal] = useState('');
@@ -105,16 +89,16 @@ export function Translate({ store }) {
   const keyOk = shown && s.dir === 'en' ? hasKey(s, val) : null;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
-      <div className="flex min-w-0 flex-col gap-5">
-        <div className="flex flex-col gap-2.5">
-          {[['Way', 'dir', TR_DIRS], ['Clause', 'type', TR_TYPES]].map(([label, k, opts]) => (
-            <div key={k} className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
-              <span className="w-14 text-[13px] font-semibold text-muted">{label}</span>
-              <Choice id={'tr-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={opts} />
-            </div>
-          ))}
-        </div>
+    <>
+      {/* Way and Clause sit under the page's Form choice, styled the same. */}
+      <div className="-mt-2.5 flex flex-col gap-2.5">
+        {[['Way', 'dir', TR_DIRS], ['Clause', 'type', TR_TYPES]].map(([label, k, opts]) => (
+          <div key={k} className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <span className="w-12 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</span>
+            <Choice id={'tr-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={opts} />
+          </div>
+        ))}
+      </div>
 
         {!s ? <Panel className="p-6 text-[17px]">No sentences for that choice yet. Pick another clause or direction.</Panel> : (
           <Panel className="p-6">
@@ -173,8 +157,6 @@ export function Translate({ store }) {
             </div>
           </Panel>
         )}
-      </div>
-      <SheetAside />
-    </div>
+    </>
   );
 }

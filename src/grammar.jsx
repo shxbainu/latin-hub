@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
 import { Btn, Panel, Tabs, cx, EASE } from './ui.jsx';
 import { Subjunctive } from './subjpage.jsx';
-import { Translate } from './translate.jsx';
 import { Session } from './study.jsx';
 import { G, PERS, PERS1, TOPICS, TNAME, grammarQ, topicPct, weakTopics } from './model.js';
 
@@ -72,7 +71,7 @@ export function Grammar({ store, initialTopic, initialTab }) {
           <p className="text-[13px] font-semibold uppercase tracking-wider text-accent">Forms & paradigms · every answer shows its rule</p>
           <h1 className="font-serif text-[40px] font-medium leading-none tracking-tight">Grammar</h1>
         </div>
-        <Tabs id="gram" value={tab} onChange={goTab} tabs={[['drill', run ? 'Drill ●' : 'Drill'], ['subj', 'Subjunctive & participles'], ['tr', 'Translate'], ['ref', 'Guides']]} />
+        <Tabs id="gram" value={tab} onChange={goTab} tabs={[['drill', run ? 'Drill ●' : 'Drill'], ['subj', 'Subjunctive & participles'], ['ref', 'Guides']]} />
       </header>
 
       <div className={show('drill')}>
@@ -137,7 +136,6 @@ export function Grammar({ store, initialTopic, initialTab }) {
         )}
       </div>
       {seen.subj && <div className={show('subj')}><Subjunctive store={store} embedded /></div>}
-      {seen.tr && <div className={show('tr')}><Translate store={store} /></div>}
       {seen.ref && <div className={show('ref')}><Guides topic={guide} setTopic={setGuide} onDrill={drillFrom} /></div>}
     </div>
   );

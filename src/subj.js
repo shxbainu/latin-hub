@@ -6,7 +6,7 @@ import { G, G_RULE, SETS, verbOf, pick, gCheck } from './model.js';
 export const SUBJ_TENSES = [['all', 'All'], ['spres', 'Present'], ['simpf', 'Imperfect'], ['sperf', 'Perfect'], ['splup', 'Pluperfect']];
 export const SUBJ_VOICES = [['both', 'Both'], ['a', 'Active'], ['p', 'Passive']];
 export const SUBJ_VERBS = [['all', 'All verbs'], ['core', 'Common verbs'], ['irr', 'Irregulars only']];
-export const SUBJ_FORMS = [['subj', 'Subjunctive'], ['part', 'Participles'], ['both', 'Both']];
+export const SUBJ_FORMS = [['subj', 'Subjunctive'], ['part', 'Participles'], ['both', 'Both'], ['tr', 'Translate sentences']];
 export const SUBJ_DEFAULT = { form: 'subj', tense: 'all', voice: 'both', verbs: 'all' };
 const T4 = ['spres', 'simpf', 'sperf', 'splup'];
 

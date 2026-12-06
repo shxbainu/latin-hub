@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ChevronDown, Target, X } from 'lucide-react';
 import { Btn, Chip, Kbd, Panel, Field, DrawCheck, Choice, cx, EASE, SPRING } from './ui.jsx';
 import { gCheck, diagnose, grade, PATTERNS } from './model.js';
+import { TranslatePractice, TranslateSheet } from './translate.jsx';
 import { SUBJ_FORMS, SUBJ_TENSES, SUBJ_VOICES, SUBJ_VERBS, SUBJ_DEFAULT, subjQ, diagnoseIrr, diagnosePart, irregGuide } from './subj.js';
 
 const Lat = ({ children, className }) => <span lang="la" className={cx('font-serif', className)}>{children}</span>;
@@ -82,6 +83,7 @@ function GuideBody({ form }) {
   );
   return (
     <div className="flex flex-col gap-6">
+      {form === 'tr' ? <TranslateSheet key="t" /> : null}
       {form === 'part' ? [part, subj, irr] : [subj, irr, part]}
       <section>
         <Head>Which subjunctive tense?</Head>
@@ -158,7 +160,7 @@ export function Subjunctive({ store, embedded }) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_460px]">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-2.5">
-            {SETTINGS.filter(([, k]) => cfg.form !== 'part' || (k !== 'tense' && k !== 'voice')).map(([label, k, opts]) => (
+            {SETTINGS.filter(([, k]) => cfg.form === 'tr' ? k === 'form' : cfg.form !== 'part' || (k !== 'tense' && k !== 'voice')).map(([label, k, opts]) => (
               <div key={k} className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
                 <span className="w-12 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</span>
                 <Choice id={'subj-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={cfg.form === 'part' && k === 'verbs' ? opts.filter(([v]) => v !== 'irr') : opts} />
@@ -166,7 +168,7 @@ export function Subjunctive({ store, embedded }) {
             ))}
           </div>
 
-          <Panel className="p-6">
+          {cfg.form === 'tr' ? <TranslatePractice store={store} /> : <Panel className="p-6">
             <div className="flex flex-col gap-5">
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -221,7 +223,7 @@ export function Subjunctive({ store, embedded }) {
                 )}
               </AnimatePresence>
             </div>
-          </Panel>
+          </Panel>}
         </div>
         <Guide form={cfg.form} />
       </div>
