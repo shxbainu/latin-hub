@@ -16,7 +16,9 @@ export const GROUPS = [
 ];
 
 const SUBJ_ID = 'subj';
-const NAME_HERE = { subj: 'Subjunctive forms' };
+const NAME_HERE = { subj: 'Subjunctive forms', vcase: 'Verbs & their cases' };
+// Guides with no drill of their own.
+const GUIDE_GROUPS = GROUPS.concat([['V', 'Verbs & cases', ['vcase']]]);
 const LABEL = (id) => NAME_HERE[id] || TNAME[id];
 
 // A tick-box tile: tap to add a topic to the drill. The bar is the score over the last 20 answers.
@@ -283,6 +285,34 @@ const GUIDES = {
   ], Body: () => (
     <Table head={['main verb', 'same time / after', 'before']} rows={[['present, future', 'present subj.', 'perfect subj.'], ['past', 'imperfect subj.', 'pluperfect subj.']]} />
   ) },
+  vcase: { title: 'Which case does the verb take?', rows: [
+    ['The idea', 'Most verbs put their object in the accusative. A few take the dative or the ablative instead, so “him” can be ei, not eum. Learn these as verb + case, like a preposition.'],
+    ['Dative trick', 'Turn the English into “be ___ TO someone”: noceo = be harmful to, pareo = be obedient to, placeo = be pleasing to, parco = be merciful to, credo = give trust to, resisto = stand up to.'],
+    ['Dative verbs', 'credo, confido, noceo, parco, pareo, placeo, resisto, studeo, desum, praesum.'],
+    ['Orders', 'impero, mando, persuadeo + dative · rogo, oro + accusative · postulo, quaero + ab / ex + ablative.'],
+    ['Two objects', 'praeficio: the person in accusative, the thing in dative (Labienum legioni praefecit).'],
+    ['Ablative verbs', 'utor (use) and potior (get possession of) are deponents + ablative. Think “I help myself BY MEANS OF swords”: gladiis utor.'],
+    ['Either way', 'appropinquo + dative or ad + accusative. consulo + accusative = consult, + dative = look out for. bellum infero + dative = make war on.'],
+    ['When you translate', 'A dative or ablative right next to one of these verbs is its object: translate it as a plain English object (“obey the general”, not “obey to the general”).'],
+  ], Body: () => (
+    <Table head={['verb', 'takes', 'Latin', 'English']} rows={[
+      ['noceo', 'dative', 'Hostes nobis nocent.', 'The enemy harms us.'],
+      ['pareo', 'dative', 'Milites duci parent.', 'The soldiers obey the general.'],
+      ['credo', 'dative', 'Mihi crede.', 'Believe me.'],
+      ['parco', 'dative', 'Captivis pepercit.', 'He spared the prisoners.'],
+      ['placeo', 'dative', 'Consilium Caesari placuit.', 'The plan pleased Caesar.'],
+      ['resisto', 'dative', 'Hostibus restiterunt.', 'They resisted the enemy.'],
+      ['studeo', 'dative', 'Litteris student.', 'They are eager for learning.'],
+      ['praesum', 'dative', 'Labienus legioni praeerat.', 'Labienus was in command of the legion.'],
+      ['persuadeo', 'dative', 'Ei persuasit ut veniret.', 'He persuaded him to come.'],
+      ['impero', 'dative', 'Militibus imperavit ut pugnarent.', 'He ordered the soldiers to fight.'],
+      ['rogo', 'accusative', 'Eum rogavit ut veniret.', 'He asked him to come.'],
+      ['praeficio', 'acc. + dat.', 'Labienum legioni praefecit.', 'He put Labienus in command of the legion.'],
+      ['utor', 'ablative', 'Gladiis utuntur.', 'They use swords.'],
+      ['potior', 'ablative', 'Castris potiti sunt.', 'They got possession of the camp.'],
+      ['appropinquo', 'dat. or ad + acc.', 'Urbi (ad urbem) appropinquant.', 'They approach the city.'],
+    ]} />
+  ) },
 };
 
 // One guide per pronoun: its meaning, the points that trip people up, and its table.
@@ -327,7 +357,7 @@ function Guides({ topic, setTopic, onDrill }) {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
       <nav aria-label="Guides" className="flex flex-col gap-3 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-        {GROUPS.map(([num, name, ids]) => (
+        {GUIDE_GROUPS.map(([num, name, ids]) => (
           <div key={name} className="flex flex-col gap-1">
             <p className="flex items-baseline gap-2"><span className="font-serif text-[16px] text-accent">{num}</span><span className="text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">{name}</span></p>
             <div className="flex flex-wrap gap-1.5 lg:flex-col lg:gap-0">
@@ -341,7 +371,7 @@ function Guides({ topic, setTopic, onDrill }) {
           </div>
         ))}
       </nav>
-      <Panel className="p-5 sm:p-6"><GuideBody topic={topic} onDrill={onDrill} /></Panel>
+      <Panel className="p-5 sm:p-6"><GuideBody topic={topic} onDrill={TNAME[topic] ? onDrill : null} /></Panel>
     </div>
   );
 }
