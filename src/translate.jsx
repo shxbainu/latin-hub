@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Check, X } from 'lucide-react';
 import { Btn, Chip, Panel, Choice, cx, EASE } from './ui.jsx';
 import { grade, shuffle } from './model.js';
-import { SENTENCES, TR_TYPES, TR_DIRS, TR_TYPE_NAME, hasKey } from './sentences.js';
+import { SENTENCES, TR_TYPES, TR_DIRS, TR_TYPE_NAME, autoGrade, missedSpans } from './sentences.js';
 
 const Lat = ({ children, className }) => <span lang="la" className={cx('font-serif', className)}>{children}</span>;
 
@@ -13,6 +13,15 @@ function Marked({ text, keys }) {
   return text.split(/(\s+)/).map((w, i) => {
     const bare = w.toLowerCase().replace(/[^a-z]/g, '');
     return words.includes(bare) ? <mark key={i} className="rounded bg-hl px-0.5 text-ink">{w}</mark> : <React.Fragment key={i}>{w}</React.Fragment>;
+  });
+}
+
+// The model answer with the meaning words you left out underlined.
+function Missed({ s, missing }) {
+  const keyWords = s.key.flatMap((k) => k.split(' '));
+  return missedSpans(s, missing).map(([w, miss], i) => {
+    const key = s.dir === 'en' && keyWords.includes(w.toLowerCase().replace(/[^a-z]/g, ''));
+    return <span key={i} className={cx(miss && 'underline decoration-bad decoration-2 underline-offset-4', key && 'rounded bg-hl px-0.5')}>{w}</span>;
   });
 }
 
@@ -86,7 +95,9 @@ export function TranslatePractice({ store }) {
     if (!d.length) d = deckOf(cfg);
     setDeck(d); setVal(''); setShown(false); setN((x) => x + 1);
   }
-  const keyOk = shown && s.dir === 'en' ? hasKey(s, val) : null;
+  const ag = shown && s ? autoGrade(s, val) : null;
+  const keyOk = ag && s.dir === 'en' ? ag.keyOk : null;
+  const VERDICT = { right: ['Looks right', 'text-good'], close: ['Close: check the marked words, then decide', 'text-warm'], wrong: ['Not quite', 'text-bad'] };
 
   return (
     <>
@@ -120,13 +131,13 @@ export function TranslatePractice({ store }) {
               <form autoComplete="off" noValidate className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (!shown) setShown(true); }}>
                 <label htmlFor="tr-answer" className="text-[13px] font-semibold text-muted">Your translation</label>
                 <textarea ref={inp} id="tr-answer" lang={s.dir === 'la' ? 'en' : 'la'} rows={3} value={val} readOnly={shown} onChange={(e) => setVal(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!shown) setShown(true); } }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!shown) setShown(true); else { const v = autoGrade(s, val).verdict; if (v !== 'close') rate(v === 'right'); } } }}
                   spellCheck={s.dir === 'la'} autoCapitalize="off" autoCorrect="off"
                   className={cx('w-full resize-y rounded-xl border-2 border-line bg-surface px-3.5 py-3 text-[18px] leading-relaxed outline-none transition-colors focus:border-accent', s.dir === 'en' && 'font-serif text-[20px]')} />
                 {!shown && (
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <Btn variant="primary" type="submit">Show answer</Btn>
-                    <span className="text-[14px] text-muted">Write it first, even roughly. Enter shows the answer.</span>
+                    <Btn variant="primary" type="submit">Check</Btn>
+                    <span className="text-[14px] text-muted">Word order doesn’t matter. Enter checks it.</span>
                   </div>
                 )}
               </form>
@@ -134,9 +145,16 @@ export function TranslatePractice({ store }) {
               <AnimatePresence>
                 {shown && (
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="flex flex-col gap-3">
+                    <p className={cx('flex flex-wrap items-center gap-x-2 text-[16px] font-semibold', VERDICT[ag.verdict][1])} aria-live="polite">
+                      {ag.verdict === 'right' ? <Check size={18} /> : ag.verdict === 'wrong' ? <X size={18} /> : null}
+                      {VERDICT[ag.verdict][0]}
+                      <span className="font-normal text-muted">· {Math.round(ag.score * 100)}% of the words match{ag.missing.length ? ', underlined ones are missing' : ''}{ag.negOff ? ' · your “not” doesn’t match' : ''}</span>
+                    </p>
                     <div className="rounded-xl bg-good-soft px-4 py-3">
                       <p className="text-[13px] font-semibold text-good">{s.dir === 'la' ? 'English' : 'Latin'}</p>
-                      {s.dir === 'la' ? <p className="text-[18px] leading-relaxed">{s.en}</p> : <Lat className="text-[22px] leading-snug"><Marked text={s.la} keys={s.key} /></Lat>}
+                      {s.dir === 'la'
+                        ? <p className="text-[18px] leading-relaxed"><Missed s={s} missing={ag.missing} /></p>
+                        : <Lat className="text-[22px] leading-snug"><Missed s={s} missing={ag.missing} /></Lat>}
                     </div>
                     {s.dir === 'la' && <p className="text-[16px]"><Lat className="text-[19px]"><Marked text={s.la} keys={s.key} /></Lat></p>}
                     {keyOk !== null && (
@@ -146,10 +164,20 @@ export function TranslatePractice({ store }) {
                       </p>
                     )}
                     <p className="rounded-xl bg-accent-soft/60 px-4 py-3 text-[15px] leading-relaxed"><strong className="font-semibold">Why.</strong> {s.tip}</p>
+                    {/* The grader only compares words, so you can always overrule it. */}
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-[15px] font-semibold">Did you get it?</span>
-                      <Btn variant="primary" onClick={() => rate(true)}>Got it <ArrowRight size={16} /></Btn>
-                      <Btn onClick={() => rate(false)}>Missed it, show again later</Btn>
+                      {ag.verdict === 'close' ? (
+                        <>
+                          <span className="text-[15px] font-semibold">Did you get it?</span>
+                          <Btn variant="primary" onClick={() => rate(true)}>Got it <ArrowRight size={16} /></Btn>
+                          <Btn onClick={() => rate(false)}>Missed it, show again later</Btn>
+                        </>
+                      ) : (
+                        <>
+                          <Btn variant="primary" onClick={() => rate(ag.verdict === 'right')}>Next <ArrowRight size={16} /></Btn>
+                          <Btn variant="ghost" onClick={() => rate(ag.verdict !== 'right')}>{ag.verdict === 'right' ? 'No, I missed it' : 'No, mine is right too'}</Btn>
+                        </>
+                      )}
                     </div>
                   </motion.div>
                 )}

@@ -78,3 +78,75 @@ export const SENTENCES = [
 // The key verb is in the typed Latin (no macrons, j = i, any case/punctuation)?
 const norm = (s) => ' ' + String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/j/g, 'i').replace(/[^a-z]+/g, ' ').trim() + ' ';
 export const hasKey = (s, typed) => s.key.some((k) => norm(typed).includes(norm(k)));
+
+/* ---------- auto-grading (runs in the browser, no AI, free) ----------
+   Compares the words you wrote with the model answer, in any order.
+   right: at least 90% of the model's meaning words and (English → Latin) the key subjunctive.
+   close: 55–90%, so you decide, with the missed words marked. wrong: below that.
+   A "not" that one side has and the other doesn't flips the meaning, so that is wrong. */
+const STOP = new Set('a an the to of that do does did might may be let'.split(' '));
+const SAME = {
+  shall: 'will', nevertheless: 'yet', however: 'yet', still: 'yet', though: 'although',
+  great: 'large', big: 'large', troops: 'soldier', commander: 'general', leader: 'general',
+  commanded: 'ordered', told: 'ordered', afraid: 'fear', feared: 'fear', fears: 'fear',
+  because: 'since', town: 'city', city: 'city', quickly: 'fast', swiftly: 'fast', sword: 'sword',
+  weapons: 'weapon', arms: 'weapon', hurled: 'threw', thrown: 'threw', lieutenant: 'envoy', ambassador: 'envoy', legate: 'envoy', lieutenants: 'envoy', ambassadors: 'envoy', legates: 'envoy', envoys: 'envoy', bravery: 'courage', valor: 'courage',
+};
+const PHRASES = [
+  [/\bin order not to\b|\bso as not to\b/g, 'not to'], [/\bin order to\b|\bso as to\b|\bso that\b/g, 'to'],
+  [/\bwon't\b/g, 'will not'], [/\bcan't\b|\bcannot\b/g, 'can not'], [/n't\b/g, ' not'], [/'s\b/g, ''], [/\bno one\b/g, 'nobody'], [/\bfoot soldiers\b/g, 'infantry'],
+  [/\b(was|were) not able to\b/g, 'could not'], [/\b(was|were) able to\b/g, 'could'], [/\b(is|are) able to\b/g, 'can'], [/\bam able to\b/g, 'can'],
+];
+const NEG = new Set(['not', 'never', 'nobody', 'nothing', 'no', 'non', 'ne', 'nemo', 'nihil', 'numquam']);
+function stemEn(w) {
+  if (SAME[w]) return SAME[w];
+  if (w.length > 4 && w.endsWith('ies')) w = w.slice(0, -3) + 'y';
+  else if (w.length > 3 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);
+  return SAME[w] || w;
+}
+function wordsOf(text, lang) {
+  let t = String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’‘]/g, "'");
+  if (lang === 'en') PHRASES.forEach(([re, to]) => { t = t.replace(re, to); });
+  else t = t.replace(/j/g, 'i');
+  return t.replace(/[^a-z' ]+/g, ' ').replace(/'/g, '').split(/\s+/).filter(Boolean)
+    .map((w) => (lang === 'en' ? stemEn(w) : w)).filter((w) => !(lang === 'en' && STOP.has(w)));
+}
+function editDist(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+// English forgives one typo in a long word. Latin must be exact: one letter is a different ending.
+const sameWord = (a, b, lang) => a === b || (lang === 'en' && a.length >= 6 && b.length >= 6 && editDist(a, b) <= 1);
+
+export function autoGrade(s, typed) {
+  const lang = s.dir === 'la' ? 'en' : 'la';
+  const model = wordsOf(lang === 'en' ? s.en : s.la, lang);
+  const mine = wordsOf(typed, lang);
+  const left = mine.slice();
+  const hit = model.map((w) => { const i = left.findIndex((x) => sameWord(x, w, lang)); if (i < 0) return false; left.splice(i, 1); return true; });
+  const score = model.length ? hit.filter(Boolean).length / model.length : 0;
+  const extra = mine.length ? left.length / mine.length : 0;
+  const negOff = model.some((w) => NEG.has(w)) !== mine.some((w) => NEG.has(w));
+  const keyOk = lang === 'la' ? hasKey(s, typed) : true;
+  const missing = model.filter((w, i) => !hit[i]);
+  const LEVELS = ['wrong', 'close', 'right'];
+  let lv = score >= 0.9 && extra <= 0.4 ? 2 : score >= 0.55 ? 1 : 0;
+  if (negOff) lv = 0;
+  if (!keyOk) lv = Math.min(lv, 1);
+  let verdict = LEVELS[lv];
+  if (!mine.length) verdict = 'wrong';
+  return { verdict, score, missing, negOff, keyOk };
+}
+// The model answer split into words, each marked if its meaning word was missed (for highlighting).
+export function missedSpans(s, missing) {
+  const lang = s.dir === 'la' ? 'en' : 'la';
+  const want = missing.slice();
+  return (lang === 'en' ? s.en : s.la).split(/(\s+)/).map((part) => {
+    const w = wordsOf(part, lang)[0];
+    const i = w ? want.indexOf(w) : -1;
+    if (i >= 0) want.splice(i, 1);
+    return [part, i >= 0];
+  });
+}
