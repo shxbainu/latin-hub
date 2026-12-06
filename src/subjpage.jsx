@@ -18,7 +18,6 @@ const SUBJ_BUILD = [
   ['Perfect', 'perfect stem + erim', 'laudaverit'],
   ['Pluperfect', 'perfect stem + issem', 'laudavisset'],
 ];
-const POSSUM = 'possim, possem, potuerim, potuissem';
 const PASS_BUILD = [['Present, imperfect', 'passive endings -r, -ris, -tur…', 'laudetur, laudaretur'], ['Perfect, pluperfect', '4th part + sim / essem', 'laudatus sit, laudatus esset']];
 const PART_BUILD = [
   ['Present active', '“-ing”', 'present stem + ns', 'laudans, monens, regens, audiens'],
@@ -34,8 +33,28 @@ function Step({ name, how, eg, note }) {
   );
 }
 
+// Full sum / possum subjunctive charts: these are irregular, so they're spelled out.
+function IrrChart({ id }) {
+  const g = irregGuide(id);
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left">
+        <thead><tr>
+          <th className="pb-1 pr-2 text-[15px] font-semibold"><Lat>{id}</Lat></th>
+          {g.rows.map(([n]) => <th key={n} className="pb-1 pr-2 text-[14px] font-semibold text-muted">{n}</th>)}
+        </tr></thead>
+        <tbody>{[0, 1, 2, 3, 4, 5].map((i) => (
+          <tr key={i} className="border-t border-line/70">
+            <td className="py-1 pr-2 text-[14px] text-muted">{['I', 'you', 'he/she', 'we', 'you all', 'they'][i]}</td>
+            {g.rows.map(([n, f]) => <td key={n} className="py-1 pr-2"><Lat className="text-[16px]">{f[i]}</Lat></td>)}
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  );
+}
+
 function GuideBody({ form }) {
-  const sum = irregGuide('sum');
   const subj = (
     <section key="s">
       <Head>Subjunctive: build it</Head>
@@ -43,7 +62,14 @@ function GuideBody({ form }) {
       <p className="mt-2 rounded-lg bg-hl px-3 py-2 text-[15px]">Present vowel trick: <b>“wE fEAr A lIAr”</b>. 1st e · 2nd ea · 3rd a · 3rd -io and 4th ia.</p>
       <p className="mb-1 mt-3 text-[15px] font-semibold text-muted">Passive</p>
       {PASS_BUILD.map(([n, h, e]) => <Step key={n} name={n} how={h} eg={e} />)}
-      <p className="mt-3 text-[15px]"><Lat className="font-semibold">sum:</Lat> <Lat className="text-[16px]">{sum.rows.map(([, f]) => f[0]).join(', ')}</Lat> · <Lat className="font-semibold">possum:</Lat> <Lat className="text-[16px]">{POSSUM}</Lat></p>
+    </section>
+  );
+  const irr = (
+    <section key="i">
+      <Head>sum &amp; possum subjunctive</Head>
+      <IrrChart id="sum" />
+      <div className="mt-3"><IrrChart id="possum" /></div>
+      <p className="mt-2 rounded-lg bg-hl px-3 py-2 text-[15px]">possum = <b>pos</b> + the sum form: pos + <b>sim</b> = possim, pos + <b>sem</b> = possem. Perfect and pluperfect use <b>potu-</b>: potuerim, potuissem.</p>
     </section>
   );
   const part = (
@@ -56,7 +82,7 @@ function GuideBody({ form }) {
   );
   return (
     <div className="flex flex-col gap-6">
-      {form === 'part' ? [part, subj] : [subj, part]}
+      {form === 'part' ? [part, subj, irr] : [subj, irr, part]}
       <section>
         <Head>Which subjunctive tense?</Head>
         <div className="grid grid-cols-[auto_1fr_1fr] gap-1.5 text-[15px]">
