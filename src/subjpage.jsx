@@ -18,6 +18,7 @@ const SUBJ_BUILD = [
   ['Imperfect', 'infinitive + endings', 'laudaret'],
   ['Perfect', 'perfect stem + erim', 'laudaverit'],
   ['Pluperfect', 'perfect stem + issem', 'laudavisset'],
+  ['Future', 'no real one: 4th part + urus + sim / essem', 'laudaturus sit, laudaturus esset'],
 ];
 const PASS_BUILD = [['Present, imperfect', 'passive endings -r, -ris, -tur…', 'laudetur, laudaretur'], ['Perfect, pluperfect', '4th part + sim / essem', 'laudatus sit, laudatus esset']];
 const PART_BUILD = [
@@ -87,12 +88,12 @@ function GuideBody({ form }) {
       {form === 'part' ? [part, subj, irr] : [subj, irr, part]}
       <section>
         <Head>Which subjunctive tense?</Head>
-        <div className="grid grid-cols-[auto_1fr_1fr] gap-1.5 text-[15px]">
-          <span /><span className="font-semibold text-muted">same time</span><span className="font-semibold text-muted">already done</span>
-          <span className="font-semibold">Now verb</span><span className="rounded-lg bg-sunken px-2 py-1">present</span><span className="rounded-lg bg-sunken px-2 py-1">perfect</span>
-          <span className="font-semibold">Past verb</span><span className="rounded-lg bg-sunken px-2 py-1">imperfect</span><span className="rounded-lg bg-sunken px-2 py-1">pluperfect</span>
+        <div className="grid grid-cols-[auto_1fr_1fr_1fr] gap-1.5 text-[15px]">
+          <span /><span className="font-semibold text-muted">same time</span><span className="font-semibold text-muted">already done</span><span className="font-semibold text-muted">later</span>
+          <span className="font-semibold">Now verb</span><span className="rounded-lg bg-sunken px-2 py-1">present</span><span className="rounded-lg bg-sunken px-2 py-1">perfect</span><span className="rounded-lg bg-sunken px-2 py-1"><Lat>-urus sim</Lat></span>
+          <span className="font-semibold">Past verb</span><span className="rounded-lg bg-sunken px-2 py-1">imperfect</span><span className="rounded-lg bg-sunken px-2 py-1">pluperfect</span><span className="rounded-lg bg-sunken px-2 py-1"><Lat>-urus essem</Lat></span>
         </div>
-        <p className="mt-2 text-[15px] text-muted">Now = present, future, future perfect. Past = imperfect, perfect, pluperfect.</p>
+        <p className="mt-2 text-[15px] text-muted">Now = present, future, future perfect. Past = imperfect, perfect, pluperfect. “Later” is mostly in indirect questions: nescio quid facturus sit = I don’t know what he will do.</p>
       </section>
     </div>
   );
@@ -132,6 +133,7 @@ export function Subjunctive({ store, embedded }) {
   function set(p) {
     const c = { ...cfg, ...p };
     if (c.form === 'part' && c.verbs === 'irr') c.verbs = 'all';
+    if (c.tense === 'sfut' && c.verbs === 'irr') c.tense = 'all';
     setCfg(c);
     store.update('hub', (h) => { h.subjCfg = c; });
     setQ(subjQ(c, null)); setVal(''); setRes(null); setN((x) => x + 1);
@@ -160,10 +162,10 @@ export function Subjunctive({ store, embedded }) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_460px]">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-2.5">
-            {SETTINGS.filter(([, k]) => cfg.form === 'tr' ? k === 'form' : cfg.form !== 'part' || (k !== 'tense' && k !== 'voice')).map(([label, k, opts]) => (
+            {SETTINGS.filter(([, k]) => cfg.form === 'tr' ? k === 'form' : cfg.form === 'part' ? k !== 'tense' && k !== 'voice' : !(k === 'voice' && cfg.tense === 'sfut')).map(([label, k, opts]) => (
               <div key={k} className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
                 <span className="w-12 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</span>
-                <Choice id={'subj-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={cfg.form === 'part' && k === 'verbs' ? opts.filter(([v]) => v !== 'irr') : opts} />
+                <Choice id={'subj-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={(cfg.form === 'part' || cfg.tense === 'sfut') && k === 'verbs' ? opts.filter(([v]) => v !== 'irr') : cfg.verbs === 'irr' && k === 'tense' ? opts.filter(([v]) => v !== 'sfut') : opts} />
               </div>
             ))}
           </div>
