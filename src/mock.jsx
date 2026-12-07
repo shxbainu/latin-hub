@@ -8,9 +8,10 @@ import {
 } from './model.js';
 import { ASSESS, upcoming, nextAssessment, daysUntil } from './course.js';
 import { laSentenceQ, enSentenceQ, keyWordDeck } from './subj.js';
+import { SENTENCES } from './sentences.js';
 
 // The test's own layout, in order: 1 vocab · 2 forms · 3 Latin sentences · 4 English sentences (multiple choice).
-export const PARTS = [['vocab', 'Vocabulary', 0.4], ['forms', 'Forms', 0.2], ['la', 'Latin sentences: find the subjunctive', 0.2], ['en', 'English sentences: pick the Latin', 0.2]];
+export const PARTS = [['vocab', 'Vocabulary', 0.4], ['forms', 'Forms', 0.2], ['la', 'Latin sentences: translate, find the subjunctive', 0.2], ['en', 'English sentences: pick the Latin', 0.2]];
 function buildParts(store, cfg) {
   // Vocab is always Latin → English: lesson words plus a few of the easily mixed-up key words (ita / sic / tam…).
   const nV = Math.round(cfg.n * 0.4), nKey = Math.min(3, Math.round(nV / 3));
@@ -28,7 +29,11 @@ function buildParts(store, cfg) {
   const per = Math.round(cfg.n * 0.2), g = (q, part) => ({ kind: 'gram', q, topic: q.topic, key: 'g' + Math.random(), part });
   const forms = Array.from({ length: per }, (_, i) => g(grammarQ(['subj', 'subj', 'part', 'inf'][i % 4], 'one'), 'forms'));
   const seen = new Set(), uniq = (make) => { for (let t = 0; t < 30; t++) { const q = make(); if (!seen.has(q.id + q.prompt)) { seen.add(q.id + q.prompt); return q; } } return make(); };
-  const la = Array.from({ length: per }, (_, i) => g(uniq(() => laSentenceQ(i % 2 ? 'type' : 'which')), 'la'));
+  // Part 3 is half translating Latin sentences, half finding the subjunctive.
+  const pool = SENTENCES.filter((x) => x.dir === 'la' && lessons.has(x.lesson));
+  const trs = shuffle(pool.length ? pool : SENTENCES.filter((x) => x.dir === 'la')).slice(0, Math.ceil(per / 2))
+    .map((x) => ({ kind: 'tr', s: x, topic: 'clause', key: 'tr' + Math.random(), part: 'la' }));
+  const la = trs.concat(Array.from({ length: per - trs.length }, (_, i) => g(uniq(() => laSentenceQ(i % 2 ? 'type' : 'which')), 'la')));
   const en = Array.from({ length: cfg.n - vocab.length - 2 * per }, () => g(uniq(enSentenceQ), 'en'));
   // Each question says which part of the test it's from.
   return [...vocab, ...forms, ...la, ...en].map((x) => { const i = PARTS.findIndex((p) => p[0] === x.part); return { ...x, partLabel: 'Part ' + (i + 1) + ' · ' + PARTS[i][1] }; });
@@ -73,6 +78,7 @@ function describe(r) {
   if (item.kind === 'el') return { prompt: item.card.meaning, ask: 'whole entry', typed, gold: entryText(item.card) };
   if (item.kind === 'gd') return { prompt: item.card.forms[0] + ', ' + item.card.forms[1], ask: 'gender', typed, gold: item.card.gender };
   if (item.kind === 'cloze') return { prompt: item.cz.la, ask: item.cz.en, typed, gold: item.cz.ans[0] };
+  if (item.kind === 'tr') return { prompt: item.s.la, ask: 'translate', typed, gold: item.s.en };
   if (q && q.choice) return { prompt: (q.showEn ? q.en + ' → ' : '') + q.sentence.replace(/[\[\]]/g, ''), ask: q.ask, typed: r.pickedLabel || '—', gold: r.goldLabel || '' };
   if (q) return { prompt: q.head, ask: q.ask, typed, gold: (r.golds || []).join(', ') };
   return { prompt: '', ask: '', typed, gold: '' };
@@ -156,7 +162,8 @@ export function Mock({ store, go, scope }) {
                   {r.ok ? <div lang="la" className="font-serif text-lg text-good">{d.typed}</div> : (
                     <>
                       <div lang="la" className="font-serif text-lg text-bad line-through decoration-1">{d.typed}</div>
-                      <div lang="la" className="font-serif text-lg font-semibold text-good"><Diff gold={d.gold} typed={d.typed === '—' ? '' : d.typed} /></div>
+                      {r.item.kind === 'tr' ? <div className="text-lg font-semibold text-good">{d.gold}</div>
+                        : <div lang="la" className="font-serif text-lg font-semibold text-good"><Diff gold={d.gold} typed={d.typed === '—' ? '' : d.typed} /></div>}
                       {r.diag && <div className="text-sm text-muted">{PATTERNS[r.diag.cat].label}: {r.diag.msg}</div>}
                     </>
                   )}
