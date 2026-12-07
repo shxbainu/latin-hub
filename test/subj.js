@@ -163,3 +163,13 @@ if (bad) console.log('FAILS', bad); else console.log('subj ok');
   if (new Set(ids).size !== ids.length) console.log('FAIL key item ids not unique');
   KEY_ITEMS.forEach((x) => { if (!x.hook) console.log('FAIL no hook for ' + x.la); if (!keyWordDeck().some((q) => q.item === x.id)) console.log('FAIL no quiz cards for ' + x.la); });
 }
+
+// Every Key words answer explanation states the full rule, so a miss always teaches the answer.
+{
+  const { keyWordDeck: kd, KEY_VERBS: kv, keyFact: kf } = await import('../src/subj.js');
+  for (const q of kd()) {
+    const v = kv.find(([la]) => q.item === 'V:' + la);
+    if (v && !q.note.includes(kf(v[0], v[2], v[3]))) { console.log('FAIL key note missing rule', q.id); process.exitCode = 1; }
+    if (!v && !q.note.includes('clause: ')) { console.log('FAIL key note missing clause', q.id); process.exitCode = 1; }
+  }
+}

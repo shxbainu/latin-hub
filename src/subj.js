@@ -316,21 +316,23 @@ function mcq(right, pool, n = 4) {
   const wrong = shuffleArr(pool.filter((x) => x !== right)).slice(0, n - 1);
   return shuffleArr([right].concat(wrong)).map((x) => ({ id: x, label: x }));
 }
+// The whole fact about a word in one line, shown when it's taught and after every answer.
+export const keyFact = (la, cs, then) => cs === 'no person' ? la + ' (no person) → ' + then : la + ' + ' + cs + ' (the person) → ' + then;
 // Every question the Key words practice can ask, each with one right answer.
 export function keyWordDeck() {
   const out = [];
   KEY_SIGNALS.forEach(([la, en, cl]) => {
     const item = 'S:' + la;
-    out.push({ item, id: 'm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_SIGNALS, 1)), note: 'Clause: ' + cl });
-    out.push({ item, id: 'l:' + la, show: en, la: false, ask: 'Which Latin word?', answer: la, choices: mcq(la, uniqVals(KEY_SIGNALS, 0)), laChoices: true, note: 'Clause: ' + cl });
+    out.push({ item, id: 'm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_SIGNALS, 1)), note: la + ' = ' + en + ' · clause: ' + cl });
+    out.push({ item, id: 'l:' + la, show: en, la: false, ask: 'Which Latin word?', answer: la, choices: mcq(la, uniqVals(KEY_SIGNALS, 0)), laChoices: true, note: la + ' = ' + en + ' · clause: ' + cl });
     // Only words that start one kind of clause, so there is exactly one right answer.
-    if (!cl.includes(',')) out.push({ item, id: 'c:' + la, show: la, la: true, ask: 'Which clause does it start?', answer: cl, choices: mcq(cl, uniqVals(KEY_SIGNALS, 2).filter((x) => !x.includes(','))), note: la + ' = ' + en });
+    if (!cl.includes(',')) out.push({ item, id: 'c:' + la, show: la, la: true, ask: 'Which clause does it start?', answer: cl, choices: mcq(cl, uniqVals(KEY_SIGNALS, 2).filter((x) => !x.includes(','))), note: la + ' = ' + en + ' · clause: ' + cl });
   });
   KEY_VERBS.forEach(([la, en, cs, then]) => {
     const item = 'V:' + la;
-    out.push({ item, id: 'vm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_VERBS, 1)), note: 'Person in the ' + cs + ' · then ' + then });
-    out.push({ item, id: 'vc:' + la, show: la, la: true, ask: 'Which case is the person in?', answer: cs, choices: mcq(cs, uniqVals(KEY_VERBS, 2), 5), note: la + ' = ' + en + ' · then ' + then });
-    if (!then.includes(' or ')) out.push({ item, id: 'vt:' + la, show: la, la: true, ask: 'What comes after it?', answer: then, choices: mcq(then, uniqVals(KEY_VERBS, 3).filter((x) => !x.includes(' or '))), note: la + ' = ' + en + ' · person in the ' + cs });
+    out.push({ item, id: 'vm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_VERBS, 1)), note: keyFact(la, cs, then) + ' · means ' + en });
+    out.push({ item, id: 'vc:' + la, show: la, la: true, ask: 'Which case is the person in?', answer: cs, choices: mcq(cs, uniqVals(KEY_VERBS, 2), 5), note: keyFact(la, cs, then) + ' · means ' + en });
+    if (!then.includes(' or ')) out.push({ item, id: 'vt:' + la, show: la, la: true, ask: 'What comes after it?', answer: then, choices: mcq(then, uniqVals(KEY_VERBS, 3).filter((x) => !x.includes(' or '))), note: keyFact(la, cs, then) + ' · means ' + en });
   });
   return shuffleArr(out);
 }
@@ -350,4 +352,4 @@ const KEY_HOOK = {
 };
 // Everything Learn mode teaches, one entry per word.
 export const KEY_ITEMS = KEY_SIGNALS.map(([la, en, cl]) => ({ id: 'S:' + la, la, en, info: [['Clause', cl]], hook: KEY_HOOK[la] }))
-  .concat(KEY_VERBS.map(([la, en, cs, then]) => ({ id: 'V:' + la, la, en, info: [['Person in', cs], ['Then', then]], hook: KEY_HOOK[la] })));
+  .concat(KEY_VERBS.map(([la, en, cs, then]) => ({ id: 'V:' + la, la, en, rule: keyFact(la, cs, then), info: [['Person in', cs], ['Then', then]], hook: KEY_HOOK[la] })));

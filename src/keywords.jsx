@@ -101,6 +101,7 @@ function Meet({ chunk, i, onI, onNext, onKnow }) {
             <span lang="la" className="font-serif text-[clamp(48px,9vw,76px)] font-medium leading-none">{x.la}</span>
             <span className="text-[26px] font-semibold tracking-tight">{x.en}</span>
           </div>
+          {x.rule && <p className="rounded-xl border-2 border-accent/40 bg-accent/5 px-4 py-3"><span className="block text-[13px] font-semibold uppercase tracking-[0.1em] text-accent">The rule to memorize</span><span lang="la" className="font-serif text-[24px] font-medium">{x.rule}</span></p>}
           <dl className="flex flex-col divide-y divide-line rounded-xl border border-line">
             {x.info.map(([k, v]) => (
               <div key={k} className="grid gap-x-4 px-3.5 py-2 sm:grid-cols-[110px_1fr]"><dt className="text-[15px] font-semibold text-muted">{k}</dt><dd className="text-[16px]">{v}</dd></div>
