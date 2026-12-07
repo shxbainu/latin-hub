@@ -53,6 +53,8 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
   const refs = useRef([]);
   const formRef = useRef(null);
   const timer = useRef(null);
+  // Feedback shows after every practice answer, and after a miss in a mock.
+  const show = !!res && mode !== 'place' && (mode !== 'mock' || !res.ok);
 
   useEffect(() => { setTimeout(() => refs.current[0] && refs.current[0].focus(), 30); return () => clearTimeout(timer.current); }, []);
 
@@ -79,7 +81,8 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
     }
     if (!r.ok && !gaveUp && !r.diag) r.diag = diagnose(item, q, values[0]);
     setRes(r);
-    if (mode === 'mock' || mode === 'place') { commit(r.ok ? 3 : 1, r); return; }
+    // A mock miss stops on the right answer; a mock hit and placement move on at once.
+    if (mode === 'place' || (mode === 'mock' && r.ok)) { commit(r.ok ? 3 : 1, r); return; }
     if (r.ok) timer.current = setTimeout(() => commit(hint ? 2 : 3, r), 1100);
   }
   function commit(g, r = res) {
@@ -93,7 +96,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
     function onKey(e) {
       if (item.kind === 'gd' && !res && ['m', 'f', 'n'].includes(e.key.toLowerCase()) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); check(false, e.key.toLowerCase()); return; }
       if (q && q.choice && !res && /^[1-9]$/.test(e.key) && q.choices[+e.key - 1]) { e.preventDefault(); check(false, q.choices[+e.key - 1].id); return; }
-      if (res && mode !== 'mock' && mode !== 'place' && e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); commit(override ? 3 : res.ok ? (hint ? 2 : 3) : 1); }
+      if (res && show && e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); commit(override ? 3 : res.ok ? (hint ? 2 : 3) : 1); }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -177,7 +180,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
               <motion.button key={c.id} type="button" whileTap={{ scale: 0.98 }} onClick={() => check(false, c.id)} disabled={!!res}
                 animate={picked && !res.ok ? SHAKE : {}}
                 className={cx('flex items-center gap-3 rounded-xl border-2 px-3.5 py-3 text-left transition-colors',
-                  right && mode !== 'place' && mode !== 'mock' ? 'border-good bg-good-soft' : picked ? 'border-bad bg-bad-soft' : 'border-line bg-surface hover:border-accent/60')}>
+                  right && show ? 'border-good bg-good-soft' : picked ? 'border-bad bg-bad-soft' : 'border-line bg-surface hover:border-accent/60')}>
                 <Kbd>{i + 1}</Kbd>
                 <span className="min-w-0">
                   <span lang={q.topic === 'seq' || q.laChoices ? 'la' : 'en'} className={cx('block font-semibold', (q.topic === 'seq' || q.laChoices) && 'font-serif text-lg')}>{c.label}</span>
@@ -214,7 +217,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
             {order.map((i) => (
               <Field key={i} id={'f' + i} ref={(el) => (refs.current[i] = el)} label={specs[i].label} lang={specs[i].lang} placeholder={specs[i].placeholder}
                 big={specs.length === 1} value={values[i]} readOnly={!!res}
-                state={res ? (res.cells[i] || override ? 'ok' : 'bad') : null} gold={res && mode !== 'mock' ? res.golds[i] : null} typed={values[i]}
+                state={res ? (res.cells[i] || override ? 'ok' : 'bad') : null} gold={show ? res.golds[i] : null} typed={values[i]}
                 onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !res && i !== specs.length - 1 && specs.length > 1) { e.preventDefault(); const next = order[order.indexOf(i) + 1]; if (refs.current[next]) refs.current[next].focus(); else formRef.current.requestSubmit(); } }} />
             ))}
@@ -236,7 +239,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
       )}
 
       <AnimatePresence>
-        {res && mode !== 'mock' && mode !== 'place' && (
+        {show && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} className="flex flex-col gap-3">
             <div className={cx('flex items-center gap-2 text-sm font-bold uppercase tracking-wide', res.ok || override ? 'text-good' : 'text-bad')}>
               {res.ok || override ? <DrawCheck size={20} /> : <X size={18} strokeWidth={2.6} />}

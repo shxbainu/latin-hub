@@ -103,7 +103,7 @@ export function Mock({ store, go, scope }) {
   }
 
   if (phase === 'run') return (
-    <Session store={store} items={items} title="Mock quiz · no hints until the end" mode="mock" onFinish={finish} onExit={(log, ms) => finish(log, ms)}
+    <Session store={store} items={items} title="Mock quiz · no hints" mode="mock" onFinish={finish} onExit={(log, ms) => finish(log, ms)}
       header={<Clock start={start.current} limit={cfg.timer ? 10 : 0} />} />
   );
 
@@ -205,7 +205,7 @@ export function Mock({ store, go, scope }) {
             {PARTS.map(([k, name, share], i) => <li key={k}><b>{i + 1}.</b> {name} <span className="text-muted">· about {Math.round(cfg.n * share)} questions</span></li>)}
           </ol>
         )}
-        <p className="text-sm text-muted">Every word in those lessons, learned or not, mixed like the real thing: meanings, whole entries, genders{cfg.grammar ? ', forms and clauses' : ''}. No hints or answers until you finish. Misses go straight into your reviews.</p>
+        <p className="text-sm text-muted">Every word in those lessons, learned or not, mixed like the real thing: meanings, whole entries, genders{cfg.grammar ? ', forms and clauses' : ''}. No hints. Get one wrong and it stops to show you the right answer. Misses go straight into your reviews.</p>
       </Panel>
       {past.length > 0 && (
         <Panel className="flex flex-wrap items-center gap-3 p-5">
