@@ -337,6 +337,21 @@ export function keyWordDeck() {
   return shuffleArr(out);
 }
 
+// After a wrong pick: what the picked choice actually belongs to, so the miss still teaches something.
+export function keyPickNote(q, id) {
+  const kind = q.id.split(':')[0];
+  const list = (xs) => xs.join(', ');
+  const sig = (i) => KEY_SIGNALS.filter((r) => r[i] === id).map((r) => r[0]);
+  const verb = (i) => KEY_VERBS.filter((r) => r[i] === id).map((r) => r[0]);
+  if (kind === 'm') return '“' + id + '” is ' + list(sig(1)) + '.';
+  if (kind === 'l') { const r = KEY_SIGNALS.find((x) => x[0] === id); return r ? id + ' = ' + r[1] + '.' : ''; }
+  if (kind === 'c') return id + ' clauses start with ' + list(sig(2)) + '.';
+  if (kind === 'vm') return '“' + id + '” is ' + list(verb(1)) + '.';
+  if (kind === 'vc') return id === 'no person' ? 'No person: ' + list(verb(2)) + '.' : id + ' goes with ' + list(verb(2)) + '.';
+  if (kind === 'vt') return '“' + id + '” comes after ' + list(verb(3)) + '.';
+  return '';
+}
+
 // Memory hooks for Learn mode.
 const KEY_HOOK = {
   ut: 'ut + subjunctive: “to” or “so that” (purpose, command), “so… that” after a so-word (result). After a fear verb it flips: “that… not”.', ne: 'ne = no / not. After a fear verb it flips: “that”.', 'ut non': 'A result’s “not” is ut non, never ne.', qui: 'After sending someone: misit qui nuntiaret = he sent someone to report.',

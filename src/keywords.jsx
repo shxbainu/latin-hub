@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Lightbulb, X } from 'lucide-react';
 import { Btn, Chip, Kbd, Panel, Tabs, DrawCheck, cx, EASE } from './ui.jsx';
 import { grade, shuffle } from './model.js';
-import { keyWordDeck, KEY_ITEMS, KEY_SIGNALS, KEY_VERBS } from './subj.js';
+import { keyWordDeck, keyPickNote, KEY_ITEMS, KEY_SIGNALS, KEY_VERBS } from './subj.js';
 import { Steps, Match } from './setview.jsx';
 
 const GROUP = 5;
@@ -187,6 +187,14 @@ function Quiz({ store, only, onFinish }) {
             <div className={cx('flex items-center gap-2 text-sm font-bold uppercase tracking-wide', res.ok ? 'text-good' : 'text-bad')}>
               {res.ok ? <DrawCheck size={20} /> : <X size={18} strokeWidth={2.6} />}{res.ok ? 'Correct' : 'Not quite, it comes back in a few cards'}
             </div>
+            {!res.ok && (
+              <div className="grid gap-2 rounded-xl border-2 border-bad/40 bg-bad-soft/50 px-4 py-3 text-[16px] sm:grid-cols-[110px_1fr]">
+                <span className="font-semibold text-bad">You picked</span>
+                <span><b lang={q.laChoices ? 'la' : 'en'} className={cx(q.laChoices && 'font-serif text-lg')}>{res.id}</b> <span className="text-muted">— {keyPickNote(q, res.id)}</span></span>
+                <span className="font-semibold text-good">Answer</span>
+                <b lang={q.laChoices ? 'la' : 'en'} className={cx(q.laChoices && 'font-serif text-lg')}>{q.answer}</b>
+              </div>
+            )}
             <p className="rounded-xl bg-accent-soft/60 px-4 py-3 text-[15px] leading-relaxed">{q.note}</p>
             <div className="flex items-center gap-2.5">
               <Btn variant="primary" onClick={next}>Next <ArrowRight size={16} /></Btn>

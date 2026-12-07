@@ -173,3 +173,21 @@ if (bad) console.log('FAILS', bad); else console.log('subj ok');
     if (!v && !q.note.includes('clause: ')) { console.log('FAIL key note missing clause', q.id); process.exitCode = 1; }
   }
 }
+
+// Every wrong choice gets a "what you picked actually is" note that names a real word.
+{
+  const { keyWordDeck: kd, keyPickNote: pn } = await import('../src/subj.js');
+  for (const q of kd()) for (const c of q.choices) {
+    if (c.id === q.answer) continue;
+    const t = pn(q, c.id);
+    if (!t || /is \.|with \.|after \.|with \.$|: \.$/.test(t)) { console.log('FAIL pick note', q.id, c.id, JSON.stringify(t)); process.exitCode = 1; }
+  }
+  console.log(pn(kd().find((q) => q.id === 'vc:mando'), 'ab + ablative'));
+}
+
+// impero and mando both take dative + ut, so either fits an "order / instruct" blank.
+{
+  const { CLOZE, checkCloze } = await import('../src/model.js');
+  const cz = (id) => CLOZE.find((c) => c.id === id);
+  if (!checkCloze(cz('cz1'), 'mandavit') || !checkCloze(cz('cz7'), 'imperavit') || checkCloze(cz('cz1'), 'oravit')) { console.log('FAIL cloze alternatives'); process.exitCode = 1; }
+}
