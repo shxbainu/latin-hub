@@ -280,8 +280,8 @@ const GUIDES = {
       ['persuadeo', 'dative', 'Ei persuasit ut veniret.', 'He persuaded him to come.'],
       ['rogo', 'accusative', 'Eum rogavit ut veniret.', 'He asked him to come.'],
       ['oro', 'accusative', 'Caesarem oraverunt ne oppidum deleret.', 'They begged Caesar not to destroy the town.'],
-      ['postulo', 'ab + ablative', 'Ab eis postulavit ut obsides darent.', 'He demanded of them that they give hostages.'],
-      ['quaero', 'ex / ab + ablative', 'Ex captivis quaesivit cur venissent.', 'He asked the prisoners why they had come.'],
+      ['postulo', 'ab / ex + ablative', 'Ab eis postulavit ut obsides darent.', 'He demanded of them that they give hostages.'],
+      ['quaero', 'ab / ex + ablative', 'Ex captivis quaesivit cur venissent.', 'He asked the prisoners why they had come.'],
     ]} />
   ) },
   seq: { title: 'Sequence of tenses', rows: [

@@ -7,18 +7,31 @@ import {
   SETS, SET, isLearned, rule3, verbOf, nounOf, CLOZE, grammarQ, TOPICS, TNAME, shuffle, entryText, PATTERNS, hasExtraForms, LESSON_NUMS, CLAUSE_NAME,
 } from './model.js';
 import { ASSESS, upcoming, nextAssessment, daysUntil } from './course.js';
-import { laSentenceQ, enSentenceQ } from './subj.js';
+import { laSentenceQ, enSentenceQ, keyWordDeck } from './subj.js';
 
 // The test's own layout, in order: 1 vocab · 2 forms · 3 Latin sentences · 4 English sentences (multiple choice).
 export const PARTS = [['vocab', 'Vocabulary', 0.4], ['forms', 'Forms', 0.2], ['la', 'Latin sentences: find the subjunctive', 0.2], ['en', 'English sentences: pick the Latin', 0.2]];
 function buildParts(store, cfg) {
-  const vocab = buildMock(store, { ...cfg, grammar: false, n: Math.round(cfg.n * 0.4), parts: false }).map((x) => ({ ...x, part: 'vocab' }));
+  // Vocab is always Latin → English: lesson words plus a few of the easily mixed-up key words (ita / sic / tam…).
+  const nV = Math.round(cfg.n * 0.4), nKey = Math.min(3, Math.round(nV / 3));
+  const lessons = new Set(cfg.lessons), le = [];
+  SETS.forEach((set) => {
+    if (!lessons.has(set.n)) return;
+    const doc = store.get(set.doc);
+    set.cards.forEach((card) => { if (!(doc.removed || {})[card.id]) le.push({ setId: set.id, card, docName: set.doc, kind: 'le', key: card.id + '|le' }); });
+  });
+  const keys = keyWordDeck().filter((k) => k.mixed).slice(0, nKey).map((k) => ({
+    kind: 'gram', topic: 'clause', key: 'kw|' + k.id,
+    q: { topic: 'clause', choice: true, head: null, sentence: k.show, en: k.note, prompt: k.ask, why: k.note, tag: 'Key word', id: k.id, answer: k.answer, choices: k.choices.map((c) => ({ ...c, sub: '' })) },
+  }));
+  const vocab = shuffle(shuffle(le).slice(0, nV - keys.length).concat(keys)).map((x) => ({ ...x, part: 'vocab' }));
   const per = Math.round(cfg.n * 0.2), g = (q, part) => ({ kind: 'gram', q, topic: q.topic, key: 'g' + Math.random(), part });
   const forms = Array.from({ length: per }, (_, i) => g(grammarQ(['subj', 'subj', 'part', 'inf'][i % 4], 'one'), 'forms'));
   const seen = new Set(), uniq = (make) => { for (let t = 0; t < 30; t++) { const q = make(); if (!seen.has(q.id + q.prompt)) { seen.add(q.id + q.prompt); return q; } } return make(); };
   const la = Array.from({ length: per }, (_, i) => g(uniq(() => laSentenceQ(i % 2 ? 'type' : 'which')), 'la'));
   const en = Array.from({ length: cfg.n - vocab.length - 2 * per }, () => g(uniq(enSentenceQ), 'en'));
-  return [...shuffle(vocab), ...shuffle(forms), ...la, ...en];
+  // Each question says which part of the test it's from.
+  return [...vocab, ...forms, ...la, ...en].map((x) => { const i = PARTS.findIndex((p) => p[0] === x.part); return { ...x, partLabel: 'Part ' + (i + 1) + ' · ' + PARTS[i][1] }; });
 }
 
 function buildMock(store, cfg) {

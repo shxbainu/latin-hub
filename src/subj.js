@@ -277,7 +277,7 @@ function shuffleArr(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; 
 export const KEY_SIGNALS = [
   ['ut', 'to, so that · so… that · (after fear) that… not', 'purpose, command, result, fear'],
   ['ne', 'not to, so that… not · (after fear) that', 'purpose, command, fear'],
-  ['ut non', 'so that… not', 'result (never ne)'],
+  ['ut non', 'so that… not', 'result'],
   ['qui', 'to (someone who would)', 'purpose'],
   ['cum', 'when, since, although', 'cum clause'],
   ['tamen', 'nevertheless: makes cum “although”', 'cum clause'],
@@ -290,10 +290,10 @@ export const KEY_SIGNALS = [
   ['num', 'whether', 'indirect question'],
   ['utrum… an', 'whether… or', 'indirect question'],
   ['necne', 'or not', 'indirect question'],
-  ['ita', 'so, thus', 'result'],
-  ['sic', 'in this way, so', 'result'],
-  ['tam', 'so (+ adjective or adverb)', 'result'],
-  ['tantus', 'so great', 'result'],
+  ['ita', 'thus, in this way (so, with a verb)', 'result'],
+  ['sic', 'thus, in this way (so, with a verb)', 'result'],
+  ['tam', 'so (with an adjective or adverb)', 'result'],
+  ['tantus', 'so great, so big', 'result'],
   ['talis', 'such, of such a kind', 'result'],
   ['tot', 'so many', 'result'],
 ];
@@ -304,8 +304,8 @@ export const KEY_VERBS = [
   ['oro', 'beg', 'accusative', 'ut / ne'],
   ['rogo', 'ask', 'accusative', 'ut / ne, or a question word'],
   ['moneo', 'warn, advise', 'accusative', 'ut / ne'],
-  ['postulo', 'demand', 'ab + ablative', 'ut / ne'],
-  ['quaero', 'seek, ask', 'ex / ab + ablative', 'a question word'],
+  ['postulo', 'demand', 'ab / ex + ablative', 'ut / ne'],
+  ['quaero', 'seek, ask', 'ab / ex + ablative', 'a question word'],
   ['scio, nescio', 'know, not know', 'no person', 'a question word'],
   ['timeo', 'fear', 'no person', 'ne = that · ut = that… not'],
   ['accidit', 'it happens', 'no person', 'ut: it happened that'],
@@ -316,23 +316,38 @@ function mcq(right, pool, n = 4) {
   const wrong = shuffleArr(pool.filter((x) => x !== right)).slice(0, n - 1);
   return shuffleArr([right].concat(wrong)).map((x) => ({ id: x, label: x }));
 }
+// Words that get mixed up: a meaning question uses the others in the group as its wrong answers.
+export const KEY_MIX = [
+  ['ita', 'sic', 'tam', 'tantus', 'talis', 'tot'], ['ut', 'ne', 'ut non', 'qui'], ['cur', 'ubi', 'quo', 'quis, quid', 'quot', 'quantus'],
+  ['num', 'utrum… an', 'necne'], ['cum', 'tamen'], ['quantus', 'tantus'], ['quot', 'tot'],
+  ['impero', 'mando', 'persuadeo', 'moneo'], ['oro', 'rogo', 'quaero', 'postulo'], ['scio, nescio', 'timeo', 'accidit', 'efficio'],
+];
+const KEY_SAME = { ita: 'sic', sic: 'ita' }; // same meaning, so never each other's wrong answer
+function meaningChoices(la, en, rows) {
+  const mates = new Set(KEY_MIX.filter((g) => g.includes(la)).flat());
+  const ok = (r) => r[0] !== la && r[0] !== KEY_SAME[la];
+  const rivals = shuffleArr(rows.filter((r) => ok(r) && mates.has(r[0])).map((r) => r[1]));
+  const rest = shuffleArr(rows.filter((r) => ok(r) && !mates.has(r[0])).map((r) => r[1]));
+  return shuffleArr([en].concat([...new Set(rivals.concat(rest))].slice(0, 3))).map((x) => ({ id: x, label: x }));
+}
+export const isMixed = (la) => KEY_MIX.some((g) => g.includes(la));
+const NEXT = { 'ut / ne': 'ut / ne (an order or request)', 'a question word': 'a question word (an indirect question)' };
 // The whole fact about a word in one line, shown when it's taught and after every answer.
 export const keyFact = (la, cs, then) => cs === 'no person' ? la + ' (no person) → ' + then : la + ' + ' + cs + ' (the person) → ' + then;
-// Every question the Key words practice can ask, each with one right answer.
+// Every question the Key words practice can ask, each with one right answer. Meanings are always Latin → English.
 export function keyWordDeck() {
   const out = [];
   KEY_SIGNALS.forEach(([la, en, cl]) => {
-    const item = 'S:' + la;
-    out.push({ item, id: 'm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_SIGNALS, 1)), note: la + ' = ' + en + ' · clause: ' + cl });
-    out.push({ item, id: 'l:' + la, show: en, la: false, ask: 'Which Latin word?', answer: la, choices: mcq(la, uniqVals(KEY_SIGNALS, 0)), laChoices: true, note: la + ' = ' + en + ' · clause: ' + cl });
+    const item = 'S:' + la, note = la + ' = ' + en + ' · clause: ' + cl;
+    out.push({ item, id: 'm:' + la, show: la, la: true, ask: 'What does ' + la + ' mean?', answer: en, choices: meaningChoices(la, en, KEY_SIGNALS), note, mixed: isMixed(la) });
     // Only words that start one kind of clause, so there is exactly one right answer.
-    if (!cl.includes(',')) out.push({ item, id: 'c:' + la, show: la, la: true, ask: 'Which clause does it start?', answer: cl, choices: mcq(cl, uniqVals(KEY_SIGNALS, 2).filter((x) => !x.includes(','))), note: la + ' = ' + en + ' · clause: ' + cl });
+    if (!cl.includes(',')) out.push({ item, id: 'c:' + la, show: la, la: true, ask: 'What kind of clause does ' + la + ' start?', answer: cl, choices: mcq(cl, uniqVals(KEY_SIGNALS, 2).filter((x) => !x.includes(','))), note });
   });
   KEY_VERBS.forEach(([la, en, cs, then]) => {
-    const item = 'V:' + la;
-    out.push({ item, id: 'vm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_VERBS, 1)), note: keyFact(la, cs, then) + ' · means ' + en });
-    out.push({ item, id: 'vc:' + la, show: la, la: true, ask: 'Which case is the person in?', answer: cs, choices: mcq(cs, uniqVals(KEY_VERBS, 2), 5), note: keyFact(la, cs, then) + ' · means ' + en });
-    if (!then.includes(' or ')) out.push({ item, id: 'vt:' + la, show: la, la: true, ask: 'What comes after it?', answer: then, choices: mcq(then, uniqVals(KEY_VERBS, 3).filter((x) => !x.includes(' or '))), note: keyFact(la, cs, then) + ' · means ' + en });
+    const item = 'V:' + la, note = keyFact(la, cs, then) + ' · means ' + en;
+    out.push({ item, id: 'vm:' + la, show: la, la: true, ask: 'What does ' + la + ' mean?', answer: en, choices: meaningChoices(la, en, KEY_VERBS), note, mixed: isMixed(la) });
+    if (cs !== 'no person') out.push({ item, id: 'vc:' + la, show: la, la: true, ask: 'With ' + la + ', which case is the person (the one being ordered, asked or persuaded)?', answer: cs, choices: mcq(cs, uniqVals(KEY_VERBS, 2).filter((x) => x !== 'no person')), note });
+    if (NEXT[then]) out.push({ item, id: 'vt:' + la, show: la, la: true, ask: 'What starts the clause after ' + la + '?', answer: NEXT[then], choices: shuffleArr(Object.values(NEXT)).map((x) => ({ id: x, label: x })), note });
   });
   return shuffleArr(out);
 }
@@ -344,11 +359,10 @@ export function keyPickNote(q, id) {
   const sig = (i) => KEY_SIGNALS.filter((r) => r[i] === id).map((r) => r[0]);
   const verb = (i) => KEY_VERBS.filter((r) => r[i] === id).map((r) => r[0]);
   if (kind === 'm') return '“' + id + '” is ' + list(sig(1)) + '.';
-  if (kind === 'l') { const r = KEY_SIGNALS.find((x) => x[0] === id); return r ? id + ' = ' + r[1] + '.' : ''; }
   if (kind === 'c') return id + ' clauses start with ' + list(sig(2)) + '.';
   if (kind === 'vm') return '“' + id + '” is ' + list(verb(1)) + '.';
-  if (kind === 'vc') return id === 'no person' ? 'No person: ' + list(verb(2)) + '.' : id + ' goes with ' + list(verb(2)) + '.';
-  if (kind === 'vt') return '“' + id + '” comes after ' + list(verb(3)) + '.';
+  if (kind === 'vc') return id + ' goes with ' + list(verb(2)) + '.';
+  if (kind === 'vt') { const k = Object.keys(NEXT).find((x) => NEXT[x] === id); return k + ' comes after ' + list(verb(3).length ? verb(3) : KEY_VERBS.filter((r) => r[3] === k).map((r) => r[0])) + '.'; }
   return '';
 }
 

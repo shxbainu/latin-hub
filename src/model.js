@@ -287,7 +287,7 @@ export const CLOZE = [
   { id: 'cz3', word: 'oro', la: 'Puer patrem ___ ut sibi ignosceret.', en: 'The boy begged his father to forgive him.', ans: ['oravit'], why: 'oro takes the accusative (patrem) + ut.' },
   { id: 'cz4', word: 'postulo', la: 'Caesar ab Helvetiis obsides ___.', en: 'Caesar demanded hostages from the Helvetii.', ans: ['postulavit'], why: 'postulo: ab + ablative for the person asked.' },
   { id: 'cz5', word: 'rogo', la: 'Magister discipulos ___ cur abessent.', en: 'The teacher asked the students why they were absent.', ans: ['rogavit'], why: 'rogo takes the accusative (discipulos).' },
-  { id: 'cz6', word: 'quaero', la: 'Ex captivis ___ ubi hostes essent.', en: 'He asked the prisoners where the enemy was.', ans: ['quaesivit'], why: 'quaero: ex / ab + ablative for the person asked.' },
+  { id: 'cz6', word: 'quaero', la: 'Ex captivis ___ ubi hostes essent.', en: 'He asked the prisoners where the enemy was.', ans: ['quaesivit'], why: 'quaero: ab / ex + ablative for the person asked.' },
   { id: 'cz7', word: 'mando', la: 'Rex legatis ___ ut pacem peterent.', en: 'The king instructed the envoys to seek peace.', ans: ['mandavit', 'imperavit'], why: 'mando (or impero) takes the dative (legatis) + ut.' },
   { id: 'cz8', word: 'persuadeo', la: 'Legatus ___ persuasit ut discederent.', en: 'The envoy persuaded the Gauls (Galli) to leave.', ans: ['Gallis'], why: 'persuadeo takes the dative: Gallis.' },
   { id: 'cz9', word: 'rogo', la: 'Caesar ___ rogavit ut venirent.', en: 'Caesar asked the chiefs (principes) to come.', ans: ['principes'], why: 'rogo takes the accusative: principes.' },

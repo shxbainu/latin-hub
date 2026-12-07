@@ -117,6 +117,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
+          {item.partLabel && <Chip tone="warm">{item.partLabel}</Chip>}
           <Chip tone="accent">{KIND_LABEL[item.kind]}</Chip>
           {item.kind === 'gram' && q && <Chip>{TNAME[q.topic]}</Chip>}
           {q && q.tag && <Chip>{q.tag}</Chip>}
