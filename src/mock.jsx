@@ -7,8 +7,22 @@ import {
   SETS, SET, isLearned, rule3, verbOf, nounOf, CLOZE, grammarQ, TOPICS, TNAME, shuffle, entryText, PATTERNS, hasExtraForms, LESSON_NUMS, CLAUSE_NAME,
 } from './model.js';
 import { ASSESS, upcoming, nextAssessment, daysUntil } from './course.js';
+import { laSentenceQ, enSentenceQ } from './subj.js';
+
+// The test's own layout, in order: 1 vocab · 2 forms · 3 Latin sentences · 4 English sentences (multiple choice).
+export const PARTS = [['vocab', 'Vocabulary', 0.4], ['forms', 'Forms', 0.2], ['la', 'Latin sentences: find the subjunctive', 0.2], ['en', 'English sentences: pick the Latin', 0.2]];
+function buildParts(store, cfg) {
+  const vocab = buildMock(store, { ...cfg, grammar: false, n: Math.round(cfg.n * 0.4), parts: false }).map((x) => ({ ...x, part: 'vocab' }));
+  const per = Math.round(cfg.n * 0.2), g = (q, part) => ({ kind: 'gram', q, topic: q.topic, key: 'g' + Math.random(), part });
+  const forms = Array.from({ length: per }, (_, i) => g(grammarQ(['subj', 'subj', 'part', 'inf'][i % 4], 'one'), 'forms'));
+  const seen = new Set(), uniq = (make) => { for (let t = 0; t < 30; t++) { const q = make(); if (!seen.has(q.id + q.prompt)) { seen.add(q.id + q.prompt); return q; } } return make(); };
+  const la = Array.from({ length: per }, (_, i) => g(uniq(() => laSentenceQ(i % 2 ? 'type' : 'which')), 'la'));
+  const en = Array.from({ length: cfg.n - vocab.length - 2 * per }, () => g(uniq(enSentenceQ), 'en'));
+  return [...shuffle(vocab), ...shuffle(forms), ...la, ...en];
+}
 
 function buildMock(store, cfg) {
+  if (cfg.parts) return buildParts(store, cfg);
   const pool = { le: [], el: [], gd: [], use: [], cloze: [] };
   const lessons = new Set(cfg.lessons);
   SETS.forEach((set) => {
@@ -46,7 +60,7 @@ function describe(r) {
   if (item.kind === 'el') return { prompt: item.card.meaning, ask: 'whole entry', typed, gold: entryText(item.card) };
   if (item.kind === 'gd') return { prompt: item.card.forms[0] + ', ' + item.card.forms[1], ask: 'gender', typed, gold: item.card.gender };
   if (item.kind === 'cloze') return { prompt: item.cz.la, ask: item.cz.en, typed, gold: item.cz.ans[0] };
-  if (q && q.choice) return { prompt: q.sentence.replace(/[\[\]]/g, ''), ask: q.ask, typed: r.pickedLabel || '—', gold: r.goldLabel || '' };
+  if (q && q.choice) return { prompt: (q.showEn ? q.en + ' → ' : '') + q.sentence.replace(/[\[\]]/g, ''), ask: q.ask, typed: r.pickedLabel || '—', gold: r.goldLabel || '' };
   if (q) return { prompt: q.head, ask: q.ask, typed, gold: (r.golds || []).join(', ') };
   return { prompt: '', ask: '', typed, gold: '' };
 }
@@ -66,7 +80,7 @@ function Clock({ start, limit }) {
 }
 
 export function Mock({ store, go, scope }) {
-  const cfgFor = (a) => ({ scope: a ? a.id : 'custom', lessons: a ? a.lessons : [], topics: a ? a.topics || [] : [], grammar: !!(a && a.topics && a.topics.length), n: 15, timer: true });
+  const cfgFor = (a) => ({ scope: a ? a.id : 'custom', lessons: a ? a.lessons : [], topics: a ? a.topics || [] : [], grammar: !!(a && a.topics && a.topics.length), parts: !!(a && a.format === 'parts'), n: a && a.format === 'parts' ? 20 : 15, timer: true });
   const [cfg, setCfg] = useState(() => cfgFor((scope && ASSESS.find((x) => x.id === scope)) || nextAssessment()));
   const [phase, setPhase] = useState('setup');
   const [items, setItems] = useState(null);
@@ -116,8 +130,10 @@ export function Mock({ store, go, scope }) {
         <motion.ul initial="h" animate="v" variants={{ v: { transition: { staggerChildren: 0.04 } } }} className="flex flex-col gap-2">
           {log.map((r, i) => {
             const d = describe(r);
-            return (
-              <motion.li key={i} variants={{ h: { opacity: 0, y: 8 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.25, ease: EASE }}
+            const head = r.item.part && (i === 0 || log[i - 1].item.part !== r.item.part) ? PARTS.find(([k]) => k === r.item.part) : null;
+            return (<React.Fragment key={i}>
+              {head && <li className="mt-3 text-[13px] font-semibold uppercase tracking-wider text-accent">{PARTS.indexOf(head) + 1}. {head[1]} · {log.filter((x) => x.item.part === head[0] && x.ok).length}/{log.filter((x) => x.item.part === head[0]).length}</li>}
+              <motion.li variants={{ h: { opacity: 0, y: 8 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.25, ease: EASE }}
                 className={cx('grid gap-x-4 gap-y-1 rounded-xl border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]', r.ok ? 'border-line' : 'border-bad/40')}>
                 <div className="min-w-0">
                   <div className="text-xs font-semibold uppercase tracking-wider text-muted">{i + 1}. {d.ask}</div>
@@ -133,7 +149,7 @@ export function Mock({ store, go, scope }) {
                   )}
                 </div>
               </motion.li>
-            );
+            </React.Fragment>);
           })}
         </motion.ul>
       </div>
@@ -152,12 +168,12 @@ export function Mock({ store, go, scope }) {
           <legend className="mb-2 font-semibold">Practice for</legend>
           <div className="flex flex-wrap gap-2">
             {upcoming().filter((a) => a.kind !== 'map').slice(0, 5).map((a) => (
-              <button key={a.id} type="button" aria-pressed={cfg.scope === a.id} onClick={() => setCfg({ ...cfgFor(a), n: cfg.n, timer: cfg.timer })}
+              <button key={a.id} type="button" aria-pressed={cfg.scope === a.id} onClick={() => setCfg({ ...cfgFor(a), timer: cfg.timer })}
                 className={cx('rounded-full border px-3.5 py-2 text-sm font-semibold', cfg.scope === a.id ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:text-ink')}>
                 {a.title} · {daysUntil(a) === 0 ? 'today' : daysUntil(a) === 1 ? 'tomorrow' : 'in ' + daysUntil(a) + ' d'}
               </button>
             ))}
-            <button type="button" aria-pressed={cfg.scope === 'custom'} onClick={() => setCfg({ ...cfg, scope: 'custom' })}
+            <button type="button" aria-pressed={cfg.scope === 'custom'} onClick={() => setCfg({ ...cfg, scope: 'custom', parts: false })}
               className={cx('rounded-full border px-3.5 py-2 text-sm font-semibold', cfg.scope === 'custom' ? 'border-accent bg-accent-soft text-accent' : 'border-line text-muted hover:text-ink')}>Pick lessons</button>
           </div>
         </fieldset>
@@ -184,6 +200,11 @@ export function Mock({ store, go, scope }) {
           <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={cfg.timer} onChange={(e) => setCfg({ ...cfg, timer: e.target.checked })} className="h-4 w-4 accent-[rgb(var(--accent))]" />10-minute target</label>
         </div>
         <div><Btn variant="primary" size="lg" disabled={!canStart} onClick={begin}>Start the quiz <ArrowRight size={18} /></Btn></div>
+        {cfg.parts && (
+          <ol className="flex flex-col gap-1 rounded-xl bg-sunken px-4 py-3 text-[15px]">
+            {PARTS.map(([k, name, share], i) => <li key={k}><b>{i + 1}.</b> {name} <span className="text-muted">· about {Math.round(cfg.n * share)} questions</span></li>)}
+          </ol>
+        )}
         <p className="text-sm text-muted">Every word in those lessons, learned or not, mixed like the real thing: meanings, whole entries, genders{cfg.grammar ? ', forms and clauses' : ''}. No hints or answers until you finish. Misses go straight into your reviews.</p>
       </Panel>
       {past.length > 0 && (

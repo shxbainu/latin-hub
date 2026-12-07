@@ -213,3 +213,62 @@ export function irregGuide(id) {
   const rows = Object.keys(TK_NAME).filter((k) => v.t[k]).map((k) => [TK_NAME[k], v.t[k].map((c) => c.gold)]);
   return { id, parts: v.p.join(', '), meaning: v.m, rows, rule: v.rule };
 }
+
+/* ---------- test-style sentence questions (Mock quiz parts 3 and 4) ---------- */
+import { SENTENCES, TR_TYPES, TR_TYPE_NAME } from './sentences.js';
+const SUBJ8 = ['spres-a', 'simpf-a', 'sperf-a', 'splup-a', 'spres-p', 'simpf-p', 'sperf-p', 'splup-p'];
+const TNAME4 = { spres: 'present', simpf: 'imperfect', sperf: 'perfect', splup: 'pluperfect' };
+const findCache = {};
+// Which verb, tense and person is this subjunctive? Searches your lesson verbs; null if not found.
+export function findSubj(form) {
+  if (form in findCache) return findCache[form];
+  let hit = null;
+  for (const v of IRREG.concat(lessonVerbs(), G.VERBS)) {
+    for (const tk of SUBJ8) {
+      const cells = v.irr ? v.t[tk] : !(G.TENSES[tk].pass && v.np) && G.TENSES[tk].build(v);
+      if (!cells) continue;
+      const i = cells.findIndex((c) => gCheck(c, form));
+      if (i >= 0) { hit = { v, tk, person: i, cells }; break; }
+    }
+    if (hit) break;
+  }
+  return (findCache[form] = hit);
+}
+const words = (t) => t.replace(/[.,;:!?“”"]/g, '').split(/\s+/).filter(Boolean);
+const looksVerb = (w) => w.length >= 4 && /(t|nt|mus|tis|re|ri|isse|bo|bit|o|s)$/.test(w);
+
+// Part 3: a book sentence. "Which word is the subjunctive?" or "What kind of clause?"
+export function laSentenceQ(kind) {
+  const pool = SENTENCES.filter((s) => s.dir === 'la');
+  const s = pick(pool);
+  if (kind === 'which') {
+    const key = pick(s.key);
+    const keyWords = s.key.flatMap((k) => k.toLowerCase().split(' '));
+    // Never offer another word that could itself be a subjunctive (pugnemus, legatis…).
+    const others = words(s.la).map((w) => w.toLowerCase()).filter((w) => !keyWords.includes(w) && !findSubj(w));
+    const verbish = shuffleArr(others.filter(looksVerb)), rest = shuffleArr(others.filter((w) => !looksVerb(w) && w.length > 2));
+    const wrong = verbish.concat(rest).filter((w, i, a) => a.indexOf(w) === i).slice(0, 3);
+    const choices = shuffleArr([key].concat(wrong)).map((w) => ({ id: w, label: w, sub: '' }));
+    return { topic: 'clause', choice: true, laChoices: true, head: null, sentence: s.la, en: s.en, choices, answer: key, prompt: 'Which word is a subjunctive verb?', ask: 'the subjunctive', why: s.tip, id: s.id };
+  }
+  const key = s.key[0];
+  const choices = TR_TYPES.slice(1).map(([k, l]) => ({ id: k, label: l, sub: '' }));
+  const marked = s.la.replace(new RegExp('\\b' + key.replace(' ', '\\s+') + '\\b'), '[' + key + ']');
+  return { topic: 'clause', choice: true, head: null, sentence: marked, en: s.en, choices, answer: s.type, prompt: 'What kind of clause is the highlighted subjunctive in?', ask: 'kind of clause', why: s.tip, id: s.id };
+}
+// Part 4: an English sentence; pick the Latin form for the missing verb (same verb and person, four tenses).
+export function enSentenceQ() {
+  const pool = SENTENCES.filter((s) => s.dir === 'en' && findSubj(s.key[0]));
+  const s = pick(pool), key = s.key[0], f = findSubj(key);
+  const voice = f.tk.slice(-1);
+  const opts = ['spres', 'simpf', 'sperf', 'splup'].map((t) => {
+    const tk = t + '-' + voice, cell = formsOf(f.v, tk)[f.person];
+    return { id: tk, label: tk === f.tk ? key : cell.gold, sub: '' };
+  });
+  const blank = s.la.replace(new RegExp('\\b' + key.replace(' ', '\\s+') + '\\b'), '[___]');
+  return {
+    topic: 'seq', choice: true, laChoices: true, head: null, sentence: blank, en: s.en, showEn: true, choices: opts, answer: f.tk,
+    prompt: 'Which Latin verb fits the English?', ask: 'the Latin verb', why: s.tip + ' (' + TNAME4[f.tk.split('-')[0]] + ' subjunctive' + (voice === 'p' ? ', passive' : '') + ')', id: s.id,
+  };
+}
+function shuffleArr(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }

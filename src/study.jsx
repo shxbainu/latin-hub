@@ -66,7 +66,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
       const ok = !gaveUp && gdPick === q.answer;
       const gold = q.choices.find((c) => c.id === q.answer), mine = q.choices.find((c) => c.id === gdPick);
       r = { ok, cells: [ok], golds: [gold.label], picked: gdPick, pickedLabel: mine ? mine.label : '—', goldLabel: gold.label };
-      if (!ok) r.diag = { cat: q.topic, msg: 'Answer: ' + gold.label + (q.topic === 'seq' ? ' (' + gold.sub + ')' : '') + '. ' + q.why };
+      if (!ok) r.diag = { cat: q.topic, msg: 'Answer: ' + gold.label + (q.topic === 'seq' && gold.sub ? ' (' + gold.sub + ')' : '') + '. ' + q.why };
     } else if (item.kind === 'cloze') {
       const ok = !gaveUp && checkCloze(item.cz, values[0]);
       r = { ok, cells: [ok], golds: [item.cz.ans[0]] };
@@ -137,7 +137,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
                 <span key={i} className="rounded-md bg-accent-soft px-1.5 py-0.5 text-accent box-decoration-clone">{part.slice(1, -1) === '___' ? <span className="inline-block min-w-[3em] border-b-2 border-accent align-baseline">&nbsp;</span> : part.slice(1, -1)}</span>
               ) : <React.Fragment key={i}>{part}</React.Fragment>)}
             </p>
-            {(q.topic === 'seq' || res) && <p className="text-base text-muted">{q.en}</p>}
+            {((q.topic === 'seq' && !q.prompt) || q.showEn || res) && <p className={cx('text-base', q.showEn ? 'text-[18px] font-medium text-ink' : 'text-muted')}>{q.en}</p>}
           </div>
         )}
         {q && !q.choice && (
@@ -162,8 +162,9 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
           {item.kind === 'fm' && 'Give the other forms and the gender.'}
           {item.kind === 'gd' && 'Which gender?'}
           {item.kind === 'cloze' && 'Fill in the blank.'}
-          {q && q.topic === 'clause' && 'What kind of clause is highlighted?'}
-          {q && q.topic === 'seq' && <>Pick the <span className="text-accent">{q.ask}</span>.</>}
+          {q && q.prompt}
+          {q && !q.prompt && q.topic === 'clause' && 'What kind of clause is highlighted?'}
+          {q && !q.prompt && q.topic === 'seq' && <>Pick the <span className="text-accent">{q.ask}</span>.</>}
           {q && !q.choice && <>Give the <span className="text-accent">{q.ask.replace(/\.$/, "")}</span>.</>}
         </p>
       </div>
@@ -179,8 +180,8 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
                   right && mode !== 'place' && mode !== 'mock' ? 'border-good bg-good-soft' : picked ? 'border-bad bg-bad-soft' : 'border-line bg-surface hover:border-accent/60')}>
                 <Kbd>{i + 1}</Kbd>
                 <span className="min-w-0">
-                  <span lang={q.topic === 'seq' ? 'la' : 'en'} className={cx('block font-semibold', q.topic === 'seq' && 'font-serif text-lg')}>{c.label}</span>
-                  <span className="block text-[13px] text-muted">{c.sub}</span>
+                  <span lang={q.topic === 'seq' || q.laChoices ? 'la' : 'en'} className={cx('block font-semibold', (q.topic === 'seq' || q.laChoices) && 'font-serif text-lg')}>{c.label}</span>
+                  {c.sub && <span className="block text-[13px] text-muted">{c.sub}</span>}
                 </span>
               </motion.button>
             );

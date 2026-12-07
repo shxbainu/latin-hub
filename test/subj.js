@@ -1,5 +1,5 @@
 import { G, gCheck } from '../src/model.js';
-import { IRREG, lessonVerbs, subjQ, partQ, infQ, diagnosePart, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
+import { IRREG, lessonVerbs, subjQ, partQ, infQ, laSentenceQ, enSentenceQ, findSubj, diagnosePart, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
 let bad = 0; const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const find = (id, tk, i) => IRREG.find((v) => v.id === id).t[tk][i];
 const gold = (id, tk) => IRREG.find((v) => v.id === id).t[tk].map((c) => c.gold).join(' ');
@@ -127,4 +127,23 @@ if (bad) console.log('FAILS', bad); else console.log('subj ok');
   if (m.inf < 100 || m.part < 100 || m.subj < 250) console.log('FAIL mix', JSON.stringify(m));
   const q = infQ({ verbs: 'core' }, null), other = q.list.find((x) => x.key !== q.key);
   if (other && !/infinitive/.test((diagnosePart(q, other.cell.gold) || {}).msg || '')) console.log('FAIL diagnose infinitive');
+}
+
+// Test-style sentence questions: one right answer among four, and it is really in the sentence.
+{
+  for (let i = 0; i < 400; i++) {
+    const q = laSentenceQ('which'), labels = q.choices.map((c) => c.label);
+    if (new Set(labels).size !== labels.length || !labels.includes(q.answer) || labels.length < 3) { console.log('FAIL which-word choices', q.id, labels); break; }
+    const wrongSubj = labels.filter((l) => l !== q.answer && findSubj(l));
+    if (wrongSubj.length) { console.log('FAIL which-word: another choice is a subjunctive', q.id, wrongSubj); break; }
+  }
+  for (let i = 0; i < 300; i++) {
+    const q = laSentenceQ('type');
+    if (!/\[[^\]]+\]/.test(q.sentence) || !q.choices.some((c) => c.id === q.answer)) { console.log('FAIL clause-type question', q.id, q.sentence); break; }
+  }
+  for (let i = 0; i < 400; i++) {
+    const q = enSentenceQ(), labels = q.choices.map((c) => c.label);
+    if (!q.sentence.includes('[___]') || new Set(labels).size !== 4 || !q.choices.some((c) => c.id === q.answer)) { console.log('FAIL english question', q.id, q.sentence, labels); break; }
+  }
+  const t = enSentenceQ.toString(); if (!t) console.log('FAIL');
 }
