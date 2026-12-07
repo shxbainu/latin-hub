@@ -6,7 +6,7 @@ import { G, G_RULE, SETS, verbOf, pick, gCheck } from './model.js';
 export const SUBJ_TENSES = [['all', 'All'], ['spres', 'Present'], ['simpf', 'Imperfect'], ['sperf', 'Perfect'], ['splup', 'Pluperfect']];
 export const SUBJ_VOICES = [['both', 'Both'], ['a', 'Active'], ['p', 'Passive']];
 export const SUBJ_VERBS = [['all', 'All verbs'], ['core', 'Common verbs'], ['irr', 'Irregulars only']];
-export const SUBJ_FORMS = [['subj', 'Subjunctive'], ['part', 'Participles'], ['inf', 'Infinitives'], ['both', 'Mix'], ['tr', 'Translate sentences']];
+export const SUBJ_FORMS = [['subj', 'Subjunctive'], ['part', 'Participles'], ['inf', 'Infinitives'], ['both', 'Mix'], ['words', 'Key words'], ['tr', 'Translate sentences']];
 export const SUBJ_DEFAULT = { form: 'subj', tense: 'all', voice: 'both', verbs: 'all' };
 const T4 = ['spres', 'simpf', 'sperf', 'splup'];
 
@@ -272,3 +272,63 @@ export function enSentenceQ() {
   };
 }
 function shuffleArr(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+
+/* ---------- key words for subjunctives (cheat sheet + Key words practice) ---------- */
+export const KEY_SIGNALS = [
+  ['ut', 'to, so that · so… that · (after fear) that… not', 'purpose, command, result, fear'],
+  ['ne', 'not to, so that… not · (after fear) that', 'purpose, command, fear'],
+  ['ut non', 'so that… not', 'result (never ne)'],
+  ['qui', 'to (someone who would)', 'purpose'],
+  ['cum', 'when, since, although', 'cum clause'],
+  ['tamen', 'nevertheless: makes cum “although”', 'cum clause'],
+  ['cur', 'why', 'indirect question'],
+  ['ubi', 'where', 'indirect question'],
+  ['quo', 'where to', 'indirect question'],
+  ['quis, quid', 'who, what', 'indirect question'],
+  ['quot', 'how many', 'indirect question'],
+  ['quantus', 'how great', 'indirect question'],
+  ['num', 'whether', 'indirect question'],
+  ['utrum… an', 'whether… or', 'indirect question'],
+  ['necne', 'or not', 'indirect question'],
+  ['ita', 'so, thus', 'result'],
+  ['sic', 'in this way, so', 'result'],
+  ['tam', 'so (+ adjective or adverb)', 'result'],
+  ['tantus', 'so great', 'result'],
+  ['talis', 'such, of such a kind', 'result'],
+  ['tot', 'so many', 'result'],
+];
+export const KEY_VERBS = [
+  ['impero', 'order', 'dative', 'ut / ne'],
+  ['mando', 'command, entrust', 'dative', 'ut / ne'],
+  ['persuadeo', 'persuade', 'dative', 'ut / ne'],
+  ['oro', 'beg', 'accusative', 'ut / ne'],
+  ['rogo', 'ask', 'accusative', 'ut / ne, or a question word'],
+  ['moneo', 'warn, advise', 'accusative', 'ut / ne'],
+  ['postulo', 'demand', 'ab + ablative', 'ut / ne'],
+  ['quaero', 'seek, ask', 'ex / ab + ablative', 'a question word'],
+  ['scio, nescio', 'know, not know', 'no person', 'a question word'],
+  ['timeo', 'fear', 'no person', 'ne = that · ut = that… not'],
+  ['accidit', 'it happens', 'no person', 'ut: it happened that'],
+  ['efficio', 'bring about', 'no person', 'ut: bring it about that'],
+];
+const uniqVals = (rows, i) => [...new Set(rows.map((r) => r[i]))];
+function mcq(right, pool, n = 4) {
+  const wrong = shuffleArr(pool.filter((x) => x !== right)).slice(0, n - 1);
+  return shuffleArr([right].concat(wrong)).map((x) => ({ id: x, label: x }));
+}
+// Every question the Key words practice can ask, each with one right answer.
+export function keyWordDeck() {
+  const out = [];
+  KEY_SIGNALS.forEach(([la, en, cl]) => {
+    out.push({ id: 'm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_SIGNALS, 1)), note: 'Clause: ' + cl });
+    out.push({ id: 'l:' + la, show: en, la: false, ask: 'Which Latin word?', answer: la, choices: mcq(la, uniqVals(KEY_SIGNALS, 0)), laChoices: true, note: 'Clause: ' + cl });
+    // Only words that start one kind of clause, so there is exactly one right answer.
+    if (!cl.includes(',')) out.push({ id: 'c:' + la, show: la, la: true, ask: 'Which clause does it start?', answer: cl, choices: mcq(cl, uniqVals(KEY_SIGNALS, 2).filter((x) => !x.includes(','))), note: la + ' = ' + en });
+  });
+  KEY_VERBS.forEach(([la, en, cs, then]) => {
+    out.push({ id: 'vm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_VERBS, 1)), note: 'Person in the ' + cs + ' · then ' + then });
+    out.push({ id: 'vc:' + la, show: la, la: true, ask: 'Which case is the person in?', answer: cs, choices: mcq(cs, uniqVals(KEY_VERBS, 2), 5), note: la + ' = ' + en + ' · then ' + then });
+    if (!then.includes(' or ')) out.push({ id: 'vt:' + la, show: la, la: true, ask: 'What comes after it?', answer: then, choices: mcq(then, uniqVals(KEY_VERBS, 3).filter((x) => !x.includes(' or '))), note: la + ' = ' + en + ' · person in the ' + cs });
+  });
+  return shuffleArr(out);
+}

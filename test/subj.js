@@ -1,5 +1,5 @@
 import { G, gCheck } from '../src/model.js';
-import { IRREG, lessonVerbs, subjQ, partQ, infQ, laSentenceQ, enSentenceQ, findSubj, diagnosePart, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
+import { IRREG, lessonVerbs, subjQ, partQ, infQ, laSentenceQ, enSentenceQ, findSubj, keyWordDeck, diagnosePart, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
 let bad = 0; const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const find = (id, tk, i) => IRREG.find((v) => v.id === id).t[tk][i];
 const gold = (id, tk) => IRREG.find((v) => v.id === id).t[tk].map((c) => c.gold).join(' ');
@@ -146,4 +146,13 @@ if (bad) console.log('FAILS', bad); else console.log('subj ok');
     if (!q.sentence.includes('[___]') || new Set(labels).size !== 4 || !q.choices.some((c) => c.id === q.answer)) { console.log('FAIL english question', q.id, q.sentence, labels); break; }
   }
   const t = enSentenceQ.toString(); if (!t) console.log('FAIL');
+}
+
+// Key words deck: every card has its answer among distinct choices.
+{
+  for (let r = 0; r < 20; r++) keyWordDeck().forEach((q) => {
+    const ids = q.choices.map((c) => c.id);
+    if (!ids.includes(q.answer) || new Set(ids).size !== ids.length || ids.length < 3) console.log('FAIL key word card', q.id, ids);
+  });
+  if (keyWordDeck().length < 80) console.log('FAIL key word deck too small');
 }

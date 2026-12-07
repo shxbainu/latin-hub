@@ -4,7 +4,8 @@ import { ArrowRight, ChevronDown, Target, X } from 'lucide-react';
 import { Btn, Chip, Kbd, Panel, Field, DrawCheck, Choice, cx, EASE, SPRING } from './ui.jsx';
 import { gCheck, diagnose, grade, PATTERNS } from './model.js';
 import { TranslatePractice, TranslateSheet } from './translate.jsx';
-import { SUBJ_FORMS, SUBJ_TENSES, SUBJ_VOICES, SUBJ_VERBS, SUBJ_DEFAULT, subjQ, diagnoseIrr, diagnosePart, irregGuide } from './subj.js';
+import { KeyWords } from './keywords.jsx';
+import { SUBJ_FORMS, SUBJ_TENSES, SUBJ_VOICES, SUBJ_VERBS, SUBJ_DEFAULT, subjQ, diagnoseIrr, diagnosePart, irregGuide, KEY_SIGNALS, KEY_VERBS } from './subj.js';
 
 const Lat = ({ children, className }) => <span lang="la" className={cx('font-serif', className)}>{children}</span>;
 
@@ -81,34 +82,9 @@ function GuideBody({ form }) {
   const words = (
     <section key="w">
       <Head>Words that signal a subjunctive</Head>
-      <Chart head={['word', 'means', 'clause']} rows={[
-        ['~ut', 'to, so that · so… that · (after fear) that… not', 'purpose, command, result, fear'],
-        ['~ne', 'not to, so that… not · (after fear) that', 'purpose, command, fear'],
-        ['~ut non', 'so that… not', 'result (never ne)'],
-        ['~qui', 'to (someone who would)', 'purpose'],
-        ['~cum', 'when, since, although', 'cum clause'],
-        ['~tamen', 'nevertheless: makes cum “although”', 'cum clause'],
-        ['~cur · ubi · quo', 'why · where · where to', 'indirect question'],
-        ['~quis, quid', 'who, what', 'indirect question'],
-        ['~quot · quantus', 'how many · how great', 'indirect question'],
-        ['~num', 'whether', 'indirect question'],
-        ['~utrum… an / necne', 'whether… or / or not', 'indirect question'],
-        ['~ita · sic · tam', 'so · in this way · so (+ adj.)', 'result'],
-        ['~tantus · talis · tot', 'so great · such · so many', 'result'],
-      ]} />
+      <Chart head={['word', 'means', 'clause']} rows={KEY_SIGNALS.map(([la, en, cl]) => ['~' + la, en, cl])} />
       <p className="mb-1 mt-3 text-[15px] font-semibold text-muted">Verbs that start a subjunctive clause</p>
-      <Chart head={['verb', 'person in', 'then']} rows={[
-        ['~impero, mando', 'dative', 'ut / ne: order to'],
-        ['~persuadeo', 'dative', 'ut / ne: persuade to'],
-        ['~oro, rogo', 'accusative', 'ut / ne: beg, ask to'],
-        ['~moneo', 'accusative', 'ut / ne: warn, advise to'],
-        ['~postulo', 'ab + ablative', 'ut / ne: demand that'],
-        ['~quaero, rogo', 'ex / ab + abl. · acc.', 'question word: ask why, where…'],
-        ['~scio, nescio', '—', 'question word: know why…'],
-        ['~timeo', '—', 'ne = that · ut = that… not'],
-        ['~accidit', '—', 'ut: it happened that'],
-        ['~efficio', '—', 'ut: bring it about that'],
-      ]} />
+      <Chart head={['verb', 'means', 'person in', 'then']} rows={KEY_VERBS.map(([la, en, cs, then]) => ['~' + la, en, cs, then])} />
     </section>
   );
   const part = (
@@ -138,7 +114,8 @@ function GuideBody({ form }) {
       <Tip>Same idea as the subjunctive chart: present = same time, perfect = already done, future = later.</Tip>
     </section>
   );
-  const order = form === 'tr' ? [<TranslateSheet key="t" />, words, seq, subj, irr]
+  const order = form === 'words' ? [words, seq, subj, irr]
+    : form === 'tr' ? [<TranslateSheet key="t" />, words, seq, subj, irr]
     : form === 'part' ? [part, inf, subj, irr, seq, words]
     : form === 'inf' ? [inf, part, subj, irr, seq, words]
     : [subj, seq, words, irr, part, inf];
@@ -211,7 +188,7 @@ export function Subjunctive({ store, embedded }) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_460px]">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-2.5">
-            {SETTINGS.filter(([, k]) => cfg.form === 'tr' ? k === 'form' : cfg.form === 'part' || cfg.form === 'inf' ? k !== 'tense' && k !== 'voice' : true).map(([label, k, opts]) => (
+            {SETTINGS.filter(([, k]) => cfg.form === 'tr' || cfg.form === 'words' ? k === 'form' : cfg.form === 'part' || cfg.form === 'inf' ? k !== 'tense' && k !== 'voice' : true).map(([label, k, opts]) => (
               <div key={k} className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
                 <span className="w-12 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</span>
                 <Choice id={'subj-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={(cfg.form === 'part' || cfg.form === 'inf') && k === 'verbs' ? opts.filter(([v]) => v !== 'irr') : opts} />
@@ -219,7 +196,7 @@ export function Subjunctive({ store, embedded }) {
             ))}
           </div>
 
-          {cfg.form === 'tr' ? <TranslatePractice store={store} /> : <Panel className="p-6">
+          {cfg.form === 'tr' ? <TranslatePractice store={store} /> : cfg.form === 'words' ? <KeyWords store={store} /> : <Panel className="p-6">
             <div className="flex flex-col gap-5">
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
