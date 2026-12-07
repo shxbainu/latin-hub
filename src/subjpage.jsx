@@ -45,7 +45,6 @@ function GuideBody({ form }) {
         ['Imperfect', 'infinitive + endings', '~laudaret', '~laudaretur'],
         ['Perfect', 'perfect stem + erim', '~laudaverit', '~laudatus sit'],
         ['Pluperfect', 'perfect stem + issem', '~laudavisset', '~laudatus esset'],
-        ['Later (not a real tense)', 'future participle + sim / essem', '~laudaturus sit', '—'],
       ]} />
       <p className="mb-1 mt-3 text-[15px] font-semibold text-muted">Present: which vowel?</p>
       <Chart first={false} head={['1st', '2nd', '3rd', '3rd -io', '4th']} rows={[['e', 'ea', 'a', 'ia', 'ia'], ['~laudet', '~moneat', '~regat', '~capiat', '~audiat']]} />
@@ -62,21 +61,54 @@ function GuideBody({ form }) {
   );
   const seq = (
     <section key="q">
-      <Head>Which subjunctive? (sequence of tenses)</Head>
-      <Chart head={['main verb', 'same time', 'already done', 'later']} rows={[
-        ['Now (present, future)', 'present', 'perfect', '~-urus sim'],
-        ['Past (imperfect, perfect, pluperfect)', 'imperfect', 'pluperfect', '~-urus essem'],
+      <Head>Which subjunctive tense?</Head>
+      <p className="mb-1 text-[15px] font-semibold text-muted">English → Latin: match the English verb</p>
+      <Chart head={['English in the clause', 'Latin subjunctive', 'example']} rows={[
+        ['is / are ___ing', 'present', '~rogo quid facias · what you are doing'],
+        ['was / were ___ing, would', 'imperfect', '~rogavi quid faceres · what you were doing'],
+        ['did, has / have ___ed', 'perfect', '~rogo quid feceris · what you did'],
+        ['had ___ed', 'pluperfect', '~rogavi quid fecisses · what you had done'],
       ]} />
-      <p className="mb-1 mt-3 text-[15px] font-semibold text-muted">The same question, six ways</p>
-      <Chart first={false} head={['Latin', 'English']} rows={[
-        ['~Rogo quid facias.', 'I ask what you are doing.'],
-        ['~Rogo quid feceris.', 'I ask what you did.'],
-        ['~Rogo quid facturus sis.', 'I ask what you will do.'],
-        ['~Rogavi quid faceres.', 'I asked what you were doing.'],
-        ['~Rogavi quid fecisses.', 'I asked what you had done.'],
-        ['~Rogavi quid facturus esses.', 'I asked what you would do.'],
+      <Tip>Clauses that say “to” or “not to” (purpose, commands) and result / fear clauses: present after a now main verb (<Lat>venit ut videat</Lat>), imperfect after a past one (<Lat>venit ut videret</Lat>). Never perfect or pluperfect.</Tip>
+      <p className="mb-1 mt-3 text-[15px] font-semibold text-muted">Why it works: the main verb picks the row</p>
+      <Chart head={['main verb', 'same time', 'already done']} rows={[
+        ['Now (present, future)', 'present', 'perfect'],
+        ['Past (imperfect, perfect, pluperfect)', 'imperfect', 'pluperfect'],
       ]} />
-      <Tip>Purpose, commands, result and fear only use the “same time” column: present after a now verb, imperfect after a past verb.</Tip>
+      <p className="mt-2 text-[15px] text-muted">Rare, in two Lesson 47 sentences: <Lat className="text-ink">facturi sint</Lat> = “they are going to do”. It’s the future participle (<Lat className="text-ink">facturi</Lat>, about to do) + <Lat className="text-ink">sint</Lat>, the subjunctive of <Lat className="text-ink">sunt</Lat> (they are). Latin has no “will” subjunctive, so it says “they are about to” instead.</p>
+    </section>
+  );
+  const words = (
+    <section key="w">
+      <Head>Words that signal a subjunctive</Head>
+      <Chart head={['word', 'means', 'clause']} rows={[
+        ['~ut', 'to, so that · so… that · (after fear) that… not', 'purpose, command, result, fear'],
+        ['~ne', 'not to, so that… not · (after fear) that', 'purpose, command, fear'],
+        ['~ut non', 'so that… not', 'result (never ne)'],
+        ['~qui', 'to (someone who would)', 'purpose'],
+        ['~cum', 'when, since, although', 'cum clause'],
+        ['~tamen', 'nevertheless: makes cum “although”', 'cum clause'],
+        ['~cur · ubi · quo', 'why · where · where to', 'indirect question'],
+        ['~quis, quid', 'who, what', 'indirect question'],
+        ['~quot · quantus', 'how many · how great', 'indirect question'],
+        ['~num', 'whether', 'indirect question'],
+        ['~utrum… an / necne', 'whether… or / or not', 'indirect question'],
+        ['~ita · sic · tam', 'so · in this way · so (+ adj.)', 'result'],
+        ['~tantus · talis · tot', 'so great · such · so many', 'result'],
+      ]} />
+      <p className="mb-1 mt-3 text-[15px] font-semibold text-muted">Verbs that start a subjunctive clause</p>
+      <Chart head={['verb', 'person in', 'then']} rows={[
+        ['~impero, mando', 'dative', 'ut / ne: order to'],
+        ['~persuadeo', 'dative', 'ut / ne: persuade to'],
+        ['~oro, rogo', 'accusative', 'ut / ne: beg, ask to'],
+        ['~moneo', 'accusative', 'ut / ne: warn, advise to'],
+        ['~postulo', 'ab + ablative', 'ut / ne: demand that'],
+        ['~quaero, rogo', 'ex / ab + abl. · acc.', 'question word: ask why, where…'],
+        ['~scio, nescio', '—', 'question word: know why…'],
+        ['~timeo', '—', 'ne = that · ut = that… not'],
+        ['~accidit', '—', 'ut: it happened that'],
+        ['~efficio', '—', 'ut: bring it about that'],
+      ]} />
     </section>
   );
   const part = (
@@ -106,10 +138,10 @@ function GuideBody({ form }) {
       <Tip>Same idea as the subjunctive chart: present = same time, perfect = already done, future = later.</Tip>
     </section>
   );
-  const order = form === 'tr' ? [<TranslateSheet key="t" />, seq, subj, irr]
-    : form === 'part' ? [part, inf, subj, irr, seq]
-    : form === 'inf' ? [inf, part, subj, irr, seq]
-    : [subj, seq, irr, part, inf];
+  const order = form === 'tr' ? [<TranslateSheet key="t" />, words, seq, subj, irr]
+    : form === 'part' ? [part, inf, subj, irr, seq, words]
+    : form === 'inf' ? [inf, part, subj, irr, seq, words]
+    : [subj, seq, words, irr, part, inf];
   return <div className="flex flex-col gap-7">{order}</div>;
 }
 
@@ -135,7 +167,11 @@ function Guide({ form }) {
 const SETTINGS = [['Form', 'form', SUBJ_FORMS], ['Tense', 'tense', SUBJ_TENSES], ['Voice', 'voice', SUBJ_VOICES], ['Verbs', 'verbs', SUBJ_VERBS]];
 
 export function Subjunctive({ store, embedded }) {
-  const [cfg, setCfg] = useState(() => ({ ...SUBJ_DEFAULT, ...(store.get('hub').subjCfg || {}) }));
+  const [cfg, setCfg] = useState(() => {
+    const c = { ...SUBJ_DEFAULT, ...(store.get('hub').subjCfg || {}) };
+    if (!SUBJ_TENSES.some(([k]) => k === c.tense)) c.tense = 'all'; // an option that was removed
+    return c;
+  });
   const [n, setN] = useState(0);
   const [q, setQ] = useState(() => subjQ(cfg, null));
   const [val, setVal] = useState('');
@@ -147,7 +183,6 @@ export function Subjunctive({ store, embedded }) {
   function set(p) {
     const c = { ...cfg, ...p };
     if ((c.form === 'part' || c.form === 'inf') && c.verbs === 'irr') c.verbs = 'all';
-    if (c.tense === 'sfut' && c.verbs === 'irr') c.tense = 'all';
     setCfg(c);
     store.update('hub', (h) => { h.subjCfg = c; });
     setQ(subjQ(c, null)); setVal(''); setRes(null); setN((x) => x + 1);
@@ -176,10 +211,10 @@ export function Subjunctive({ store, embedded }) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_460px]">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-2.5">
-            {SETTINGS.filter(([, k]) => cfg.form === 'tr' ? k === 'form' : cfg.form === 'part' || cfg.form === 'inf' ? k !== 'tense' && k !== 'voice' : !(k === 'voice' && cfg.tense === 'sfut')).map(([label, k, opts]) => (
+            {SETTINGS.filter(([, k]) => cfg.form === 'tr' ? k === 'form' : cfg.form === 'part' || cfg.form === 'inf' ? k !== 'tense' && k !== 'voice' : true).map(([label, k, opts]) => (
               <div key={k} className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
                 <span className="w-12 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</span>
-                <Choice id={'subj-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={(cfg.form === 'part' || cfg.form === 'inf' || cfg.tense === 'sfut') && k === 'verbs' ? opts.filter(([v]) => v !== 'irr') : cfg.verbs === 'irr' && k === 'tense' ? opts.filter(([v]) => v !== 'sfut') : opts} />
+                <Choice id={'subj-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={(cfg.form === 'part' || cfg.form === 'inf') && k === 'verbs' ? opts.filter(([v]) => v !== 'irr') : opts} />
               </div>
             ))}
           </div>

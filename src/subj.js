@@ -3,7 +3,7 @@
 // (sum, possum, eo, fero, volo, nolo, malo, fio, do, edo and their compounds) are written out here.
 import { G, G_RULE, SETS, verbOf, pick, gCheck } from './model.js';
 
-export const SUBJ_TENSES = [['all', 'All'], ['spres', 'Present'], ['simpf', 'Imperfect'], ['sperf', 'Perfect'], ['splup', 'Pluperfect'], ['sfut', '-urus sim (later)']];
+export const SUBJ_TENSES = [['all', 'All'], ['spres', 'Present'], ['simpf', 'Imperfect'], ['sperf', 'Perfect'], ['splup', 'Pluperfect']];
 export const SUBJ_VOICES = [['both', 'Both'], ['a', 'Active'], ['p', 'Passive']];
 export const SUBJ_VERBS = [['all', 'All verbs'], ['core', 'Common verbs'], ['irr', 'Irregulars only']];
 export const SUBJ_FORMS = [['subj', 'Subjunctive'], ['part', 'Participles'], ['inf', 'Infinitives'], ['both', 'Mix'], ['tr', 'Translate sentences']];
@@ -162,20 +162,16 @@ export function subjQ(cfg, last) {
   const mix = c.form === 'both' ? Math.random() : -1;
   if (c.form === 'part' || (mix >= 0 && mix < 0.25)) return partQ(c, last);
   if (c.form === 'inf' || (mix >= 0.25 && mix < 0.5)) return infQ(c, last);
-  const tenses = c.tense === 'all' ? T4.concat(c.voice !== 'p' && c.verbs !== 'irr' ? ['sfut'] : []) : [c.tense];
+  const tenses = c.tense === 'all' || !T4.includes(c.tense) ? T4 : [c.tense];
   const voices = c.voice === 'both' ? ['a', 'p'] : [c.voice];
   let v = null, tk = null;
   for (let tries = 0; tries < 60 && !v; tries++) {
-    // Future (-urus sim / -urus essem) is active only and needs a future participle.
-    let t = pick(tenses);
-    const fut = t === 'sfut';
-    if (fut) t = pick(['sfut', 'sfute']);
-    const vc = fut ? 'a' : pick(voices), k = t + '-' + vc;
+    const vc = pick(voices), k = pick(tenses) + '-' + vc;
     const irrs = IRREG.filter((x) => x.t[k]);
     let cand = null;
     if (c.verbs === 'irr' || Math.random() < 0.15) cand = irrs.length ? pick(irrs) : null;
     if (!cand && c.verbs !== 'irr') {
-      const base = (c.verbs === 'core' ? G.VERBS : lessonVerbs()).filter((x) => !(vc === 'p' && x.np) && !(fut && (x.nf || !x.sup)));
+      const base = (c.verbs === 'core' ? G.VERBS : lessonVerbs()).filter((x) => !(vc === 'p' && x.np));
       cand = base.length ? pick(base) : null;
     }
     if (!cand || (last && cand.id === last && tries < 40)) continue;

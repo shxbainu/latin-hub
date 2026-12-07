@@ -640,9 +640,6 @@ var G = (function () {
     'sperf-p': { label: 'perfect subjunctive passive', pass: true, build: function (v) { return six(function (i) { return compound(v.sup, i < 3 ? 'sg' : 'pl', SIM[i]); }); } },
     'splup-a': { label: 'pluperfect subjunctive active', build: function (v) { return six(function (i) { return simple(v.perf + ISSEM[i]); }); } },
     'splup-p': { label: 'pluperfect subjunctive passive', pass: true, build: function (v) { return six(function (i) { return compound(v.sup, i < 3 ? 'sg' : 'pl', ESSEM[i]); }); } },
-    // No real future subjunctive: the future active participle + sim (after a now verb) or + essem (after a past verb).
-    'sfut-a': { label: '-urus sim form (future participle + sim)', build: function (v) { return six(function (i) { return compound(v.sup + 'ur', i < 3 ? 'sg' : 'pl', SIM[i]); }); } },
-    'sfute-a': { label: '-urus essem form (future participle + essem)', build: function (v) { return six(function (i) { return compound(v.sup + 'ur', i < 3 ? 'sg' : 'pl', ESSEM[i]); }); } },
   };
 
   function presPassInf(v) { return v.root + { '1': 'ari', '2': 'eri', '3': 'i', '3io': 'i', '4': 'iri' }[v.k]; }
@@ -807,8 +804,6 @@ var G_RULE = {
   'sperf-p': 'Perfect subjunctive passive: 4th part + sim, sis, sit, simus, sitis, sint.',
   'splup-a': 'Pluperfect subjunctive: perfect active infinitive + -m, -s, -t... (laudavisse-m).',
   'splup-p': 'Pluperfect subjunctive passive: 4th part + essem, esses, esset, essemus, essetis, essent.',
-  'sfut-a': 'Latin has no future subjunctive. For a later action after a now verb, use the future active participle + sim: 4th part stem + -urus (-uri in the plural) + sim, sis, sit… (laudaturus sim, laudaturi sint).',
-  'sfute-a': 'Latin has no future subjunctive. For a later action after a past verb, use the future active participle + essem: 4th part stem + -urus (-uri in the plural) + essem, esses, esset… (laudaturus essem, laudaturi essent).',
   inf: 'Infinitives: present active = 2nd part. Present passive: -ari, -eri, -i (3rd and 3rd -io), -iri. Perfect active: perfect stem + -isse. Perfect passive: 4th part + esse. Future active: 4th part stem + -urus esse.',
   part: 'Participles: present active -ns, -ntis (laudans, monens, regens, capiens, audiens). Perfect passive = 4th part as -us, -a, -um. Future active = 4th part stem + -urus, -a, -um.',
   imp: 'Imperative: singular = present stem (lauda, mone, rege, cape, audi). Plural adds -te; 3rd conj. changes e to i: regite, capite. Short forms: dic, duc, fac, fer.',

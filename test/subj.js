@@ -106,25 +106,6 @@ eq(mixed.part > 100 && mixed.subj > 100, true, 'both mixes');
 { const q = partQ({ verbs: 'core' }, null); const other = q.list.find((x) => x.key !== q.key); if (other) eq(!!diagnosePart(q, other.cell.gold), true, 'diagnose other participle'); }
 if (bad) console.log('FAILS', bad); else console.log('subj ok');
 
-// Future (-urus sim / -urus essem): forms, agreement, and the practice only asks it in the active.
-{
-  const lv = G.VERBS.find((x) => x.p[0] === 'laudo');
-  const f = G.TENSES['sfut-a'].build(lv), fe = G.TENSES['sfute-a'].build(lv);
-  if (f[0].gold !== 'laudaturus sim' || f[5].gold !== 'laudaturi sint' || !f[2].ok.includes('laudatura sit')) console.log('FAIL future subj laudo', f.map((c) => c.gold));
-  if (fe[0].gold !== 'laudaturus essem' || fe[5].gold !== 'laudaturi essent') console.log('FAIL future subj essem laudo', fe.map((c) => c.gold));
-  let futN = 0;
-  for (let i = 0; i < 1500; i++) {
-    const q = subjQ({ form: 'subj', tense: 'sfut', voice: 'both', verbs: 'all' }, null);
-    if (!/^sfute?-a$/.test(q.tk)) { console.log('FAIL future asked as', q.tk); break; }
-    if (!/ur(us|i) (sim|sint|sis|sit|simus|sitis|essem|esses|esset|essemus|essetis|essent)$/.test(q.cell.gold)) { console.log('FAIL future form', q.head, q.cell.gold); break; }
-    futN++;
-  }
-  let inAll = 0;
-  for (let i = 0; i < 2000; i++) { const q = subjQ({ form: 'subj', tense: 'all', voice: 'both', verbs: 'all' }, null); if (/^sfut/.test(q.tk)) inAll++; if (!q.cell || !q.cell.gold || /undefined/.test(q.cell.gold)) { console.log('FAIL bad cell', q.tk, q.head); break; } }
-  if (!inAll) console.log('FAIL future never shows up in All');
-  for (let i = 0; i < 500; i++) { const q = subjQ({ form: 'subj', tense: 'all', voice: 'p', verbs: 'all' }, null); if (/^sfut/.test(q.tk)) { console.log('FAIL future in passive-only'); break; } }
-}
-
 // Infinitives: forms for each conjugation, random checks, the Infinitives and Mix modes.
 {
   const infOf = (id) => { for (let i = 0; i < 800; i++) { const x = infQ({ verbs: 'core' }, null); if (x.head === id) return x.list.map((p) => p.cell.gold).join(' | '); } return null; };
