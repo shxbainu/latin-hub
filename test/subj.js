@@ -1,5 +1,5 @@
 import { G, gCheck } from '../src/model.js';
-import { IRREG, lessonVerbs, subjQ, partQ, diagnosePart, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
+import { IRREG, lessonVerbs, subjQ, partQ, infQ, diagnosePart, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
 let bad = 0; const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const find = (id, tk, i) => IRREG.find((v) => v.id === id).t[tk][i];
 const gold = (id, tk) => IRREG.find((v) => v.id === id).t[tk].map((c) => c.gold).join(' ');
@@ -123,4 +123,27 @@ if (bad) console.log('FAILS', bad); else console.log('subj ok');
   for (let i = 0; i < 2000; i++) { const q = subjQ({ form: 'subj', tense: 'all', voice: 'both', verbs: 'all' }, null); if (/^sfut/.test(q.tk)) inAll++; if (!q.cell || !q.cell.gold || /undefined/.test(q.cell.gold)) { console.log('FAIL bad cell', q.tk, q.head); break; } }
   if (!inAll) console.log('FAIL future never shows up in All');
   for (let i = 0; i < 500; i++) { const q = subjQ({ form: 'subj', tense: 'all', voice: 'p', verbs: 'all' }, null); if (/^sfut/.test(q.tk)) { console.log('FAIL future in passive-only'); break; } }
+}
+
+// Infinitives: forms for each conjugation, random checks, the Infinitives and Mix modes.
+{
+  const infOf = (id) => { for (let i = 0; i < 800; i++) { const x = infQ({ verbs: 'core' }, null); if (x.head === id) return x.list.map((p) => p.cell.gold).join(' | '); } return null; };
+  const want = {
+    laudo: 'laudare | laudari | laudavisse | laudatus esse | laudaturus esse',
+    moneo: 'monere | moneri | monuisse | monitus esse | moniturus esse',
+    rego: 'regere | regi | rexisse | rectus esse | recturus esse',
+    capio: 'capere | capi | cepisse | captus esse | capturus esse',
+    audio: 'audire | audiri | audivisse | auditus esse | auditurus esse',
+  };
+  Object.entries(want).forEach(([id, w]) => { const got = infOf(id); if (got !== w) console.log('FAIL infinitives ' + id + ': ' + got); });
+  for (let i = 0; i < 2000; i++) {
+    const q = infQ({ verbs: 'all' }, null);
+    if (!q.cell || !gCheck(q.cell, q.cell.gold) || /undefined/.test(q.cell.gold) || !/(re|ri|i|isse|esse)$/.test(q.cell.gold)) { console.log('FAIL infinitive', q.head, q.key, q.cell && q.cell.gold); break; }
+  }
+  for (let i = 0; i < 300; i++) { const q = subjQ({ form: 'inf', verbs: 'all' }, null); if (!q.inf || q.topic !== 'inf') { console.log('FAIL infinitives only'); break; } }
+  const m = { subj: 0, part: 0, inf: 0 };
+  for (let i = 0; i < 800; i++) { const q = subjQ({ form: 'both' }, null); m[q.inf ? 'inf' : q.part ? 'part' : 'subj']++; }
+  if (m.inf < 100 || m.part < 100 || m.subj < 250) console.log('FAIL mix', JSON.stringify(m));
+  const q = infQ({ verbs: 'core' }, null), other = q.list.find((x) => x.key !== q.key);
+  if (other && !/infinitive/.test((diagnosePart(q, other.cell.gold) || {}).msg || '')) console.log('FAIL diagnose infinitive');
 }

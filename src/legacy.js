@@ -641,8 +641,8 @@ var G = (function () {
     'splup-a': { label: 'pluperfect subjunctive active', build: function (v) { return six(function (i) { return simple(v.perf + ISSEM[i]); }); } },
     'splup-p': { label: 'pluperfect subjunctive passive', pass: true, build: function (v) { return six(function (i) { return compound(v.sup, i < 3 ? 'sg' : 'pl', ESSEM[i]); }); } },
     // No real future subjunctive: the future active participle + sim (after a now verb) or + essem (after a past verb).
-    'sfut-a': { label: 'future subjunctive (-urus sim)', build: function (v) { return six(function (i) { return compound(v.sup + 'ur', i < 3 ? 'sg' : 'pl', SIM[i]); }); } },
-    'sfute-a': { label: 'future subjunctive after a past verb (-urus essem)', build: function (v) { return six(function (i) { return compound(v.sup + 'ur', i < 3 ? 'sg' : 'pl', ESSEM[i]); }); } },
+    'sfut-a': { label: '-urus sim form (future participle + sim)', build: function (v) { return six(function (i) { return compound(v.sup + 'ur', i < 3 ? 'sg' : 'pl', SIM[i]); }); } },
+    'sfute-a': { label: '-urus essem form (future participle + essem)', build: function (v) { return six(function (i) { return compound(v.sup + 'ur', i < 3 ? 'sg' : 'pl', ESSEM[i]); }); } },
   };
 
   function presPassInf(v) { return v.root + { '1': 'ari', '2': 'eri', '3': 'i', '3io': 'i', '4': 'iri' }[v.k]; }

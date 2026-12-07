@@ -8,62 +8,48 @@ import { SUBJ_FORMS, SUBJ_TENSES, SUBJ_VOICES, SUBJ_VERBS, SUBJ_DEFAULT, subjQ, 
 
 const Lat = ({ children, className }) => <span lang="la" className={cx('font-serif', className)}>{children}</span>;
 
-/* ---------- the cheat sheet ---------- */
+/* ---------- the cheat sheet: mostly charts ---------- */
 function Head({ children }) {
   return <h3 className="mb-2 font-serif text-[22px] font-medium leading-tight">{children}</h3>;
 }
-// [name, how to build it, example]
-const SUBJ_BUILD = [
-  ['Present', <>change the vowel: <b className="text-accent">e · ea · a · ia</b></>, 'laudet, moneat, regat, audiat'],
-  ['Imperfect', 'infinitive + endings', 'laudaret'],
-  ['Perfect', 'perfect stem + erim', 'laudaverit'],
-  ['Pluperfect', 'perfect stem + issem', 'laudavisset'],
-  ['Future', 'no real one: 4th part + urus + sim / essem', 'laudaturus sit, laudaturus esset'],
-];
-const PASS_BUILD = [['Present, imperfect', 'passive endings -r, -ris, -tur…', 'laudetur, laudaretur'], ['Perfect, pluperfect', '4th part + sim / essem', 'laudatus sit, laudatus esset']];
-const PART_BUILD = [
-  ['Present active', '“-ing”', 'present stem + ns', 'laudans, monens, regens, audiens'],
-  ['Perfect passive', '“having been -ed”', '4th part: -us, -a, -um', 'laudatus, -a, -um'],
-  ['Future active', '“about to”', '4th part + urus', 'laudaturus, -a, -um'],
-];
-function Step({ name, how, eg, note }) {
-  return (
-    <div className="border-b border-line/70 py-2 last:border-b-0">
-      <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-[15px]"><span className="font-semibold">{name}{note && <span className="font-normal text-muted"> {note}</span>}</span><span>{how}</span></p>
-      <Lat className="text-[17px] text-accent">{eg}</Lat>
-    </div>
-  );
-}
-
-// Full sum / possum subjunctive charts: these are irregular, so they're spelled out.
-function IrrChart({ id }) {
-  const g = irregGuide(id);
+// A chart. Cells are strings; a cell starting with "~" is Latin (serif, accent colour).
+function Chart({ head, rows, first = true }) {
+  const cell = (c) => (typeof c === 'string' && c[0] === '~' ? <Lat className="text-[16px] text-accent">{c.slice(1)}</Lat> : c);
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left">
-        <thead><tr>
-          <th className="pb-1 pr-2 text-[15px] font-semibold"><Lat>{id}</Lat></th>
-          {g.rows.map(([n]) => <th key={n} className="pb-1 pr-2 text-[14px] font-semibold text-muted">{n}</th>)}
-        </tr></thead>
-        <tbody>{[0, 1, 2, 3, 4, 5].map((i) => (
-          <tr key={i} className="border-t border-line/70">
-            <td className="py-1 pr-2 text-[14px] text-muted">{['I', 'you', 'he/she', 'we', 'you all', 'they'][i]}</td>
-            {g.rows.map(([n, f]) => <td key={n} className="py-1 pr-2"><Lat className="text-[16px]">{f[i]}</Lat></td>)}
+      <table className="w-full border-collapse text-left text-[15px]">
+        <thead><tr>{head.map((h, i) => <th key={i} className="border-b border-line pb-1 pr-2 text-[13px] font-semibold uppercase tracking-wide text-muted">{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => (
+          <tr key={i} className="border-b border-line/70 last:border-b-0 align-top">
+            {r.map((c, j) => <td key={j} className={cx('py-1.5 pr-2', first && j === 0 && 'font-semibold')}>{cell(c)}</td>)}
           </tr>
         ))}</tbody>
       </table>
     </div>
   );
 }
+const Tip = ({ children }) => <p className="mt-2 rounded-lg bg-hl px-3 py-2 text-[15px]">{children}</p>;
+
+// Full sum / possum subjunctive charts: these are irregular, so they're spelled out.
+function IrrChart({ id }) {
+  const g = irregGuide(id);
+  return <Chart head={[id].concat(g.rows.map(([n]) => n))} rows={[0, 1, 2, 3, 4, 5].map((i) => [['I', 'you', 'he/she', 'we', 'you all', 'they'][i]].concat(g.rows.map(([, f]) => '~' + f[i])))} />;
+}
 
 function GuideBody({ form }) {
   const subj = (
     <section key="s">
-      <Head>Subjunctive: build it</Head>
-      {SUBJ_BUILD.map(([n, h, e]) => <Step key={n} name={n} how={h} eg={e} />)}
-      <p className="mt-2 rounded-lg bg-hl px-3 py-2 text-[15px]">Present vowel trick: <b>“wE fEAr A lIAr”</b>. 1st e · 2nd ea · 3rd a · 3rd -io and 4th ia.</p>
-      <p className="mb-1 mt-3 text-[15px] font-semibold text-muted">Passive</p>
-      {PASS_BUILD.map(([n, h, e]) => <Step key={n} name={n} how={h} eg={e} />)}
+      <Head>Subjunctive forms</Head>
+      <Chart head={['tense', 'build it', 'active', 'passive']} rows={[
+        ['Present', 'change the vowel + endings', '~laudet', '~laudetur'],
+        ['Imperfect', 'infinitive + endings', '~laudaret', '~laudaretur'],
+        ['Perfect', 'perfect stem + erim', '~laudaverit', '~laudatus sit'],
+        ['Pluperfect', 'perfect stem + issem', '~laudavisset', '~laudatus esset'],
+        ['Later (not a real tense)', 'future participle + sim / essem', '~laudaturus sit', '—'],
+      ]} />
+      <p className="mb-1 mt-3 text-[15px] font-semibold text-muted">Present: which vowel?</p>
+      <Chart first={false} head={['1st', '2nd', '3rd', '3rd -io', '4th']} rows={[['e', 'ea', 'a', 'ia', 'ia'], ['~laudet', '~moneat', '~regat', '~capiat', '~audiat']]} />
+      <Tip>“<b>wE fEAr A lIAr</b>”: e · ea · a · ia.</Tip>
     </section>
   );
   const irr = (
@@ -71,32 +57,60 @@ function GuideBody({ form }) {
       <Head>sum &amp; possum subjunctive</Head>
       <IrrChart id="sum" />
       <div className="mt-3"><IrrChart id="possum" /></div>
-      <p className="mt-2 rounded-lg bg-hl px-3 py-2 text-[15px]">possum = <b>pos</b> + the sum form: pos + <b>sim</b> = possim, pos + <b>sem</b> = possem. Perfect and pluperfect use <b>potu-</b>: potuerim, potuissem.</p>
+      <Tip>possum = <b>pos</b> + the sum form: possim, possem. Perfect and pluperfect use <b>potu-</b>: potuerim, potuissem.</Tip>
+    </section>
+  );
+  const seq = (
+    <section key="q">
+      <Head>Which subjunctive? (sequence of tenses)</Head>
+      <Chart head={['main verb', 'same time', 'already done', 'later']} rows={[
+        ['Now (present, future)', 'present', 'perfect', '~-urus sim'],
+        ['Past (imperfect, perfect, pluperfect)', 'imperfect', 'pluperfect', '~-urus essem'],
+      ]} />
+      <p className="mb-1 mt-3 text-[15px] font-semibold text-muted">The same question, six ways</p>
+      <Chart first={false} head={['Latin', 'English']} rows={[
+        ['~Rogo quid facias.', 'I ask what you are doing.'],
+        ['~Rogo quid feceris.', 'I ask what you did.'],
+        ['~Rogo quid facturus sis.', 'I ask what you will do.'],
+        ['~Rogavi quid faceres.', 'I asked what you were doing.'],
+        ['~Rogavi quid fecisses.', 'I asked what you had done.'],
+        ['~Rogavi quid facturus esses.', 'I asked what you would do.'],
+      ]} />
+      <Tip>Purpose, commands, result and fear only use the “same time” column: present after a now verb, imperfect after a past verb.</Tip>
     </section>
   );
   const part = (
     <section key="p">
-      <Head>Participles: build it</Head>
-      {PART_BUILD.map(([n, m, h, e]) => <Step key={n} name={n} note={m} how={h} eg={e} />)}
-      <p className="mt-2 rounded-lg bg-hl px-3 py-2 text-[15px]">Present active endings: 1st <b>-ans</b> · 2nd, 3rd <b>-ens</b> · 3rd -io, 4th <b>-iens</b>. Genitive <b>-ntis</b>.</p>
-      <p className="mt-2 text-[15px] text-muted">The 4th principal part is the key for two of them: <Lat className="text-ink">laudatum</Lat> → <Lat className="text-ink">laudatus</Lat>, <Lat className="text-ink">laudaturus</Lat>.</p>
+      <Head>Participles</Head>
+      <Chart head={['participle', 'means', 'build it', 'example']} rows={[
+        ['Present active', '“-ing”', 'present stem + ns', '~laudans, -ntis'],
+        ['Perfect passive', '“having been -ed”', '4th part', '~laudatus, -a, -um'],
+        ['Future active', '“about to”', '4th part + urus', '~laudaturus, -a, -um'],
+      ]} />
+      <Tip>Present active: 1st <b>-ans</b> · 2nd, 3rd <b>-ens</b> · 3rd -io, 4th <b>-iens</b>.</Tip>
     </section>
   );
-  return (
-    <div className="flex flex-col gap-6">
-      {form === 'tr' ? <TranslateSheet key="t" /> : null}
-      {form === 'part' ? [part, subj, irr] : [subj, irr, part]}
-      <section>
-        <Head>Which subjunctive tense?</Head>
-        <div className="grid grid-cols-[auto_1fr_1fr_1fr] gap-1.5 text-[15px]">
-          <span /><span className="font-semibold text-muted">same time</span><span className="font-semibold text-muted">already done</span><span className="font-semibold text-muted">later</span>
-          <span className="font-semibold">Now verb</span><span className="rounded-lg bg-sunken px-2 py-1">present</span><span className="rounded-lg bg-sunken px-2 py-1">perfect</span><span className="rounded-lg bg-sunken px-2 py-1"><Lat>-urus sim</Lat></span>
-          <span className="font-semibold">Past verb</span><span className="rounded-lg bg-sunken px-2 py-1">imperfect</span><span className="rounded-lg bg-sunken px-2 py-1">pluperfect</span><span className="rounded-lg bg-sunken px-2 py-1"><Lat>-urus essem</Lat></span>
-        </div>
-        <p className="mt-2 text-[15px] text-muted">Now = present, future, future perfect. Past = imperfect, perfect, pluperfect. “Later” is mostly in indirect questions: nescio quid facturus sit = I don’t know what he will do.</p>
-      </section>
-    </div>
+  const inf = (
+    <section key="f">
+      <Head>Infinitives</Head>
+      <Chart head={['tense', 'active', 'passive']} rows={[
+        ['Present', '~laudare', '~laudari'],
+        ['Perfect', '~laudavisse', '~laudatus esse'],
+        ['Future', '~laudaturus esse', '~laudatum iri (rare)'],
+      ]} />
+      <Chart first={false} head={['', 'means', 'build it']} rows={[
+        ['Present', 'to ___ · to be ___ed', '2nd part · passive -ari, -eri, -i (3rd), -iri'],
+        ['Perfect', 'to have ___ed · to have been ___ed', 'perfect stem + isse · 4th part + esse'],
+        ['Future', 'to be about to ___', '4th part + urus esse'],
+      ]} />
+      <Tip>Same idea as the subjunctive chart: present = same time, perfect = already done, future = later.</Tip>
+    </section>
   );
+  const order = form === 'tr' ? [<TranslateSheet key="t" />, seq, subj, irr]
+    : form === 'part' ? [part, inf, subj, irr, seq]
+    : form === 'inf' ? [inf, part, subj, irr, seq]
+    : [subj, seq, irr, part, inf];
+  return <div className="flex flex-col gap-7">{order}</div>;
 }
 
 function Guide({ form }) {
@@ -132,7 +146,7 @@ export function Subjunctive({ store, embedded }) {
 
   function set(p) {
     const c = { ...cfg, ...p };
-    if (c.form === 'part' && c.verbs === 'irr') c.verbs = 'all';
+    if ((c.form === 'part' || c.form === 'inf') && c.verbs === 'irr') c.verbs = 'all';
     if (c.tense === 'sfut' && c.verbs === 'irr') c.tense = 'all';
     setCfg(c);
     store.update('hub', (h) => { h.subjCfg = c; });
@@ -162,10 +176,10 @@ export function Subjunctive({ store, embedded }) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_460px]">
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-col gap-2.5">
-            {SETTINGS.filter(([, k]) => cfg.form === 'tr' ? k === 'form' : cfg.form === 'part' ? k !== 'tense' && k !== 'voice' : !(k === 'voice' && cfg.tense === 'sfut')).map(([label, k, opts]) => (
+            {SETTINGS.filter(([, k]) => cfg.form === 'tr' ? k === 'form' : cfg.form === 'part' || cfg.form === 'inf' ? k !== 'tense' && k !== 'voice' : !(k === 'voice' && cfg.tense === 'sfut')).map(([label, k, opts]) => (
               <div key={k} className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
                 <span className="w-12 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</span>
-                <Choice id={'subj-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={(cfg.form === 'part' || cfg.tense === 'sfut') && k === 'verbs' ? opts.filter(([v]) => v !== 'irr') : cfg.verbs === 'irr' && k === 'tense' ? opts.filter(([v]) => v !== 'sfut') : opts} />
+                <Choice id={'subj-' + k} label={label} value={cfg[k]} onChange={(v) => set({ [k]: v })} options={(cfg.form === 'part' || cfg.form === 'inf' || cfg.tense === 'sfut') && k === 'verbs' ? opts.filter(([v]) => v !== 'irr') : cfg.verbs === 'irr' && k === 'tense' ? opts.filter(([v]) => v !== 'sfut') : opts} />
               </div>
             ))}
           </div>
@@ -175,7 +189,7 @@ export function Subjunctive({ store, embedded }) {
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Chip tone="accent">Grammar</Chip>
-                  <Chip>{q.part ? 'Participle' : 'Subjunctive'}</Chip>
+                  <Chip>{q.inf ? 'Infinitive' : q.part ? 'Participle' : 'Subjunctive'}</Chip>
                   <Chip>{q.conj}</Chip>
                   <span className="ml-auto text-xs text-muted tabular" aria-live="polite">{tally.n ? tally.ok + ' of ' + tally.n + ' right this visit' : ''}</span>
                 </div>
@@ -216,7 +230,7 @@ export function Subjunctive({ store, embedded }) {
                       </div>
                     )}
                     {!res.ok && <p className="rounded-xl bg-accent-soft/60 px-4 py-3 text-[15px] leading-relaxed"><strong className="font-semibold">Rule.</strong> {q.rule}</p>}
-                    {!res.ok && <p lang="la" className="text-sm text-muted">{q.part ? 'All participles' : 'Whole tense'}: {q.full.map((c) => c.gold).join(', ')}</p>}
+                    {!res.ok && <p lang="la" className="text-sm text-muted">{q.inf ? 'All infinitives' : q.part ? 'All participles' : 'Whole tense'}: {q.full.map((c) => c.gold).join(', ')}</p>}
                     <div className="flex flex-wrap items-center gap-2.5">
                       <Btn variant="primary" onClick={next}>Next <ArrowRight size={16} /></Btn>
                       <span className="ml-auto hidden text-xs text-muted sm:inline"><Kbd>Enter</Kbd> next</span>

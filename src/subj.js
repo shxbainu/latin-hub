@@ -3,10 +3,10 @@
 // (sum, possum, eo, fero, volo, nolo, malo, fio, do, edo and their compounds) are written out here.
 import { G, G_RULE, SETS, verbOf, pick, gCheck } from './model.js';
 
-export const SUBJ_TENSES = [['all', 'All'], ['spres', 'Present'], ['simpf', 'Imperfect'], ['sperf', 'Perfect'], ['splup', 'Pluperfect'], ['sfut', 'Future (-urus sim)']];
+export const SUBJ_TENSES = [['all', 'All'], ['spres', 'Present'], ['simpf', 'Imperfect'], ['sperf', 'Perfect'], ['splup', 'Pluperfect'], ['sfut', '-urus sim (later)']];
 export const SUBJ_VOICES = [['both', 'Both'], ['a', 'Active'], ['p', 'Passive']];
 export const SUBJ_VERBS = [['all', 'All verbs'], ['core', 'Common verbs'], ['irr', 'Irregulars only']];
-export const SUBJ_FORMS = [['subj', 'Subjunctive'], ['part', 'Participles'], ['both', 'Both'], ['tr', 'Translate sentences']];
+export const SUBJ_FORMS = [['subj', 'Subjunctive'], ['part', 'Participles'], ['inf', 'Infinitives'], ['both', 'Mix'], ['tr', 'Translate sentences']];
 export const SUBJ_DEFAULT = { form: 'subj', tense: 'all', voice: 'both', verbs: 'all' };
 const T4 = ['spres', 'simpf', 'sperf', 'splup'];
 
@@ -134,14 +134,34 @@ export function partQ(cfg, last) {
   };
 }
 // Typed a different participle of the same verb?
+const INF_RULE = {
+  pa: 'Present active infinitive (to ___): the 2nd principal part (laudare, monere, regere, capere, audire).',
+  pp: 'Present passive infinitive (to be ___ed): 1st -ari, 2nd -eri, 4th -iri; 3rd and 3rd -io just -i (laudari, moneri, regi, capi, audiri).',
+  fa: 'Perfect active infinitive (to have ___ed): perfect stem (3rd part minus -i) + isse (laudavisse, rexisse).',
+  fp: 'Perfect passive infinitive (to have been ___ed): 4th part as -us, -a, -um + esse (laudatus esse).',
+  ua: 'Future active infinitive (to be about to ___): 4th part stem + -urus, -a, -um + esse (laudaturus esse).',
+};
+// Infinitive question: one verb, one of its infinitives (compound ones accept any gender).
+export function infQ(cfg, last) {
+  const pool = (cfg.verbs === 'core' || cfg.verbs === 'irr' ? G.VERBS : lessonVerbs()).filter((v) => /um$/.test(v.p[3] || ''));
+  let v = pick(pool);
+  for (let i = 0; i < 20 && last && v.id === last; i++) v = pick(pool);
+  const list = G.infinitives(v), one = pick(list);
+  return {
+    topic: 'inf', part: true, inf: true, verb: v, key: one.key, head: v.p[0], parts: v.p.filter(Boolean).join(', '), meaning: v.m,
+    conj: G.CONJ_NAME[v.k], ask: one.label + ' infinitive', cell: one.cell, full: list.map((x) => x.cell), list, rule: INF_RULE[one.key], irr: false,
+  };
+}
 export function diagnosePart(q, typed) {
   const hit = q.list.find((x) => x.key !== q.key && gCheck(x.cell, typed));
-  return hit ? { cat: 'tense', msg: 'That is the ' + hit.label + ' participle (' + hit.cell.gold + ').' } : null;
+  return hit ? { cat: 'tense', msg: 'That is the ' + hit.label + (q.inf ? ' infinitive' : ' participle') + ' (' + hit.cell.gold + ').' } : null;
 }
 
 export function subjQ(cfg, last) {
   const c = { ...SUBJ_DEFAULT, ...cfg };
-  if (c.form === 'part' || (c.form === 'both' && Math.random() < 0.5)) return partQ(c, last);
+  const mix = c.form === 'both' ? Math.random() : -1;
+  if (c.form === 'part' || (mix >= 0 && mix < 0.25)) return partQ(c, last);
+  if (c.form === 'inf' || (mix >= 0.25 && mix < 0.5)) return infQ(c, last);
   const tenses = c.tense === 'all' ? T4.concat(c.voice !== 'p' && c.verbs !== 'irr' ? ['sfut'] : []) : [c.tense];
   const voices = c.voice === 'both' ? ['a', 'p'] : [c.voice];
   let v = null, tk = null;
