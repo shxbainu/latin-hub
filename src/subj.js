@@ -320,15 +320,34 @@ function mcq(right, pool, n = 4) {
 export function keyWordDeck() {
   const out = [];
   KEY_SIGNALS.forEach(([la, en, cl]) => {
-    out.push({ id: 'm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_SIGNALS, 1)), note: 'Clause: ' + cl });
-    out.push({ id: 'l:' + la, show: en, la: false, ask: 'Which Latin word?', answer: la, choices: mcq(la, uniqVals(KEY_SIGNALS, 0)), laChoices: true, note: 'Clause: ' + cl });
+    const item = 'S:' + la;
+    out.push({ item, id: 'm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_SIGNALS, 1)), note: 'Clause: ' + cl });
+    out.push({ item, id: 'l:' + la, show: en, la: false, ask: 'Which Latin word?', answer: la, choices: mcq(la, uniqVals(KEY_SIGNALS, 0)), laChoices: true, note: 'Clause: ' + cl });
     // Only words that start one kind of clause, so there is exactly one right answer.
-    if (!cl.includes(',')) out.push({ id: 'c:' + la, show: la, la: true, ask: 'Which clause does it start?', answer: cl, choices: mcq(cl, uniqVals(KEY_SIGNALS, 2).filter((x) => !x.includes(','))), note: la + ' = ' + en });
+    if (!cl.includes(',')) out.push({ item, id: 'c:' + la, show: la, la: true, ask: 'Which clause does it start?', answer: cl, choices: mcq(cl, uniqVals(KEY_SIGNALS, 2).filter((x) => !x.includes(','))), note: la + ' = ' + en });
   });
   KEY_VERBS.forEach(([la, en, cs, then]) => {
-    out.push({ id: 'vm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_VERBS, 1)), note: 'Person in the ' + cs + ' · then ' + then });
-    out.push({ id: 'vc:' + la, show: la, la: true, ask: 'Which case is the person in?', answer: cs, choices: mcq(cs, uniqVals(KEY_VERBS, 2), 5), note: la + ' = ' + en + ' · then ' + then });
-    if (!then.includes(' or ')) out.push({ id: 'vt:' + la, show: la, la: true, ask: 'What comes after it?', answer: then, choices: mcq(then, uniqVals(KEY_VERBS, 3).filter((x) => !x.includes(' or '))), note: la + ' = ' + en + ' · person in the ' + cs });
+    const item = 'V:' + la;
+    out.push({ item, id: 'vm:' + la, show: la, la: true, ask: 'What does it mean?', answer: en, choices: mcq(en, uniqVals(KEY_VERBS, 1)), note: 'Person in the ' + cs + ' · then ' + then });
+    out.push({ item, id: 'vc:' + la, show: la, la: true, ask: 'Which case is the person in?', answer: cs, choices: mcq(cs, uniqVals(KEY_VERBS, 2), 5), note: la + ' = ' + en + ' · then ' + then });
+    if (!then.includes(' or ')) out.push({ item, id: 'vt:' + la, show: la, la: true, ask: 'What comes after it?', answer: then, choices: mcq(then, uniqVals(KEY_VERBS, 3).filter((x) => !x.includes(' or '))), note: la + ' = ' + en + ' · person in the ' + cs });
   });
   return shuffleArr(out);
 }
+
+// Memory hooks for Learn mode.
+const KEY_HOOK = {
+  ut: 'ut + subjunctive: “to” or “so that” (purpose, command), “so… that” after a so-word (result). After a fear verb it flips: “that… not”.', ne: 'ne = no / not. After a fear verb it flips: “that”.', 'ut non': 'A result’s “not” is ut non, never ne.', qui: 'After sending someone: misit qui nuntiaret = he sent someone to report.',
+  cum: 'cum + a subjunctive verb = when / since / although (with an ablative noun it’s just “with”).', tamen: 'tamen in the main clause flips cum to “although”.',
+  cur: 'CURious? → why?', ubi: 'UBIquitous = everywhere → where?', quo: '“Quo vadis?” = where are you going?', 'quis, quid': 'quid pro quo = “what for what”.',
+  quot: 'QUOTa, QUOTient → how many.', quantus: 'QUANTity → how great, how much.', num: 'num asks “whether” in an indirect question.',
+  'utrum… an': 'utrum = which of two → whether this… or that.', necne: 'nec + ne → or not.', ita: '“ita est” = it is so.', sic: '[sic] in English = “thus, written so”.',
+  tam: 'tam goes before an adjective or adverb: tam fortis = so brave.', tantus: 'tantus ↔ quantus: so great ↔ how great.', talis: 'talis ↔ qualis: such ↔ what sort.', tot: 'TOTal → so many.',
+  impero: 'An emperor gives orders TO people → dative.', mando: 'A mandate is an order → dative, like impero.', persuadeo: 'You persuade TO someone: persuadeo tibi → dative.',
+  oro: 'An orator begs and pleads. You beg someone directly → accusative.', rogo: 'interROGate: ask someone directly → accusative.', moneo: 'MONitor: warn someone → accusative.',
+  postulo: 'POSTULate: demand something FROM someone → ab.', quaero: 'QUERy, QUEst: ask FROM someone → ex / ab.', 'scio, nescio': 'SCIence = knowing.',
+  timeo: 'TIMid = afraid. ne means “that” here, the opposite of what it looks like.', accidit: 'An ACCIDent is something that happens.', efficio: 'EFFect: bring something about.',
+};
+// Everything Learn mode teaches, one entry per word.
+export const KEY_ITEMS = KEY_SIGNALS.map(([la, en, cl]) => ({ id: 'S:' + la, la, en, info: [['Clause', cl]], hook: KEY_HOOK[la] }))
+  .concat(KEY_VERBS.map(([la, en, cs, then]) => ({ id: 'V:' + la, la, en, info: [['Person in', cs], ['Then', then]], hook: KEY_HOOK[la] })));

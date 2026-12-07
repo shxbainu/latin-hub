@@ -60,7 +60,7 @@ function Practice({ store, unit, go }) {
 
 /* ---------- Learn new: meet, match, recall in groups of 5 ---------- */
 const GROUP = 5;
-function Steps({ phase }) {
+export function Steps({ phase }) {
   const steps = [['meet', 'Meet'], ['match', 'Match'], ['recall', 'Recall']];
   const idx = steps.findIndex((s) => s[0] === phase);
   return (
@@ -254,7 +254,7 @@ function Meet({ store, setOf, chunk, i, onI, onNext, onKnow }) {
 }
 const FADE = { initial: { opacity: 0, height: 0 }, animate: { opacity: 1, height: 'auto' }, exit: { opacity: 0, height: 0 }, transition: { duration: 0.22, ease: EASE } };
 
-function Match({ chunk, onMiss, onDone, onBack }) {
+export function Match({ chunk, onMiss, onDone, onBack }) {
   const [left] = useState(() => shuffle(chunk));
   const [right] = useState(() => shuffle(chunk));
   const [doneIds, setDone] = useState([]);

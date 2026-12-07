@@ -1,5 +1,5 @@
 import { G, gCheck } from '../src/model.js';
-import { IRREG, lessonVerbs, subjQ, partQ, infQ, laSentenceQ, enSentenceQ, findSubj, keyWordDeck, diagnosePart, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
+import { IRREG, lessonVerbs, subjQ, partQ, infQ, laSentenceQ, enSentenceQ, findSubj, keyWordDeck, KEY_ITEMS, diagnosePart, formsOf, irregGuide, IRR_GUIDE_ORDER } from '../src/subj.js';
 let bad = 0; const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log('FAIL', m, JSON.stringify(a), JSON.stringify(b)); } };
 const find = (id, tk, i) => IRREG.find((v) => v.id === id).t[tk][i];
 const gold = (id, tk) => IRREG.find((v) => v.id === id).t[tk].map((c) => c.gold).join(' ');
@@ -155,4 +155,11 @@ if (bad) console.log('FAILS', bad); else console.log('subj ok');
     if (!ids.includes(q.answer) || new Set(ids).size !== ids.length || ids.length < 3) console.log('FAIL key word card', q.id, ids);
   });
   if (keyWordDeck().length < 80) console.log('FAIL key word deck too small');
+}
+
+// Learn mode items: unique ids, every one has a memory hook and quiz cards.
+{
+  const ids = KEY_ITEMS.map((x) => x.id);
+  if (new Set(ids).size !== ids.length) console.log('FAIL key item ids not unique');
+  KEY_ITEMS.forEach((x) => { if (!x.hook) console.log('FAIL no hook for ' + x.la); if (!keyWordDeck().some((q) => q.item === x.id)) console.log('FAIL no quiz cards for ' + x.la); });
 }
