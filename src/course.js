@@ -28,9 +28,9 @@ export const ASSESS = [
   { id: 'map-1123', mp: 2, date: '2026-11-23', kind: 'map', title: 'Map quiz', lessons: [], covers: 'The Hellenistic world (study the map handout)' },
   { id: 'vq-49', mp: 2, date: '2026-12-03', kind: 'vq', title: 'Vocab quiz · 49', lessons: [49] },
   { id: 't-1207', mp: 2, date: '2026-12-07', kind: 'test', title: 'Test', lessons: range(41, 49), topics: ['subj', 'part', 'inf', 'clause', 'seq'], format: 'parts', covers: '1. Vocabulary (41–49) · 2. Forms · 3. Latin sentences: translate, identify the subjunctive · 4. English sentences: pick the right Latin for one part (multiple choice)' },
-  { id: 'midyear', mp: 2, date: '2027-01-20', kind: 'test', title: 'Midyear exam (cumulative)', lessons: range(1, 49), topics: ['decl', 'pres', 'perf', 'perfp', 'subj', 'inf', 'part', 'imp', 'sum', 'clause', 'caseuse', 'mooduse'], format: 'midyear',
+  { id: 'midyear', mp: 2, date: '2026-12-15', kind: 'test', title: 'Midyear exam (cumulative)', lessons: range(1, 49), topics: ['decl', 'pres', 'perf', 'perfp', 'subj', 'inf', 'part', 'imp', 'sum', 'clause', 'caseuse', 'mooduse'], format: 'midyear',
     covers: '1. Vocabulary: 100 words, Latin → English (10%) · 2. Forms (15%) · 3. Sentences: translate, label the subjunctive (25%) · 4. Sight translation: two passages, label case and mood uses (35%) · 5. History: Zoch ch. 15, two essays (15%)',
-    guess: 'Date not known yet: tell Claude the real date.' },
+  },
 ];
 export const KIND_NAME = { vq: 'Vocab quiz', gq: 'Grammar quiz', test: 'Test', quiz: 'Quiz', map: 'Map quiz' };
 

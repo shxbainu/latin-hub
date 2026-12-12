@@ -7,8 +7,9 @@ import {
   diagnose, grade, hookFor, PATTERNS, TNAME, firstGloss,
 } from './model.js';
 import { autoGrade } from './sentences.js';
+import { checkFix, SECTION_NAME } from './papers.js';
 
-const KIND_LABEL = { le: 'Latin → English', el: 'Whole entry', fm: 'Forms & gender', gd: 'Gender', use: 'Vocab × grammar', cloze: 'In context', gram: 'Grammar', tr: 'Translate' };
+const KIND_LABEL = { le: 'Latin → English', el: 'Whole entry', fm: 'Forms & gender', gd: 'Gender', use: 'Vocab × grammar', cloze: 'In context', gram: 'Grammar', tr: 'Translate', fix: 'From your papers' };
 
 function RuleLine({ card }) {
   const r = rule3(card);
@@ -44,6 +45,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
     if (item.kind === 'el' || item.kind === 'fm') return fieldSpecs(card, item.kind).map((s) => ({ label: s.label, lang: s.kind === 'gender' ? 'en' : 'la', placeholder: s.kind === 'gender' ? 'm / f / n' : '' }));
     if (item.kind === 'cloze') return [{ label: 'Fill the blank', lang: 'la' }];
     if (item.kind === 'tr') return [{ label: 'English translation', lang: 'en' }];
+    if (item.kind === 'fix') return [{ label: 'Your answer', lang: item.m.section === 'forms' ? 'la' : 'en' }];
     if (q && q.choice) return [];
     if (q) return q.labels.map((l) => ({ label: l, lang: 'la' }));
     return [];
@@ -71,6 +73,9 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
       const gold = q.choices.find((c) => c.id === q.answer), mine = q.choices.find((c) => c.id === gdPick);
       r = { ok, cells: [ok], golds: [gold.label], picked: gdPick, pickedLabel: mine ? mine.label : '—', goldLabel: gold.label };
       if (!ok) r.diag = { cat: q.topic, msg: 'Answer: ' + gold.label + (q.topic === 'seq' && gold.sub ? ' (' + gold.sub + ')' : '') + '. ' + q.why };
+    } else if (item.kind === 'fix') {
+      const ok = !gaveUp && checkFix(item.m, values[0]);
+      r = { ok, cells: [ok], golds: [item.m.right] };
     } else if (item.kind === 'tr') {
       // Word-matching grader; only a full match counts, "I was correct" overrules it.
       const ag = autoGrade(item.s, values[0]);
@@ -112,6 +117,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
   const hintText = item.kind === 'le' ? (hookText ? 'Hook: ' + hookText : 'Starts with: ' + firstGloss(card.meaning)[0])
     : item.kind === 'el' || item.kind === 'fm' ? 'Starts with: ' + card.forms.map((f) => f[0] + '…').join(', ')
     : item.kind === 'cloze' ? 'Starts with: ' + item.cz.ans[0][0] + '…'
+    : item.kind === 'fix' ? 'Starts with: ' + item.m.right.split(' ').slice(0, 2).join(' ') + '…'
     : item.kind === 'tr' ? 'Starts with: ' + item.s.en.split(' ').slice(0, 3).join(' ') + '…'
     : q && q.topic === 'clause' ? 'Check the main clause first: a verb of ordering, of asking / knowing, or of saying? A “so” word? Then is the verb an infinitive or a subjunctive?'
     : q && q.topic === 'seq' ? 'Present or future main verb → present (same time) or perfect (before). Past main verb → imperfect (same time) or pluperfect (before).'
@@ -128,6 +134,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
           <Chip tone="accent">{KIND_LABEL[item.kind]}</Chip>
           {item.kind === 'gram' && q && <Chip>{TNAME[q.topic]}</Chip>}
           {q && q.tag && <Chip>{q.tag}</Chip>}
+          {item.kind === 'fix' && <Chip>{SECTION_NAME[item.m.section] || 'Other'}</Chip>}
           {set && item.kind !== 'gram' && <Chip>{set.short}</Chip>}
           {card && card.note && item.kind !== 'cloze' && <Chip>{card.note}</Chip>}
           {item.again && <Chip tone="warm"><RotateCcw size={12} />Again</Chip>}
@@ -157,6 +164,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
             <span lang="la" className="font-serif text-lg text-muted">{q.sub}</span>
           </div>
         )}
+        {item.kind === 'fix' && <p lang="la" className="font-serif text-[clamp(24px,4.5vw,32px)] leading-snug">{item.m.prompt}</p>}
         {item.kind === 'tr' && <p lang="la" className="font-serif text-[clamp(24px,4.5vw,32px)] leading-snug">{item.s.la}</p>}
         {item.kind === 'cloze' && (
           <div className="flex flex-col gap-2">
@@ -175,6 +183,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
           {item.kind === 'gd' && 'Which gender?'}
           {item.kind === 'cloze' && 'Fill in the blank.'}
           {item.kind === 'tr' && 'Translate into English.'}
+          {item.kind === 'fix' && (item.m.section === 'sentence' ? 'Translate into English.' : 'Give the right answer.')}
           {q && q.prompt}
           {q && !q.prompt && q.topic === 'clause' && 'What kind of clause is highlighted?'}
           {q && !q.prompt && q.topic === 'seq' && <>Pick the <span className="text-accent">{q.ask}</span>.</>}
@@ -227,7 +236,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
             {order.map((i) => (
               <Field key={i} id={'f' + i} ref={(el) => (refs.current[i] = el)} label={specs[i].label} lang={specs[i].lang} placeholder={specs[i].placeholder}
                 big={specs.length === 1} value={values[i]} readOnly={!!res}
-                state={res ? (res.cells[i] || override ? 'ok' : 'bad') : null} gold={show && item.kind !== 'tr' ? res.golds[i] : null} typed={values[i]}
+                state={res ? (res.cells[i] || override ? 'ok' : 'bad') : null} gold={show && item.kind !== 'tr' && item.kind !== 'fix' ? res.golds[i] : null} typed={values[i]}
                 onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !res && i !== specs.length - 1 && specs.length > 1) { e.preventDefault(); const next = order[order.indexOf(i) + 1]; if (refs.current[next]) refs.current[next].focus(); else formRef.current.requestSubmit(); } }} />
             ))}
@@ -261,6 +270,13 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
               <div className="flex items-start gap-3 rounded-xl bg-sunken px-4 py-3">
                 <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-warm-soft text-warm"><Target size={16} /></span>
                 <p className="text-[15px] leading-relaxed"><strong className="font-semibold">{PATTERNS[res.diag.cat].label}.</strong> {res.diag.msg}</p>
+              </div>
+            )}
+            {item.kind === 'fix' && (
+              <div className="flex flex-col gap-2 text-[16px]">
+                <div className="rounded-xl bg-good-soft px-4 py-3"><p className="text-[13px] font-semibold text-good">Right answer</p><p lang={item.m.section === 'forms' ? 'la' : 'en'} className="text-[18px] leading-relaxed">{item.m.right}</p></div>
+                <p><span className="font-semibold text-bad">On your paper you wrote: </span>{item.m.wrote ? <span className="line-through decoration-1">{item.m.wrote}</span> : <i>(left blank)</i>}</p>
+                {item.m.rule && <p className="rounded-xl bg-accent-soft/60 px-4 py-3 text-[15px] leading-relaxed"><strong className="font-semibold">Why.</strong> {item.m.rule}</p>}
               </div>
             )}
             {item.kind === 'tr' && res.ag && (

@@ -9,7 +9,9 @@ import {
 } from './model.js';
 import { lessonText } from './mock.jsx';
 import { upcoming, nextAssessment, daysUntil, dateOf } from './course.js';
-import { AssessmentCard, PrepSession, whenText, readyOf } from './coursepage.jsx';
+import { AssessmentCard, PrepSession, whenText, readyOf, usesItems, passageItems } from './coursepage.jsx';
+import { MidyearPlan } from './midplan.jsx';
+import { paperItems } from './papers.js';
 import { Learn } from './setview.jsx';
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -52,7 +54,7 @@ export function Today({ store, go }) {
   const stepsDone = (hub.stepsDone && hub.stepsDone.day === tk) ? hub.stepsDone.ids : [];
   const markDone = (id) => store.update('hub', (h) => { const ids = h.stepsDone && h.stepsDone.day === tk ? h.stepsDone.ids : []; h.stepsDone = { day: tk, ids: ids.concat(id) }; });
 
-  if (prep) return <PrepSession store={store} a={prep} go={go} onExit={() => setPrep(null)} />;
+  if (prep) return <PrepSession store={store} a={prep.a || prep} startView={prep.view} go={go} onExit={() => setPrep(null)} />;
   if (session) return <Session store={store} items={session.items} title={session.title} onExit={() => { if (session.step) markDone(session.step); setSession(null); }} emptyText="All caught up" />;
   if (learn) {
     const unit = { key: 'a:' + learn.id, title: learn.title, sub: '', sets: learn.lessons.map(setOfLesson).filter(Boolean) };
@@ -65,8 +67,23 @@ export function Today({ store, go }) {
     );
   }
 
+  // The midyear gets its own day-by-day plan; the list below handles everything else.
+  const mid = upcoming().find((a) => a.format === 'midyear' && daysUntil(a) <= 7);
+  const runMid = (id) => {
+    const sess = (items, title) => setSession({ items, title, step: 'mid-' + id });
+    const once = (f) => { markDone('mid-' + id); f(); };
+    if (id === 'vocab') sess(prepItems(store, { ...mid, topics: [] }), 'Midyear · vocab');
+    else if (id === 'uses') sess(usesItems(), 'Midyear · case & verb uses');
+    else if (id === 'passage') sess(passageItems(), 'Midyear · sight passage');
+    else if (id === 'forms') sess(prepItems(store, { lessons: [], topics: ['decl', 'pres', 'perf', 'perfp', 'subj', 'inf', 'part', 'imp'] }, 10), 'Midyear · forms');
+    else if (id === 'papers') sess(paperItems(store), 'Midyear · your paper mistakes');
+    else if (id === 'history') once(() => setPrep({ a: mid, view: 'history' }));
+    else if (id === 'mock') once(() => go({ page: 'mock', scope: mid.id }));
+    else if (id === 'placement') once(() => go({ page: 'lessons' }));
+    else if (id === 'keywords') once(() => go({ page: 'grammar' }));
+  };
   // Build today's list, most urgent first.
-  const week = upcoming().filter((a) => a.kind !== 'map' && daysUntil(a) <= 7);
+  const week = upcoming().filter((a) => a.kind !== 'map' && a.format !== 'midyear' && daysUntil(a) <= 7);
   const near = (it) => { const a = itemAssessment(it); return a ? daysUntil(a) : 99; };
   const quizDue = due.filter((it) => near(it) <= 7);
   const otherDue = due.filter((it) => near(it) > 7);
@@ -120,6 +137,7 @@ export function Today({ store, go }) {
         </div>
       </header>
 
+      {mid && <MidyearPlan a={mid} doneIds={stepsDone} run={runMid} />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="flex min-w-0 flex-col gap-6">
           {first ? (

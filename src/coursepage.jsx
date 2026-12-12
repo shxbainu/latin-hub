@@ -52,7 +52,7 @@ function HistoryNotes({ onBack }) {
   );
 }
 // A sight passage as a session: translate each line in order, then label its marked words.
-function passageItems() {
+export function passageItems() {
   const p = Math.floor(Math.random() * PASSAGES.length);
   const tag = 'Sight passage: ' + PASSAGES[p].title;
   return [
@@ -110,12 +110,13 @@ export function AssessmentCard({ store, a, go, onPrep, big }) {
 }
 
 // The prep plan: what to do, in order, to be ready for one assessment.
-export function PrepSession({ store, a, onExit, go }) {
-  const [view, setView] = useState('plan');
+export const usesItems = () => Array.from({ length: 10 }, (_, i) => { const t = i % 2 ? 'mooduse' : 'caseuse'; return { kind: 'gram', q: usesQ(t), topic: t, key: 'g' + Math.random() }; });
+export function PrepSession({ store, a, onExit, go, startView }) {
+  const [view, setView] = useState(startView || 'plan');
   const [items, setItems] = useState(null);
   const unit = { key: 'a:' + a.id, title: a.title, sub: a.lessons.length ? 'Lessons ' + lessonText(a.lessons) : '', sets: a.lessons.map(setOfLesson).filter(Boolean) };
   const back = () => { setView('plan'); setItems(null); };
-  if (view === 'history') return <HistoryNotes onBack={back} />;
+  if (view === 'history') return <HistoryNotes onBack={startView === 'history' ? onExit : back} />;
   if (view === 'session') return <Session store={store} items={items} title={'Prep · ' + a.title} onExit={back} emptyText="Nothing to drill yet." />;
   if (view === 'learn') {
     return (
@@ -152,11 +153,10 @@ export function PrepSession({ store, a, onExit, go }) {
     });
   }
   if (a.format === 'midyear') {
-    const uses = () => Array.from({ length: 10 }, (_, i) => { const t = i % 2 ? 'mooduse' : 'caseuse'; return { kind: 'gram', q: usesQ(t), topic: t, key: 'g' + Math.random() }; });
     steps.push({
       title: 'Label case and verb uses',
       body: 'Part 4 makes you label words like gladiis – abl. means and portare – infinitive of indirect statement. 10 questions from the passages; every answer explains the use. The full list is in Grammar → Guides → Sight translation.',
-      action: ['Start 10 questions', () => { setItems(uses()); setView('session'); }],
+      action: ['Start 10 questions', () => { setItems(usesItems()); setView('session'); }],
     });
     steps.push({
       title: 'Do a sight passage',

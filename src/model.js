@@ -526,6 +526,7 @@ export function grade(store, item, g, diag) {
     });
   }
   store.update('hub', (h) => {
+    if (item.kind === 'fix') h.paperOk = { ...(h.paperOk || {}), [item.key]: g > 1 ? ((h.paperOk || {})[item.key] || 0) + 1 : 0 };
     const k = todayKey(now);
     h.days[k] = (h.days[k] || 0) + 1;
     if (g === 1 && diag) h.mistakes = h.mistakes.concat({ t: now, cat: diag.cat, word: item.card ? item.card.id : item.q && item.q.head }).slice(-300);
