@@ -6,6 +6,7 @@ import {
 import { review, retrievability, DAY, MIN } from './fsrs.js';
 import { LESSON_RAW, LESSON_SYN, LESSON_HOOK } from './lessons.js';
 import { CLAUSES, CLAUSE_TYPES, CLAUSE_NAME, CLUE, SEQ_FRAMES, SEQ_KEY, SEQ_LABEL } from './clauses.js';
+import { usesQ } from './midyear.js';
 import { ASSESS, assessmentFor, assessmentForTopic, deadlineMs, daysUntil, REVIEWS } from './course.js';
 
 export { G, G_RULE, gCheck, rule3, GNAME, entryRest, fieldLabels, normLatin, glosses, hasExtraForms };
@@ -139,7 +140,7 @@ export const TOPICS = [
   ['decl', 'Noun declensions'], ['p-hic', 'hic, haec, hoc'], ['p-ille', 'ille, illa, illud'], ['p-is', 'is, ea, id'], ['p-ipse', 'ipse, ipsa, ipsum'], ['p-idem', 'idem, eadem, idem'], ['p-qui', 'qui, quae, quod'],
   ['p-ego', 'ego (I)'], ['p-tu', 'tu (you)'], ['p-nos', 'nos (we)'], ['p-vos', 'vos (you all)'], ['p-sui', 'sui (reflexive)'], ['pres', 'Present, imperfect, future'], ['perf', 'Perfect system active'],
   ['perfp', 'Perfect passives'], ['inf', 'Infinitives'], ['part', 'Participles'], ['subj', 'Subjunctive'], ['imp', 'Imperatives'], ['sum', 'sum & possum'],
-  ['clause', 'Subjunctive clauses'], ['seq', 'Sequence of tenses'],
+  ['clause', 'Subjunctive clauses'], ['seq', 'Sequence of tenses'], ['caseuse', 'Case uses'], ['mooduse', 'Verb moods & uses'],
 ];
 export const PERS = {
   ego: { title: 'ego, nos', m: 'I, we', sg: ['ego', 'mei', 'mihi', 'me', 'me'], pl: ['nos', 'nostrum|nostri', 'nobis', 'nos', 'nobis'] },
@@ -215,6 +216,7 @@ function seqQ() {
 export function grammarQ(topic, mode) {
   if (topic === 'clause') return clauseQ();
   if (topic === 'seq') return seqQ();
+  if (topic === 'caseuse' || topic === 'mooduse') return usesQ(topic);
   const verbs = (needPass) => G.VERBS.filter((v) => !needPass || !v.np);
   if (mode === 'table' && SETS_OF[topic]) return chartQ(topic, topic === 'perfp' ? verbs(true) : G.VERBS);
   if (topic === 'pres') return verbQ(pick(G.VERBS), PRES_KEYS, mode, { topic });
@@ -468,6 +470,7 @@ export const PATTERNS = {
   number: { label: 'Singular vs plural', topic: 'decl' }, gender: { label: 'Genders', topic: null }, confusion: { label: 'Look-alike words', topic: null },
   forms: { label: 'Principal parts & genitives', topic: null },
   clause: { label: 'Clause types', topic: 'clause' }, seq: { label: 'Sequence of tenses', topic: 'seq' },
+  caseuse: { label: 'Case uses', topic: 'caseuse' }, mooduse: { label: 'Verb moods & uses', topic: 'mooduse' },
 };
 const TENSE_ALL = Object.keys(G.TENSES);
 const isSubj = (k) => k[0] === 's' && k !== 'sum';

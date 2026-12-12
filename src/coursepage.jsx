@@ -7,6 +7,59 @@ import { readiness, prepItems, TNAME, setOfLesson } from './model.js';
 import { Learn } from './setview.jsx';
 import { ASSESS, KIND_NAME, daysUntil, dateOf, deadlineMs, nextAssessment } from './course.js';
 import { lessonText } from './mock.jsx';
+import { PASSAGES, LINES, MARKS, usesQ } from './midyear.js';
+import { HISTORY } from './history.js';
+
+// Midyear history: notes, timeline, and the five essay questions with outlines hidden until you've tried.
+function HistoryNotes({ onBack }) {
+  const H = HISTORY;
+  return (
+    <div className="flex flex-col gap-5">
+      <button type="button" onClick={onBack} className="flex items-center gap-1 self-start text-[13px] font-semibold text-accent hover:underline"><ArrowLeft size={15} />Back to the plan</button>
+      <header>
+        <p className="text-[13px] font-semibold uppercase tracking-wider text-muted">History · Zoch, Ancient Rome, chapter 15</p>
+        <h1 className="font-serif text-[36px] font-medium leading-tight tracking-tight">{H.title}</h1>
+        <p className="mt-1 max-w-prose text-[15px] text-muted">On the exam you answer 2 of these 5 questions in 15 minutes. Know 3 well so you have a choice. Summarized from general history, so check names and dates against the chapter.</p>
+      </header>
+      <Panel className="flex flex-col gap-3 p-5">
+        <h2 className="text-lg font-bold">The 5 essay questions</h2>
+        {H.essays.map((e, i) => (
+          <details key={i} className="group rounded-xl border border-line px-4 py-3 open:bg-sunken/40">
+            <summary className="cursor-pointer list-none text-[16px] font-semibold"><span className="mr-2 text-accent">{i + 1}.</span>{e.q}<span className="ml-2 text-[13px] font-normal text-muted group-open:hidden">Try outlining it yourself, then click to check.</span></summary>
+            <div className="mt-3 flex flex-col gap-3 text-[15px] leading-relaxed">
+              <p><b>Thesis:</b> {e.thesis}</p>
+              <ul className="list-disc space-y-1 pl-5">{e.points.map((x) => <li key={x}>{x}</li>)}</ul>
+              <div><p className="font-semibold">Terms to use</p><ul className="list-disc space-y-0.5 pl-5">{e.terms.map((x) => <li key={x}>{x}</li>)}</ul></div>
+            </div>
+          </details>
+        ))}
+      </Panel>
+      <Panel className="p-5">
+        <h2 className="mb-3 text-lg font-bold">Timeline</h2>
+        <dl className="flex flex-col divide-y divide-line rounded-xl border border-line">
+          {H.timeline.map(([d, t]) => <div key={d + t} className="grid gap-x-4 px-3.5 py-2 sm:grid-cols-[120px_1fr]"><dt className="font-semibold tabular">{d}</dt><dd>{t}</dd></div>)}
+        </dl>
+      </Panel>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {H.sections.map((x) => (
+          <Panel key={x.h} className="p-5">
+            <h2 className="mb-2 text-lg font-bold">{x.h}</h2>
+            <ul className="list-disc space-y-1 pl-5 text-[15px] leading-relaxed">{x.points.map((y) => <li key={y}>{y}</li>)}</ul>
+          </Panel>
+        ))}
+      </div>
+    </div>
+  );
+}
+// A sight passage as a session: translate each line in order, then label its marked words.
+function passageItems() {
+  const p = Math.floor(Math.random() * PASSAGES.length);
+  const tag = 'Sight passage: ' + PASSAGES[p].title;
+  return [
+    ...LINES.filter((x) => x.p === p).map((x) => ({ kind: 'tr', s: { dir: 'la', key: [], tip: '', ...x }, topic: 'clause', key: 'tr' + Math.random(), partLabel: tag })),
+    ...MARKS.filter((m) => m.p === p).map((m) => { const q = usesQ(null, m); return { kind: 'gram', q, topic: q.topic, key: 'g' + Math.random(), partLabel: tag }; }),
+  ];
+}
 
 const fmt = (a) => dateOf(a).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 export const whenText = (d) => (d === 0 ? 'today' : d === 1 ? 'tomorrow' : d < 0 ? (d === -1 ? 'yesterday' : -d + ' days ago') : 'in ' + d + ' days');
@@ -62,6 +115,7 @@ export function PrepSession({ store, a, onExit, go }) {
   const [items, setItems] = useState(null);
   const unit = { key: 'a:' + a.id, title: a.title, sub: a.lessons.length ? 'Lessons ' + lessonText(a.lessons) : '', sets: a.lessons.map(setOfLesson).filter(Boolean) };
   const back = () => { setView('plan'); setItems(null); };
+  if (view === 'history') return <HistoryNotes onBack={back} />;
   if (view === 'session') return <Session store={store} items={items} title={'Prep · ' + a.title} onExit={back} emptyText="Nothing to drill yet." />;
   if (view === 'learn') {
     return (
@@ -95,6 +149,24 @@ export function PrepSession({ store, a, onExit, go }) {
       title: 'Practice the grammar',
       body: 'Mixed questions on ' + topics.map((t) => TNAME[t].toLowerCase()).join(', ') + '. Every answer shows its rule.',
       action: ['Start 10 questions', () => { setItems(prepItems(store, { ...a, lessons: [] }, 10)); setView('session'); }],
+    });
+  }
+  if (a.format === 'midyear') {
+    const uses = () => Array.from({ length: 10 }, (_, i) => { const t = i % 2 ? 'mooduse' : 'caseuse'; return { kind: 'gram', q: usesQ(t), topic: t, key: 'g' + Math.random() }; });
+    steps.push({
+      title: 'Label case and verb uses',
+      body: 'Part 4 makes you label words like gladiis – abl. means and portare – infinitive of indirect statement. 10 questions from the passages; every answer explains the use. The full list is in Grammar → Guides → Sight translation.',
+      action: ['Start 10 questions', () => { setItems(uses()); setView('session'); }],
+    });
+    steps.push({
+      title: 'Do a sight passage',
+      body: 'Translate a whole passage line by line, then label its words, like Part 4 (35% of the exam). There are ' + PASSAGES.length + ' passages on the chapter 15 history; each time you get one at random.',
+      action: ['Start a passage', () => { setItems(passageItems()); setView('session'); }],
+    });
+    steps.push({
+      title: 'History: chapter 15',
+      body: 'Notes, a timeline, and outlines for the 5 essay questions. You answer 2 of them on the exam.',
+      action: ['Open the notes', () => setView('history')],
     });
   }
   steps.push({

@@ -9,6 +9,7 @@ import {
 import { ASSESS, upcoming, nextAssessment, daysUntil } from './course.js';
 import { laSentenceQ, enSentenceQ, keyWordDeck } from './subj.js';
 import { SENTENCES } from './sentences.js';
+import { PASSAGES, LINES, MARKS, usesQ } from './midyear.js';
 
 // The test's own layout, in order: 1 vocab · 2 forms · 3 Latin sentences · 4 English sentences (multiple choice).
 export const PARTS = [['vocab', 'Vocabulary', 0.4], ['forms', 'Forms', 0.2], ['la', 'Latin sentences: translate, find the subjunctive', 0.2], ['en', 'English sentences: pick the Latin', 0.2]];
@@ -39,7 +40,33 @@ function buildParts(store, cfg) {
   return [...vocab, ...forms, ...la, ...en].map((x) => { const i = PARTS.findIndex((p) => p[0] === x.part); return { ...x, partLabel: 'Part ' + (i + 1) + ' · ' + PARTS[i][1] }; });
 }
 
+// Midyear layout (sight translation is the biggest part). History essays are practiced in the Prep plan, not here.
+export const MID_PARTS = [['vocab', 'Vocabulary: Latin → English', 4], ['forms', 'Forms', 4], ['sent', 'Sentences: translate, label the subjunctive', 6], ['sight', 'Sight passage: translate, label case and mood', 10]];
+const trItem = (s, part) => ({ kind: 'tr', s: { dir: 'la', key: [], tip: '', ...s }, topic: 'clause', key: 'tr' + Math.random(), part });
+function buildMidyear(store, cfg) {
+  const lessons = new Set(cfg.lessons), le = [];
+  SETS.forEach((set) => {
+    if (!lessons.has(set.n)) return;
+    const doc = store.get(set.doc);
+    set.cards.forEach((card) => { if (!(doc.removed || {})[card.id]) le.push({ setId: set.id, card, docName: set.doc, kind: 'le', key: card.id + '|le' }); });
+  });
+  const g = (q, part) => ({ kind: 'gram', q, topic: q.topic, key: 'g' + Math.random(), part });
+  const vocab = shuffle(le).slice(0, 4).map((x) => ({ ...x, part: 'vocab' }));
+  const forms = ['decl', 'pres', 'perf', 'subj'].map((t) => g(grammarQ(t, 'one'), 'forms'));
+  const p = Math.floor(Math.random() * PASSAGES.length);
+  // Sentences: not all subjunctive, so one plain line from another passage joins two subjunctive ones.
+  const sent = [
+    ...shuffle(SENTENCES.filter((x) => x.dir === 'la')).slice(0, 2).map((x) => trItem(x, 'sent')),
+    trItem(shuffle(LINES.filter((x) => x.p !== p))[0], 'sent'),
+    ...[0, 1, 2].map(() => g(laSentenceQ('type'), 'sent')),
+  ];
+  const lines = LINES.filter((x) => x.p === p), marks = shuffle(MARKS.filter((m) => m.p === p)).slice(0, 6).sort((a, b) => a.l - b.l);
+  const sight = [...shuffle(lines).slice(0, 4).sort((a, b) => a.l - b.l).map((x) => trItem(x, 'sight')), ...marks.map((m) => g(usesQ(null, m), 'sight'))];
+  return [...vocab, ...forms, ...sent, ...sight].map((x) => { const i = MID_PARTS.findIndex((q) => q[0] === x.part); return { ...x, partLabel: 'Part ' + (i + 1) + ' · ' + MID_PARTS[i][1] + (x.part === 'sight' ? ': ' + PASSAGES[p].title : '') }; });
+}
+
 function buildMock(store, cfg) {
+  if (cfg.parts === 'midyear') return buildMidyear(store, cfg);
   if (cfg.parts) return buildParts(store, cfg);
   const pool = { le: [], el: [], gd: [], use: [], cloze: [] };
   const lessons = new Set(cfg.lessons);
@@ -99,7 +126,7 @@ function Clock({ start, limit }) {
 }
 
 export function Mock({ store, go, scope }) {
-  const cfgFor = (a) => ({ scope: a ? a.id : 'custom', lessons: a ? a.lessons : [], topics: a ? a.topics || [] : [], grammar: !!(a && a.topics && a.topics.length), parts: !!(a && a.format === 'parts'), n: a && a.format === 'parts' ? 20 : 15, timer: true });
+  const cfgFor = (a) => ({ scope: a ? a.id : 'custom', lessons: a ? a.lessons : [], topics: a ? a.topics || [] : [], grammar: !!(a && a.topics && a.topics.length), parts: a && a.format === 'midyear' ? 'midyear' : !!(a && a.format === 'parts'), n: a && a.format === 'midyear' ? 24 : a && a.format === 'parts' ? 20 : 15, timer: true });
   const [cfg, setCfg] = useState(() => cfgFor((scope && ASSESS.find((x) => x.id === scope)) || nextAssessment()));
   const [phase, setPhase] = useState('setup');
   const [items, setItems] = useState(null);
@@ -149,9 +176,9 @@ export function Mock({ store, go, scope }) {
         <motion.ul initial="h" animate="v" variants={{ v: { transition: { staggerChildren: 0.04 } } }} className="flex flex-col gap-2">
           {log.map((r, i) => {
             const d = describe(r);
-            const head = r.item.part && (i === 0 || log[i - 1].item.part !== r.item.part) ? PARTS.find(([k]) => k === r.item.part) : null;
+            const head = r.item.part && (i === 0 || log[i - 1].item.part !== r.item.part) ? r.item.partLabel : null;
             return (<React.Fragment key={i}>
-              {head && <li className="mt-3 text-[13px] font-semibold uppercase tracking-wider text-accent">{PARTS.indexOf(head) + 1}. {head[1]} · {log.filter((x) => x.item.part === head[0] && x.ok).length}/{log.filter((x) => x.item.part === head[0]).length}</li>}
+              {head && <li className="mt-3 text-[13px] font-semibold uppercase tracking-wider text-accent">{head} · {log.filter((x) => x.item.part === r.item.part && x.ok).length}/{log.filter((x) => x.item.part === r.item.part).length}</li>}
               <motion.li variants={{ h: { opacity: 0, y: 8 }, v: { opacity: 1, y: 0 } }} transition={{ duration: 0.25, ease: EASE }}
                 className={cx('grid gap-x-4 gap-y-1 rounded-xl border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]', r.ok ? 'border-line' : 'border-bad/40')}>
                 <div className="min-w-0">
@@ -222,10 +249,12 @@ export function Mock({ store, go, scope }) {
         <div><Btn variant="primary" size="lg" disabled={!canStart} onClick={begin}>Start the quiz <ArrowRight size={18} /></Btn></div>
         {cfg.parts && (
           <ol className="flex flex-col gap-1 rounded-xl bg-sunken px-4 py-3 text-[15px]">
-            {PARTS.map(([k, name, share], i) => <li key={k}><b>{i + 1}.</b> {name} <span className="text-muted">· about {Math.round(cfg.n * share)} questions</span></li>)}
+            {cfg.parts === 'midyear'
+              ? <>{MID_PARTS.map(([k, name, n], i) => <li key={k}><b>{i + 1}.</b> {name} <span className="text-muted">· {n} questions</span></li>)}<li><b>5.</b> History <span className="text-muted">· practice the essays in the Prep plan</span></li></>
+              : PARTS.map(([k, name, share], i) => <li key={k}><b>{i + 1}.</b> {name} <span className="text-muted">· about {Math.round(cfg.n * share)} questions</span></li>)}
           </ol>
         )}
-        <p className="text-sm text-muted">Every word in those lessons, learned or not, mixed like the real thing: meanings, whole entries, genders{cfg.grammar ? ', forms and clauses' : ''}. No hints. Get one wrong and it stops to show you the right answer. Misses go straight into your reviews.</p>
+        {cfg.parts === 'midyear' ? <p className="text-sm text-muted">Laid out like the midyear: a short version of each Latin part, words from every lesson. No hints. Get one wrong and it stops to show you the right answer.</p> : <p className="text-sm text-muted">Every word in those lessons, learned or not, mixed like the real thing: meanings, whole entries, genders{cfg.grammar ? ', forms and clauses' : ''}. No hints. Get one wrong and it stops to show you the right answer. Misses go straight into your reviews.</p>}
       </Panel>
       {past.length > 0 && (
         <Panel className="flex flex-wrap items-center gap-3 p-5">

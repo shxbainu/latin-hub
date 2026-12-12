@@ -4,6 +4,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { Btn, Panel, Tabs, cx, EASE } from './ui.jsx';
 import { Subjunctive } from './subjpage.jsx';
 import { Session } from './study.jsx';
+import { USES, isVerbUse } from './midyear.js';
 import { G, PERS, PERS1, TOPICS, TNAME, grammarQ, topicPct, weakTopics } from './model.js';
 
 // The topic list reads like a book's table of contents, grouped the way the chapters are.
@@ -12,6 +13,7 @@ export const GROUPS = [
   ['II', 'Personal pronouns', ['p-ego', 'p-tu', 'p-nos', 'p-vos', 'p-sui']],
   ['III', 'Verbs', ['pres', 'perf', 'perfp', 'inf', 'part', 'imp', 'sum']],
   ['IV', 'Subjunctive', ['subj', 'clause', 'seq']],
+  ['V', 'Sight translation', ['caseuse', 'mooduse']],
 ];
 
 const SUBJ_ID = 'subj';
@@ -209,7 +211,10 @@ function NounTables() {
 const T = (id, keys, needPass) => () => <VerbRef id={id} needPass={needPass} keysFor={(v) => keys.map((k, i) => (i === 1 && v.np ? null : <TenseTable key={i} v={v} keys={k} />))} />;
 const LIST = (id, fn, head) => () => <VerbRef id={id} keysFor={(v) => <Table head={head} rows={fn(v)} />} />;
 
+const useRows = (verb) => Object.entries(USES).filter(([c]) => isVerbUse(c) === verb).map(([, [k, v]]) => [k, v]);
 const GUIDES = {
+  caseuse: { title: 'Case uses', rows: [['How to label', 'Write the case, then the use: gladiis – abl. means. Find the case from the ending, then ask what job it does in the sentence.'], ...useRows(false)] },
+  mooduse: { title: 'Verb moods & uses', rows: [['How to label', 'Write the mood, then the use: portare – infinitive of indirect statement. Find the mood from the form, then ask why it is used.'], ...useRows(true)] },
   decl: { title: 'Noun declensions', rows: [
     ['Which declension', 'Look at the genitive singular: -ae 1st · -i 2nd · -is 3rd · -us 4th · -ei 5th.'],
     ['Neuters', 'Nominative = accusative, and the plural ends in -a.'],

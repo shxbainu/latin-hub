@@ -112,6 +112,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
   const hintText = item.kind === 'le' ? (hookText ? 'Hook: ' + hookText : 'Starts with: ' + firstGloss(card.meaning)[0])
     : item.kind === 'el' || item.kind === 'fm' ? 'Starts with: ' + card.forms.map((f) => f[0] + '…').join(', ')
     : item.kind === 'cloze' ? 'Starts with: ' + item.cz.ans[0][0] + '…'
+    : item.kind === 'tr' ? 'Starts with: ' + item.s.en.split(' ').slice(0, 3).join(' ') + '…'
     : q && q.topic === 'clause' ? 'Check the main clause first: a verb of ordering, of asking / knowing, or of saying? A “so” word? Then is the verb an infinitive or a subjunctive?'
     : q && q.topic === 'seq' ? 'Present or future main verb → present (same time) or perfect (before). Past main verb → imperfect (same time) or pluperfect (before).'
     : q ? G_RULE[q.rule] : '';
@@ -266,7 +267,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
               <div className="flex flex-col gap-2">
                 <div className="rounded-xl bg-good-soft px-4 py-3"><p className="text-[13px] font-semibold text-good">Translation</p><p className="text-[18px] leading-relaxed">{item.s.en}</p></div>
                 <p className="text-[15px] text-muted">{res.ag.verdict === 'close' ? 'Close: ' : ''}{Math.round(res.ag.score * 100)}% of the words match{res.ag.missing.length ? '. Missing: ' + res.ag.missing.join(', ') : ''}{res.ag.negOff ? ' · your “not” doesn’t match' : ''}</p>
-                <p className="rounded-xl bg-accent-soft/60 px-4 py-3 text-[15px] leading-relaxed"><strong className="font-semibold">Why.</strong> {item.s.tip}</p>
+                {item.s.tip && <p className="rounded-xl bg-accent-soft/60 px-4 py-3 text-[15px] leading-relaxed"><strong className="font-semibold">Why.</strong> {item.s.tip}</p>}
               </div>
             )}
             {item.kind === 'cloze' && <p className="text-[15px] text-muted"><span lang="la" className="font-serif text-lg text-ink">{item.cz.la.replace('___', item.cz.ans[0])}</span><br />{item.cz.why}</p>}

@@ -1,0 +1,20 @@
+// Midyear: sight passages, case / mood labels, history notes.
+import { USES, PASSAGES, MARKS, LINES, usesQ, isVerbUse } from '../src/midyear.js';
+import { HISTORY } from '../src/history.js';
+let bad = 0; const fail = (...m) => { bad++; console.log('FAIL', ...m); };
+MARKS.forEach((m) => {
+  if (!USES[m.code]) fail('unknown use code', m.code, m.la);
+  if (!m.sentence.includes('[' + m.word + ']') || /[{}]/.test(m.sentence) || !m.la.includes(m.word)) fail('bad marked sentence', m.sentence);
+});
+Object.keys(USES).forEach((c) => { if (!MARKS.some((m) => m.code === c)) fail('no example sentence for', c); });
+LINES.forEach((l) => { if (!l.en || /[{}]/.test(l.la)) fail('bad line', l.la); });
+if (PASSAGES.length < 6) fail('too few passages');
+for (let i = 0; i < 300; i++) {
+  const m = MARKS[i % MARKS.length], q = usesQ(null, m), ids = q.choices.map((c) => c.id);
+  if (ids.length !== 4 || new Set(ids).size !== 4 || !ids.includes(q.answer)) fail('bad choices', q.id, ids);
+  if (ids.some((c) => isVerbUse(c) !== isVerbUse(m.code))) fail('noun and verb labels mixed', q.id, ids);
+}
+['caseuse', 'mooduse'].forEach((t) => { for (let i = 0; i < 50; i++) if (usesQ(t).topic !== t) fail('wrong topic from usesQ', t); });
+if (HISTORY.essays.length !== 5 || HISTORY.essays.some((e) => !e.q || !e.thesis || e.points.length < 4)) fail('history essays');
+if (!bad) console.log('midyear ok');
+process.exitCode = bad ? 1 : 0;

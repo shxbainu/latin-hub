@@ -1,0 +1,133 @@
+// Midyear: sight passages on Chapter 15 history, with words labeled for case / mood and use (exam part 4).
+// In a line, {word:code} marks a word to label; everything else is plain text.
+
+export const USES = {
+  'nom-subj': ['Nominative: subject', 'Does the action of the verb.'],
+  'nom-pred': ['Nominative: predicate nominative', 'Renames the subject after sum, or a passive like factus est.'],
+  'gen-poss': ['Genitive: possession', '“of”: whose it is or what it belongs to.'],
+  'gen-part': ['Genitive: partitive (of the whole)', 'The whole that a part is taken from: pars militum = part of the soldiers.'],
+  'dat-io': ['Dative: indirect object', '“to / for” someone, with verbs of giving, showing, telling.'],
+  'dat-verb': ['Dative with a special verb', 'impero, persuadeo, noceo, pareo, credo, faveo… take the dative.'],
+  'dat-adj': ['Dative with an adjective', 'amicus, inimicus, similis, gratus + dative: friendly to.'],
+  'acc-do': ['Accusative: direct object', 'Receives the action of the verb.'],
+  'acc-to': ['Accusative: place to which', 'Motion toward: in / ad + accusative, or a city name alone (Romam).'],
+  'acc-time': ['Accusative: extent of time', 'How long: multas horas = for many hours.'],
+  'acc-inf': ['Accusative: subject of an infinitive', 'In indirect statement or after iubeo, the infinitive’s subject is accusative.'],
+  'abl-means': ['Ablative of means', 'With what thing, no preposition: gladiis = with swords.'],
+  'abl-manner': ['Ablative of manner', 'How it is done: (cum +) a noun with an adjective, magna virtute = with great courage.'],
+  'abl-acc': ['Ablative of accompaniment', 'With whom: cum + a person or an army.'],
+  'abl-agent': ['Ablative of agent', 'By whom, with a passive verb: a / ab + a person.'],
+  'abl-when': ['Ablative of time when', 'When it happened: eodem anno = in the same year.'],
+  'abl-within': ['Ablative of time within which', 'Within how long: paucis diebus = within a few days.'],
+  'abl-where': ['Ablative: place where', 'Where: in + ablative.'],
+  'abl-from': ['Ablative: place from which', 'Motion away: a / ab, e / ex, de + ablative, or a city name alone (Roma).'],
+  'abl-sep': ['Ablative of separation', 'Freed or kept from something: periculo liberavit = freed from danger.'],
+  voc: ['Vocative: direct address', 'Someone being spoken to.'],
+  ind: ['Indicative: main verb', 'States a fact (or asks a question) in the main clause.'],
+  imp: ['Imperative: command', 'A direct order: servate! = keep!'],
+  'inf-comp': ['Complementary infinitive', 'Completes verbs like possum, volo, cupio, debeo.'],
+  'inf-is': ['Infinitive of indirect statement', 'After saying / thinking / knowing: accusative + infinitive = “that…”.'],
+  'subj-purp': ['Subjunctive: purpose clause', 'ut / ne: “in order to, so that”.'],
+  'subj-relp': ['Subjunctive: relative purpose clause', 'qui + subjunctive, often after mitto: “to…”.'],
+  'subj-res': ['Subjunctive: result clause', 'tam / tantus / ita… ut: “so… that”.'],
+  'subj-ic': ['Subjunctive: indirect command', 'An order or request (impero, rogo, persuadeo) + ut / ne.'],
+  'subj-iq': ['Subjunctive: indirect question', 'A question word (cur, ubi, quis…) after asking or knowing.'],
+  'subj-cum': ['Subjunctive: cum clause', 'cum + subjunctive: when, since, although.'],
+  'subj-fear': ['Subjunctive: fear clause', 'timeo ne = “that”, timeo ut = “that… not”.'],
+  'subj-hort': ['Subjunctive: hortatory (let us…)', 'A main-clause subjunctive in the 1st person plural: “let us…”.'],
+  part: ['Participle (verbal adjective)', 'Agrees with a noun: Graecia capta = captured Greece.'],
+  'part-abs': ['Participle in an ablative absolute', 'Noun + participle in the ablative, set off by commas: Philippo victo = with Philip defeated.'],
+};
+export const isVerbUse = (code) => /^(ind|imp|inf|subj|part)/.test(code);
+
+export const PASSAGES = [
+  { title: 'Flamininus frees Greece', lines: [
+    ['Philippus erat {rex:nom-pred} {Macedoniae:gen-poss}.', 'Philip was the king of Macedonia.'],
+    ['Romani contra Philippum {bellum:acc-do} {gesserunt:ind}.', 'The Romans waged war against Philip.'],
+    ['Flamininus magna {virtute:abl-manner} Philippum vicit.', 'Flamininus defeated Philip with great courage.'],
+    ['Philippo {victo:part-abs}, Graeci liberi {esse:inf-comp} cupiebant.', 'With Philip defeated, the Greeks wanted to be free.'],
+    ['Flamininus Graecos {periculo:abl-sep} liberavit.', 'Flamininus freed the Greeks from danger.'],
+    ['Flamininus {Graecos:acc-inf} liberos {esse:inf-is} nuntiavit.', 'Flamininus announced that the Greeks were free.'],
+    ['Graeci tanto gaudio clamaverunt ut aves de {caelo:abl-from} {caderent:subj-res}.', 'The Greeks shouted with such great joy that birds fell from the sky.'],
+    ['Postea pars {militum:gen-part} Romam rediit.', 'Afterwards part of the soldiers returned to Rome.'],
+  ] },
+  { title: 'Antiochus is driven out', lines: [
+    ['{Antiochus:nom-subj}, rex Syriae, in {Graeciam:acc-to} cum {exercitu:abl-acc} venit.', 'Antiochus, king of Syria, came into Greece with an army.'],
+    ['Romani {gladiis:abl-means} et pilis pugnabant.', 'The Romans fought with swords and javelins.'],
+    ['Senatus {consuli:dat-verb} imperavit ut Antiochum {pelleret:subj-ic}.', 'The senate ordered the consul to drive out Antiochus.'],
+    ['Romani paucis {diebus:abl-within} Antiochum {vicerunt:ind}.', 'The Romans defeated Antiochus within a few days.'],
+    ['Antiochus ex {Graecia:abl-from} in {Asiam:acc-to} fugit.', 'Antiochus fled from Greece into Asia.'],
+    ['Lucius Scipio {regem:acc-do} iterum apud Magnesiam vicit.', 'Lucius Scipio defeated the king again at Magnesia.'],
+    ['Antiochus {legatos:acc-do} misit qui pacem {peterent:subj-relp}.', 'Antiochus sent envoys to ask for peace.'],
+  ] },
+  { title: 'Cato against Scipio', lines: [
+    ['Cato {censor:nom-pred} {factus est:ind}.', 'Cato was made censor.'],
+    ['Cato dicebat {luxuriam:acc-inf} {Romanis:dat-verb} {nocere:inf-is}.', 'Cato said that luxury harmed the Romans.'],
+    ['Cato Carthaginem {delere:inf-comp} volebat.', 'Cato wanted to destroy Carthage.'],
+    ['Scipio {Graecis:dat-adj} amicus erat.', 'Scipio was friendly to the Greeks.'],
+    ['Scipio libros {Graecorum:gen-poss} {amabat:ind}.', 'Scipio loved the books of the Greeks.'],
+    ['Cato rogavit ubi pecunia {Antiochi:gen-poss} {esset:subj-iq}.', 'Cato asked where the money of Antiochus was.'],
+    ['Cum Scipio {accusaretur:subj-cum}, {Roma:abl-from} discessit.', 'When Scipio was accused, he departed from Rome.'],
+    ['“{Romani:voc}, {servate:imp} mores {maiorum:gen-poss}!” clamabat Cato.', '“Romans, keep the customs of the ancestors!” Cato used to shout.'],
+  ] },
+  { title: 'Captured Greece captures Rome', lines: [
+    ['Multi {servi:nom-subj} Graeci {Romam:acc-to} ducti sunt.', 'Many Greek slaves were led to Rome.'],
+    ['Hi servi {pueros:acc-do} Romanos {docebant:ind}.', 'These slaves taught Roman boys.'],
+    ['Graeci {Romanis:dat-io} artem et philosophiam dederunt.', 'The Greeks gave art and philosophy to the Romans.'],
+    ['Livius Andronicus Odysseam {Homeri:gen-poss} in linguam Latinam vertit.', 'Livius Andronicus turned the Odyssey of Homer into the Latin language.'],
+    ['Polybius a {Romanis:abl-agent} Romam ductus est.', 'Polybius was led to Rome by the Romans.'],
+    ['Polybius {historiam:acc-do} scripsit ut Graeci Romanos {intellegerent:subj-purp}.', 'Polybius wrote a history so that the Greeks might understand the Romans.'],
+    ['Graecia {capta:part} ferum {victorem:acc-do} cepit.', 'Captured Greece captured its fierce conqueror.'],
+  ] },
+  { title: '146 BC: Carthage and Corinth', lines: [
+    ['Eodem {anno:abl-when} Romani Carthaginem et Corinthum {deleverunt:ind}.', 'In the same year the Romans destroyed Carthage and Corinth.'],
+    ['Mummius {statuas:acc-do} Corinthi Romam {portavit:ind}.', 'Mummius carried the statues of Corinth to Rome.'],
+    ['Macedonia et Africa {provinciae:nom-pred} factae sunt.', 'Macedonia and Africa were made provinces.'],
+    ['Senatus {praetores:acc-do} in provincias mittebat qui eas {regerent:subj-relp}.', 'The senate sent praetors into the provinces to rule them.'],
+    ['Multi praetores tam avari erant ut {socios:acc-do} {spoliarent:subj-res}.', 'Many praetors were so greedy that they robbed the allies.'],
+    ['Publicani vectigalia magno {studio:abl-manner} colligebant.', 'The tax collectors collected the taxes with great eagerness.'],
+  ] },
+  { title: 'Slaves on the land', lines: [
+    ['Post bella multi {agricolae:nom-subj} agros suos {amiserunt:ind}.', 'After the wars many farmers lost their fields.'],
+    ['Divites magnos {agros:acc-do} emerunt et {servos:acc-inf} ibi laborare iusserunt.', 'The rich bought large fields and ordered slaves to work there.'],
+    ['Pauperes ex {agris:abl-from} in {urbem:acc-to} migraverunt.', 'The poor moved from the fields into the city.'],
+    ['Servi multas {horas:acc-time} sine cibo laborabant.', 'The slaves worked for many hours without food.'],
+    ['Domini timebant ne servi {fugerent:subj-fear}.', 'The masters feared that the slaves would flee.'],
+    ['In {Sicilia:abl-where} servi arma ceperunt.', 'In Sicily the slaves took up arms.'],
+    ['“{Pugnemus:subj-hort} pro libertate!” {clamaverunt:ind} servi.', '“Let us fight for freedom!” the slaves shouted.'],
+  ] },
+];
+
+const plain = (la) => la.replace(/\{([^:}]+):[^}]+\}/g, '$1');
+// Every labeled word as its own item: { p (passage index), l (line index), word, code, sentence (with only this word bracketed), la, en }.
+export const MARKS = PASSAGES.flatMap((P, p) => P.lines.flatMap(([la, en], l) => {
+  const out = [];
+  la.replace(/\{([^:}]+):([^}]+)\}/g, (m, word, code) => {
+    out.push({ p, l, word, code, la: plain(la), en, sentence: plain(la.replace(m, '[' + word + ']')) });
+    return m;
+  });
+  return out;
+}));
+// Plain sentences for translation: { p, l, la, en }.
+export const LINES = PASSAGES.flatMap((P, p) => P.lines.map(([la, en], l) => ({ p, l, la: plain(la), en })));
+
+const shuf = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const family = (code) => (isVerbUse(code) ? code.split('-')[0].replace('part', 'part') : code.split('-')[0]);
+// Four choices: the answer, two from the same case / mood (the real confusions), one from elsewhere on the same side.
+function useChoices(code) {
+  const side = Object.keys(USES).filter((c) => c !== code && isVerbUse(c) === isVerbUse(code));
+  const near = shuf(side.filter((c) => family(c) === family(code))).slice(0, 2);
+  const far = shuf(side.filter((c) => !near.includes(c))).slice(0, 3 - near.length);
+  return shuf([code, ...near, ...far]).map((c) => ({ id: c, label: USES[c][0], sub: '' }));
+}
+// A labeling question (topic 'caseuse' for nouns, 'mooduse' for verbs), optionally from one passage.
+export function usesQ(topic, mark) {
+  const pool = MARKS.filter((m) => isVerbUse(m.code) === (topic === 'mooduse'));
+  const m = mark || pool[Math.floor(Math.random() * pool.length)];
+  const verb = isVerbUse(m.code);
+  return {
+    topic: verb ? 'mooduse' : 'caseuse', choice: true, head: null, sentence: m.sentence, en: m.en, choices: useChoices(m.code), answer: m.code,
+    prompt: verb ? 'Mood and use of the highlighted verb?' : 'Case and use of the highlighted word?', ask: verb ? 'mood and use' : 'case and use',
+    why: USES[m.code][1], rule: verb ? 'mooduse' : 'caseuse', id: 'use:' + m.p + ':' + m.l + ':' + m.word, tag: PASSAGES[m.p].title,
+  };
+}
