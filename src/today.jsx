@@ -72,7 +72,7 @@ export function Today({ store, go }) {
   const runMid = (id) => {
     const sess = (items, title) => setSession({ items, title, step: 'mid-' + id });
     const once = (f) => { markDone('mid-' + id); f(); };
-    if (id === 'vocab') sess(prepItems(store, { ...mid, topics: [] }), 'Midyear · vocab');
+    if (id === 'vocab') sess(prepItems(store, { ...mid, topics: [], kinds: ['le'] }), 'Midyear · vocab: Latin → English');
     else if (id === 'uses') sess(usesItems(), 'Midyear · case & verb uses');
     else if (id === 'passage') sess(passageItems(), 'Midyear · sight passage');
     else if (id === 'forms') sess(prepItems(store, { lessons: [], topics: ['decl', 'pres', 'perf', 'perfp', 'subj', 'inf', 'part', 'imp'] }, 10), 'Midyear · forms');

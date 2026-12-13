@@ -16,7 +16,7 @@ const HOW = [
 const DAYS = {
   3: [
     ['placement', 'Placement check: mark the words you already know', 'Two words per lesson, so the hub stops treating old words as new.', 10],
-    ['vocab', 'Vocab: drill 20 words you’d forget', 'Latin → English, the words most likely to slip by Tuesday.', 10],
+    ['vocab', 'Vocab: drill 20 words you’d forget', 'Latin → English like the exam, from all 49 lessons, the words you’re weakest on first. Do it more than once.', 10],
     ['papers', 'Fix what you got wrong on your papers', PAPER.length + ' questions you missed on your tests and homework, 20 at a time. Each one is done once you get it right twice.', 15],
     ['uses', 'Case & verb uses: 10 questions', 'gladiis – abl. means, portare – infinitive of indirect statement.', 8],
     ['history', 'History: read the notes, pick your 3 essays', 'You answer 2 of the 5 questions. Know 3 well.', 15],

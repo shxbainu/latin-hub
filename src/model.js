@@ -606,7 +606,7 @@ export function readiness(store, lessons, at) {
 export function prepItems(store, a, n = 20) {
   const ids = a.lessons.map((l) => 'L' + l).filter((id) => SET[id]);
   const at = Math.max(Date.now(), deadlineMs(a));
-  const words = allItems(store, ids).map((it) => ({ it, r: retrievability(cardOf(store, it), at) }))
+  const words = allItems(store, ids).filter((it) => !a.kinds || a.kinds.includes(it.kind)).map((it) => ({ it, r: retrievability(cardOf(store, it), at) }))
     .sort((x, y) => x.r - y.r).slice(0, n).map((x) => x.it);
   const out = buildQueue(words);
   const topics = a.topics || [];
