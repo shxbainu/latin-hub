@@ -3,6 +3,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { Btn, Panel, cx } from './ui.jsx';
 import { daysUntil, dateOf } from './course.js';
 import { PAPER } from './papers.js';
+import { MISSED_WORDS } from './vocabmiss.js';
 
 // How to study for the midyear: a few rules, then a plan for each day left. Shown on Today in the last week.
 const HOW = [
@@ -29,7 +30,8 @@ const DAYS = {
     ['history', 'History: outline 2 essays from memory, then check', 'Write the thesis and 4 points first, then open the outline.', 15],
   ],
   1: [
-    ['small', 'Small words: adverbs, prepositions, conjunctions', 'procul, sic, tam, tot, mox, ob, propter… The words your last quizzes missed. 25 at a time; do it twice.', 10],
+    ['small', 'Small words: adverbs, prepositions, conjunctions', 'procul, sic, tam, tot, mox, ob, propter… 99 of them, 25 at a time, the ones you missed first. Do it twice.', 10],
+    ['lookalike', 'Look-alike verbs: commoveo, dimitto, intermitto, pervenio…', 'Verbs that look like a simpler verb but mean something else. You guessed these from the prefix on your test and lost points. 48 of them; do 2 rounds.', 10],
     ['vocab', 'Vocab: 25 words from lessons 1–49', 'Part 1 of the exam is 100 Latin words: you write the English. This drills exactly that, words you missed first. Do 2–3 rounds.', 15],
     ['papers', 'Fix what you got wrong on your papers', PAPER.length + ' questions from your tests, quizzes and homework. Each is done once you get it right twice.', 15],
     ['weak', 'Drill your weak forms', 'Participles, hic / ipse / ille, perfect passives, noun endings: the forms you miss most.', 10],
@@ -39,6 +41,7 @@ const DAYS = {
   ],
   0: [
     ['small', 'Morning: small words, one round', 'Adverbs and prepositions, 25 quick cards.', 5],
+    ['lookalike', 'Morning: look-alike verbs, one round', 'commoveo, dimitto, pervenio…', 5],
     ['papers', 'Morning: your paper mistakes, one last time', 'Only the ones you still miss.', 8],
     ['history', 'Morning: reread your 3 model answers', 'Just the thesis and the names, dates and Latin terms.', 5],
     ['weak', 'Morning: weak forms, one quick round', 'Participles and endings, 10 questions.', 5],
@@ -48,6 +51,7 @@ const DAYS = {
 
 // What the student's graded papers show they miss most (counted from the paper mistakes in papersdata.js).
 const WEAK = [
+  ['Vocab', MISSED_WORDS.length, 'Your biggest one. Compound verbs guessed from the prefix: dimitto = dismiss (not “send from”), intermitto = interrupt, pervenio = arrive, deficio = fail, revolt, incito = urge on. Small words: tam = so, tot = so many, sic = thus, talis = such, tantus = so great, quantus = how great. Also: cupiditas = desire, greed (not hope), negotium = business, copiae = troops, imperator = general, venio = come (not go). These now come first in the vocab drills.'],
   ['Participles', 23, 'Present = -ns, -ntis “-ing” (ferens, sequens). Perfect passive = 4th principal part “having been ___” (scriptus). Future active = 4th part + -urus “about to ___” (versurus, secuturus). Noun + participle both in the ablative = ablative absolute: “with the peace having been made.”'],
   ['Adjective and pronoun endings', 17, 'The adjective matches the noun’s gender, not its look: tantos flores (flos is m.), tantas urbes, acria genera (genus is n.). UNUS NAUTA words (unus, nullus, ullus, solus, neuter, alius, uter, totus, alter), plus ipse and ille, take -ius in the genitive and -i in the dative: unius patris, alterius, ipsi. hic has huius, huic: huic militi.'],
   ['Verb forms', 12, 'Perfect passive participle matches the subject: missus sis (he), motae sint (they, f.). Future passive 2nd sing. of 1st/2nd conj. is -beris (iuvaberis); 3rd/4th is -eris (capieris).'],
@@ -70,7 +74,7 @@ export function MidyearPlan({ a, doneIds, run }) {
         {HOW.map(([k, v]) => <div key={k}><dt className="text-[15px] font-semibold">{k}</dt><dd className="text-[15px] leading-snug text-muted">{v}</dd></div>)}
       </dl>
       <div className="rounded-2xl border border-warm/40 bg-warm/5 p-4">
-        <h3 className="text-[17px] font-bold">What you get wrong most <span className="text-[13px] font-normal text-muted">from your {PAPER.length} paper mistakes: {PAPER.filter((m) => m.section === 'sentence').length} translations, then these</span></h3>
+        <h3 className="text-[17px] font-bold">What you get wrong most <span className="text-[13px] font-normal text-muted">from your graded tests, quizzes and homework</span></h3>
         <dl className="mt-2 flex flex-col gap-2">
           {WEAK.map(([k, n, v]) => <div key={k}><dt className="text-[15px] font-semibold">{k} <span className="font-normal text-muted">· {n} misses</span></dt><dd className="text-[15px] leading-snug">{v}</dd></div>)}
         </dl>

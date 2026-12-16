@@ -7,6 +7,7 @@ import { review, retrievability, DAY, MIN } from './fsrs.js';
 import { LESSON_RAW, LESSON_SYN, LESSON_HOOK } from './lessons.js';
 import { CLAUSES, CLAUSE_TYPES, CLAUSE_NAME, CLUE, SEQ_FRAMES, SEQ_KEY, SEQ_LABEL } from './clauses.js';
 import { usesQ } from './midyear.js';
+import { MISSED_WORDS } from './vocabmiss.js';
 import { ASSESS, assessmentFor, assessmentForTopic, deadlineMs, daysUntil, REVIEWS } from './course.js';
 
 export { G, G_RULE, gCheck, rule3, GNAME, entryRest, fieldLabels, normLatin, glosses, hasExtraForms };
@@ -397,14 +398,26 @@ function freeKind(dir, card) {
   if (rule3(card)) kinds.push('gd');
   return kinds[Math.floor(Math.random() * kinds.length)];
 }
-// Cram for a test: Latin → English cards from these lessons, learned or not; missed words first, then unseen, then known ones.
+// Cram for a test: Latin → English cards from these lessons, learned or not. Words missed on papers come first until
+// you get them right twice in a row, then words you've missed here, then unseen, then known ones.
 export const SMALL_WORD = (c) => ['av', 'pp', 'cj'].includes(c.pos) || ['tantus', 'talis', 'quantus', 'qualis', 'tot', 'quot'].includes(c.forms[0]);
+// Compound verbs that look like a simpler verb you know (commoveo ~ moveo, dimitto ~ mitto): easy to mistranslate.
+const PREFIX = ['com', 'con', 'co', 'col', 'cor', 'de', 'dis', 'di', 'dif', 'ex', 'e', 'ef', 'in', 'im', 'il', 'ir', 'inter', 'ob', 'oc', 'of', 'op', 'per', 'prae', 'pro', 'prod', 're', 'red', 'sub', 'suc', 'suf', 'sus', 'trans', 'tra', 'ad', 'ac', 'af', 'ag', 'al', 'ap', 'ar', 'as', 'at', 'ab', 'abs', 'a', 'circum', 'se', 'sed'];
+const STEM_SHIFT = [[/^ficio/, 'facio'], [/^cipio/, 'capio'], [/^tineo/, 'teneo'], [/^cido/, 'cado'], [/^icio/, 'iacio'], [/^sisto/, 'sto'], [/^quiro/, 'quaero'], [/^igo/, 'ago'], [/^imo/, 'emo']];
+const VERBS = new Set(SETS.flatMap((s) => s.cards.filter((c) => c.pos === 'v').map((c) => c.forms[0])));
+const LOOKALIKE = new Set([...VERBS].filter((v) => PREFIX.some((p) => {
+  const r = v.slice(p.length);
+  return v.startsWith(p) && r.length >= 3 && [r, ...STEM_SHIFT.map(([a, b]) => r.replace(a, b))].some((x) => x !== v && VERBS.has(x));
+})));
+export const LOOKALIKE_WORD = (c) => LOOKALIKE.has(c.forms[0]);
+const MISSED = new Set(MISSED_WORDS);
 export function cramItems(store, lessons, keep = () => true, n = 25) {
   const at = Date.now();
   const its = freePool(store, { lessons, unlearned: true }).filter((p) => keep(p.card)).map((p) => {
     const it = { setId: p.set.id, card: p.card, docName: p.set.doc, kind: 'le', key: p.card.id + '|le' };
     const k = cardOf(store, it);
-    return { it, r: (k ? retrievability(k, at) : 0.5) + Math.random() * 0.15 };
+    const fixed = k && (k.h || []).slice(-2).filter((g) => g > 1).length === 2;
+    return { it, r: (k ? retrievability(k, at) : 0.5) + Math.random() * 0.15 - (MISSED.has(p.card.forms[0]) && !fixed ? 2 : 0) };
   });
   return buildQueue(its.sort((a, b) => a.r - b.r).slice(0, n).map((x) => x.it));
 }
