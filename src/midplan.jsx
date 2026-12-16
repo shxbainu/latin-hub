@@ -29,11 +29,12 @@ const DAYS = {
     ['history', 'History: outline 2 essays from memory, then check', 'Write the thesis and 4 points first, then open the outline.', 15],
   ],
   1: [
-    ['vocab', 'Vocab: drill 20 words you’d forget', 'Last full drill.', 10],
-    ['passage', 'Sight passage', 'A different one from yesterday.', 15],
+    ['vocab', 'Vocab: drill 20 words you’d forget', 'Latin → English like Part 1. Do 2–3 rounds if you can.', 10],
+    ['papers', 'Fix what you got wrong on your papers', PAPER.length + ' questions from your tests, quizzes and homework, including the new photos. Each is done once you get it right twice.', 15],
+    ['passage', 'Sight passage', 'Part 4 is 35%: translate, then label case and verb use.', 15],
     ['mock', 'Midyear mock', 'Every Latin part, timed. See what’s still shaky.', 15],
     ['uses', 'Case & verb uses: 10 questions', 'Fix anything the mock showed.', 8],
-    ['history', 'History: outline your 3rd essay', 'Then reread all 3 theses.', 10],
+    ['history', 'History: read the notes, outline 3 essays', 'You answer 2 of the 5. Your class notes on territories and slavery are in there now.', 15],
   ],
   0: [
     ['papers', 'Morning: your paper mistakes, one last time', 'Only the ones you still miss.', 8],

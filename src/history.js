@@ -17,6 +17,29 @@ export const HISTORY = {
   ],
   sections: [
     {
+      h: 'From your class notes: how Rome ranked its territories',
+      points: [
+        'Amici (friends): client kings who kept their title and didn’t bother Rome.',
+        'Civitates foederatae: city-states with a formal sworn treaty. Self-governing, their own gods and laws, free of taxes.',
+        'Civitates sine foedere liberae: free cities without a formal treaty, still self-governing.',
+        'Stipendiarii (most groups): those who resisted Rome or were no use to it. Under direct command and paid tribute.',
+        'Lex provinciae: the law that organized a province.',
+        'Governors: a proconsul or propraetor, basically handed a province to govern.',
+        'Publicani: businessmen who collected the taxes and squeezed the provinces hard.',
+      ],
+    },
+    {
+      h: 'From your class notes: slaves in Rome',
+      points: [
+        'About 2.5 million people on Italian soil, about 350,000 adult male citizens, and about 750,000 slaves (15–25%).',
+        'Sources: the eastern wars of conquest, pirates selling captives, and the slave market at Delos.',
+        'Work: fields, mines and gladiators; also skilled jobs such as tutor, doctor, artisan and actor.',
+        'Issues: watered-down values, and the decline of the small farmer as the rich bought land for latifundia (huge estates).',
+        'Landless men turned to crime and revolt, or became soldiers loyal to the general who paid them. That loyalty later let generals march on Rome.',
+        'Slave revolts followed.',
+      ],
+    },
+    {
       h: 'Wars in the Greek East',
       points: [
         'Rome fought Philip V of Macedon in 200–196 BC and won at Cynoscephalae in 197.',

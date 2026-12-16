@@ -951,5 +951,189 @@ export const PAPER_RAW = [
   "wrote": "completum",
   "right": "complentium",
   "rule": "Present participle uses the present stem + -ns; operum is gen. pl., and present participles take -ium in gen. pl."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "vocab",
+  "prompt": "tot",
+  "wrote": "how much",
+  "right": "so many",
+  "rule": "tot = so many; quot = how many; tantus = so great; quantus = how great."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "vocab",
+  "prompt": "sic",
+  "wrote": "such",
+  "right": "thus, so, in this way",
+  "rule": "sic = thus / in this way (with a verb). talis = such."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "3rd pl. perfect passive subjunctive of puto",
+  "wrote": "putatem sint",
+  "right": "putati sint",
+  "rule": "Perfect passive = PPP + sim/sis/sit…; the PPP agrees with the subject, so 3rd pl. masc. is putati."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "2nd sg. pluperfect active subjunctive of maneo",
+  "wrote": "manvisses",
+  "right": "mansisses",
+  "rule": "Pluperfect subjunctive = 3rd principal part (mansi) + -isse- + ending."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "2nd sg. perfect passive subjunctive of mitto",
+  "wrote": "missum sis",
+  "right": "missus sis",
+  "rule": "The PPP is nominative, agreeing with the subject \"you\": missus (or missa) sis."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "1st sg. perfect passive subjunctive of rego",
+  "wrote": "rectum sim",
+  "right": "rectus sim",
+  "rule": "The PPP is nominative, agreeing with \"I\": rectus (or recta) sim."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "dat. sg. of nemo",
+  "wrote": "nemino",
+  "right": "nemini",
+  "rule": "nemo, neminis is 3rd declension: dative -i."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "acc. pl. of onus",
+  "wrote": "oneria",
+  "right": "onera",
+  "rule": "Neuter 3rd declension: nom./acc. pl. end in -a on the stem oner-."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "voc. sg. of Lucius Cornelius Sulla",
+  "wrote": "Luce Cornele Sulla",
+  "right": "Luci Corneli Sulla",
+  "rule": "Names in -ius (and filius) make the vocative in -i: Luci, Corneli. 1st-decl. Sulla stays Sulla."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "sentence",
+  "prompt": "Nuntius, ad forum currens, populo nuntiavit legiones a Caesare ductas iam in finibus esse et Caesarem hostes e provincia expulisse.",
+  "wrote": "The messenger, running to the forum, reported to the people that the legions, having been led by Caesar, were already at the edge of the territory and that Caesar had expelled the enemy from the province.",
+  "right": "The messenger, running to the forum, reported to the people that the legions led by Caesar were already in the territory and that Caesar had driven the enemy out of the province.",
+  "rule": "fines (plural) = borders, territory: in finibus = in the territory, not \"at the edge of\"."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "sentence",
+  "prompt": "Agricola, flumen crescens videns, filiae nuntiavit agros aqua completos esse et se ipsum liberos ad montem ducturum esse.",
+  "wrote": "The farmer, seeing the growing river, reported to his daughters that the fields were filled with water and he himself would lead the children to the mountain.",
+  "right": "The farmer, seeing the rising river, reported to his daughter that the fields had been filled with water and that he himself would lead the children to the mountain.",
+  "rule": "filiae with nuntiavit is dative singular: \"to his daughter\". completos esse is a perfect passive infinitive: \"had been filled\"."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "subjunctive",
+  "prompt": "\"The Senate sent envoys to Carthage to demand surrender.\" Type of subordinate clause?",
+  "wrote": "indirect command",
+  "right": "purpose clause",
+  "rule": "\"sent … to demand\" states why they were sent: purpose (ut + subj.). Indirect command needs a verb of ordering or asking."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "\"seize\", 3rd pl. future active indicative",
+  "wrote": "capient",
+  "right": "occupabunt",
+  "rule": "seize = occupo (1st conj.), future -abunt. capio is \"take\"."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "\"rule\", 1st sg. pluperfect passive indicative, masculine",
+  "wrote": "imperatum eram",
+  "right": "rectus eram",
+  "rule": "A gender is given, so it is passive: PPP of rego (rectus) + eram."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "\"move\", 3rd pl. perfect passive subjunctive, feminine",
+  "wrote": "moti sint",
+  "right": "motae sint",
+  "rule": "Feminine plural PPP: motae. The PPP takes the gender asked for."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "\"take\", 2nd sg. future passive indicative",
+  "wrote": "capemur",
+  "right": "capieris",
+  "rule": "capio is 3rd -io: future passive capiar, capieris, capietur."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "gen. sg. of pater, nox with unus",
+  "wrote": "uni patris, unae noctis",
+  "right": "unius patris, unius noctis",
+  "rule": "unus, nullus, alter, totus… take -ius in the genitive singular for every gender."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "dat. sg. of miles, tempus with hic",
+  "wrote": "hic militi, hic tempori",
+  "right": "huic militi, huic tempori",
+  "rule": "Dative singular of hic, haec, hoc is huic (all genders)."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "acc. sg. of civis, nomen with ipse",
+  "wrote": "ipsum civem, ipsum nominem",
+  "right": "ipsum civem, ipsum nomen",
+  "rule": "nomen is neuter: accusative = nominative, nomen."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "abl. sg. of iter, vox with alter",
+  "wrote": "altero itere, altera voce",
+  "right": "altero itinere, altera voce",
+  "rule": "iter, itineris: the stem is itiner-, so ablative itinere."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "voc. sg. of Brutus with fortis",
+  "wrote": "fortis Bruti",
+  "right": "fortis Brute",
+  "rule": "2nd-declension -us nouns make the vocative in -e: Brute. Only -ius names take -i."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "nom. pl. of genus with acer",
+  "wrote": "acres generes",
+  "right": "acria genera",
+  "rule": "genus is neuter: nom. pl. genera; acer is an i-stem adjective, so neuter pl. acria."
+ },
+ {
+  "img": "new photos (Dec 16)",
+  "section": "forms",
+  "prompt": "acc. pl. of flos, urbs with tantus",
+  "wrote": "tantas flores, tantos urbes",
+  "right": "tantos flores, tantas urbes",
+  "rule": "flos is masculine (tantos), urbs is feminine (tantas): match the noun's gender, not its ending."
  }
 ];
