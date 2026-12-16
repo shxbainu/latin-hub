@@ -76,6 +76,7 @@ export function Today({ store, go }) {
     else if (id === 'uses') sess(usesItems(), 'Midyear · case & verb uses');
     else if (id === 'passage') sess(passageItems(), 'Midyear · sight passage');
     else if (id === 'forms') sess(prepItems(store, { lessons: [], topics: ['decl', 'pres', 'perf', 'perfp', 'subj', 'inf', 'part', 'imp'] }, 10), 'Midyear · forms');
+    else if (id === 'weak') sess(prepItems(store, { lessons: [], topics: ['part', 'p-hic', 'perfp', 'p-ipse', 'decl', 'p-ille'] }, 12), 'Midyear · your weak forms');
     else if (id === 'papers') sess(paperItems(store), 'Midyear · your paper mistakes');
     else if (id === 'history') once(() => setPrep({ a: mid, view: 'history' }));
     else if (id === 'mock') once(() => go({ page: 'mock', scope: mid.id }));

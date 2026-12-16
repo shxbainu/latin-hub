@@ -31,6 +31,7 @@ const DAYS = {
   1: [
     ['vocab', 'Vocab: drill 20 words you’d forget', 'Latin → English like Part 1. Do 2–3 rounds if you can.', 10],
     ['papers', 'Fix what you got wrong on your papers', PAPER.length + ' questions from your tests, quizzes and homework, including the new photos. Each is done once you get it right twice.', 15],
+    ['weak', 'Drill your weak forms', 'Participles, hic / ipse / ille, perfect passives, noun endings: the forms you miss most.', 10],
     ['passage', 'Sight passage', 'Part 4 is 35%: translate, then label case and verb use.', 15],
     ['mock', 'Midyear mock', 'Every Latin part, timed. See what’s still shaky.', 15],
     ['uses', 'Case & verb uses: 10 questions', 'Fix anything the mock showed.', 8],
@@ -39,9 +40,19 @@ const DAYS = {
   0: [
     ['papers', 'Morning: your paper mistakes, one last time', 'Only the ones you still miss.', 8],
     ['history', 'Morning: reread your 3 model answers', 'Just the thesis and the names, dates and Latin terms.', 5],
+    ['weak', 'Morning: weak forms, one quick round', 'Participles and endings, 10 questions.', 5],
     ['keywords', 'Morning: key words (ut, ne, cum, ita, sic, tam…)', 'Fast multiple choice, 5 minutes.', 5],
   ],
 };
+
+// What the student's graded papers show they miss most (counted from the paper mistakes in papersdata.js).
+const WEAK = [
+  ['Participles', 23, 'Present = -ns, -ntis “-ing” (ferens, sequens). Perfect passive = 4th principal part “having been ___” (scriptus). Future active = 4th part + -urus “about to ___” (versurus, secuturus). Noun + participle both in the ablative = ablative absolute: “with the peace having been made.”'],
+  ['Adjective and pronoun endings', 17, 'The adjective matches the noun’s gender, not its look: tantos flores (flos is m.), tantas urbes, acria genera (genus is n.). UNUS NAUTA words (unus, nullus, ullus, solus, neuter, alius, uter, totus, alter), plus ipse and ille, take -ius in the genitive and -i in the dative: unius patris, alterius, ipsi. hic has huius, huic: huic militi.'],
+  ['Verb forms', 12, 'Perfect passive participle matches the subject: missus sis (he), motae sint (they, f.). Future passive 2nd sing. of 1st/2nd conj. is -beris (iuvaberis); 3rd/4th is -eris (capieris).'],
+  ['Small words', 9, 'tam = so · tantus = so great · tot = so many · talis = such · quantus = how great · sic = thus · satis = enough · num = question expecting “no.”'],
+  ['Vocative', 3, '-us → -e (Brute); -ius → -i (Luci Corneli).'],
+];
 
 export function MidyearPlan({ a, doneIds, run }) {
   const left = daysUntil(a);
@@ -57,6 +68,12 @@ export function MidyearPlan({ a, doneIds, run }) {
       <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {HOW.map(([k, v]) => <div key={k}><dt className="text-[15px] font-semibold">{k}</dt><dd className="text-[15px] leading-snug text-muted">{v}</dd></div>)}
       </dl>
+      <div className="rounded-2xl border border-warm/40 bg-warm/5 p-4">
+        <h3 className="text-[17px] font-bold">What you get wrong most <span className="text-[13px] font-normal text-muted">from your {PAPER.length} paper mistakes: {PAPER.filter((m) => m.section === 'sentence').length} translations, then these</span></h3>
+        <dl className="mt-2 flex flex-col gap-2">
+          {WEAK.map(([k, n, v]) => <div key={k}><dt className="text-[15px] font-semibold">{k} <span className="font-normal text-muted">· {n} misses</span></dt><dd className="text-[15px] leading-snug">{v}</dd></div>)}
+        </dl>
+      </div>
       <div className="flex flex-col gap-4">
         {shown.map((k) => {
           const isToday = k === today;
