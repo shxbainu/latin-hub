@@ -5,7 +5,7 @@ import { Btn, Chip, Panel, Ring, Roll, GenderDot, cx, EASE } from './ui.jsx';
 import { Session } from './study.jsx';
 import {
   SETS, SET, dueItems, endOfToday, buildQueue, grammarQ, weakTopics, troubleWords, patternsThisWeek, PATTERNS, streak, todayKey,
-  isLearned, allItems, genderClass, cardOf, itemAssessment, prepItems, setOfLesson, TNAME, readiness, cramItems, SMALL_WORD, LOOKALIKE_WORD,
+  isLearned, allItems, genderClass, cardOf, itemAssessment, prepItems, setOfLesson, TNAME, readiness, cramItems, SMALL_WORD, LOOKALIKE_WORD, HARD_WORD,
 } from './model.js';
 import { lessonText } from './mock.jsx';
 import { upcoming, nextAssessment, daysUntil, dateOf } from './course.js';
@@ -73,6 +73,7 @@ export function Today({ store, go }) {
     const sess = (items, title) => setSession({ items, title, step: 'mid-' + id });
     const once = (f) => { markDone('mid-' + id); f(); };
     if (id === 'vocab') sess(cramItems(store, mid.lessons), 'Midyear · vocab: Latin → English, lessons 1–49');
+    else if (id === 'hard') sess(cramItems(store, mid.lessons, HARD_WORD), 'Midyear · hard words: the ones that aren’t obvious');
     else if (id === 'lookalike') sess(cramItems(store, mid.lessons, LOOKALIKE_WORD), 'Midyear · look-alike verbs: commoveo, dimitto, pervenio…');
     else if (id === 'small') sess(cramItems(store, mid.lessons, SMALL_WORD), 'Midyear · small words: adverbs, prepositions, conjunctions');
     else if (id === 'uses') sess(usesItems(), 'Midyear · case & verb uses');

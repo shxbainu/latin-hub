@@ -5,3 +5,14 @@ export const MISSED_WORDS = [
   'coorior', 'venio', 'pervenio', 'imperator', 'copia',
   'olim', 'puer', 'tandem', 'ab', 'imperium', 'oppidum', 'dux', 'hora', 'pedes',
 ];
+// Words that are obvious (English look-alikes, names, first-year basics). Everything else in lessons 1–49 counts as a hard word.
+export const EASY_WORDS = `aqua femina fortuna Gallia insula Italia lingua littera memoria natura poeta provincia puella vita est sunt amicitia patria
+amo do laudo navigo porto pugno specto voco Europa Germania Hispania nauta porta Roma terra tuba via villa quid -ne amicus annus dea deus
+equus filia filius gladius puer servus vir bellum caelum donum verbum bonus longus magnus malus meus multus parvus tuus habito laboro narro
+nuntio liber noster vester ambulo clamo demonstro libero Africa Asia animus arma captivus numerus signum dominus ira magister causa
+epistula fabula hora Iulia Iulius Lucius Marcus pecunia regina albus novus verus consul frater mater pater rex soror Caesar corpus nomen
+tempus Germanus Graecus Hispanus Romanus animal civis mare mons mors navis pons urbs Helvetius habeo moveo video facilis fortis potens
+similis Troianus pax lux vox respondeo Britannia Britannus Gallus Graecia Helvetia mensa victoria defendo mitto antiquus capio facio dico
+scribo curro libertas nox timor homo lex pars vinum murus domus exercitus manus senatus audio dormio venio dies res publicus possum absum
+adsum difficilis dissimilis nobilis toga victor unus ipse idem credo scio luna sol stella senator aurum centurio forum oculus immortalis
+privatus necesse communis`.split(/\s+/);
