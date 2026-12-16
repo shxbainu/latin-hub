@@ -34,10 +34,11 @@ const DAYS = {
     ['passage', 'Sight passage', 'Part 4 is 35%: translate, then label case and verb use.', 15],
     ['mock', 'Midyear mock', 'Every Latin part, timed. See what’s still shaky.', 15],
     ['uses', 'Case & verb uses: 10 questions', 'Fix anything the mock showed.', 8],
-    ['history', 'History: read the notes, outline 3 essays', 'You answer 2 of the 5. Your class notes on territories and slavery are in there now.', 15],
+    ['history', 'History: read the 5 model answers, then write 2 from memory', 'You answer 2 of the 5. Every answer is built from Zoch ch. 15. Pick your best 3.', 20],
   ],
   0: [
     ['papers', 'Morning: your paper mistakes, one last time', 'Only the ones you still miss.', 8],
+    ['history', 'Morning: reread your 3 model answers', 'Just the thesis and the names, dates and Latin terms.', 5],
     ['keywords', 'Morning: key words (ut, ne, cum, ita, sic, tam…)', 'Fast multiple choice, 5 minutes.', 5],
   ],
 };

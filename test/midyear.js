@@ -15,6 +15,6 @@ for (let i = 0; i < 300; i++) {
   if (ids.some((c) => isVerbUse(c) !== isVerbUse(m.code))) fail('noun and verb labels mixed', q.id, ids);
 }
 ['caseuse', 'mooduse'].forEach((t) => { for (let i = 0; i < 50; i++) if (usesQ(t).topic !== t) fail('wrong topic from usesQ', t); });
-if (HISTORY.essays.length !== 5 || HISTORY.essays.some((e) => !e.q || !e.thesis || e.points.length < 4)) fail('history essays');
+if (HISTORY.essays.length !== 5 || HISTORY.essays.some((e) => !e.q || !e.thesis || !e.model || e.points.length < 4)) fail('history essays');
 if (!bad) console.log('midyear ok');
 process.exitCode = bad ? 1 : 0;

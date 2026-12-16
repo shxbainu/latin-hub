@@ -19,16 +19,21 @@ function HistoryNotes({ onBack }) {
       <header>
         <p className="text-[13px] font-semibold uppercase tracking-wider text-muted">History · Zoch, Ancient Rome, chapter 15</p>
         <h1 className="font-serif text-[36px] font-medium leading-tight tracking-tight">{H.title}</h1>
-        <p className="mt-1 max-w-prose text-[15px] text-muted">On the exam you answer 2 of these 5 questions in 15 minutes. Know 3 well so you have a choice. Summarized from general history, so check names and dates against the chapter.</p>
+        <p className="mt-1 max-w-prose text-[15px] text-muted">On the exam you answer 2 of these 5 questions in 15 minutes. Know 3 well so you have a choice. Every fact here is from Zoch chapter 15 (pp. 118–140) or your class notes.</p>
       </header>
+      <Panel className="p-5">
+        <h2 className="mb-2 text-lg font-bold">How to write each essay</h2>
+        <ol className="list-decimal space-y-1 pl-5 text-[15px] leading-relaxed">{H.how.map((x) => <li key={x}>{x}</li>)}</ol>
+      </Panel>
       <Panel className="flex flex-col gap-3 p-5">
         <h2 className="text-lg font-bold">The 5 essay questions</h2>
         {H.essays.map((e, i) => (
           <details key={i} className="group rounded-xl border border-line px-4 py-3 open:bg-sunken/40">
-            <summary className="cursor-pointer list-none text-[16px] font-semibold"><span className="mr-2 text-accent">{i + 1}.</span>{e.q}<span className="ml-2 text-[13px] font-normal text-muted group-open:hidden">Try outlining it yourself, then click to check.</span></summary>
+            <summary className="cursor-pointer list-none text-[16px] font-semibold"><span className="mr-2 text-accent">{i + 1}.</span>{e.q}<span className="ml-2 text-[13px] font-normal text-muted group-open:hidden">Click for a model answer and the facts to use.</span></summary>
             <div className="mt-3 flex flex-col gap-3 text-[15px] leading-relaxed">
               <p><b>Thesis:</b> {e.thesis}</p>
-              <ul className="list-disc space-y-1 pl-5">{e.points.map((x) => <li key={x}>{x}</li>)}</ul>
+              <div className="rounded-xl border border-accent/25 bg-accent/5 px-4 py-3"><p className="mb-1 text-[13px] font-semibold uppercase tracking-wider text-accent">Model answer (about 7 minutes of writing)</p><p className="font-serif text-[16px] leading-relaxed">{e.model}</p></div>
+              <div><p className="font-semibold">Facts from Zoch to use</p><ul className="list-disc space-y-1 pl-5">{e.points.map((x) => <li key={x}>{x}</li>)}</ul></div>
               <div><p className="font-semibold">Terms to use</p><ul className="list-disc space-y-0.5 pl-5">{e.terms.map((x) => <li key={x}>{x}</li>)}</ul></div>
             </div>
           </details>
