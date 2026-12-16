@@ -397,6 +397,17 @@ function freeKind(dir, card) {
   if (rule3(card)) kinds.push('gd');
   return kinds[Math.floor(Math.random() * kinds.length)];
 }
+// Cram for a test: Latin → English cards from these lessons, learned or not; missed words first, then unseen, then known ones.
+export const SMALL_WORD = (c) => ['av', 'pp', 'cj'].includes(c.pos) || ['tantus', 'talis', 'quantus', 'qualis', 'tot', 'quot'].includes(c.forms[0]);
+export function cramItems(store, lessons, keep = () => true, n = 25) {
+  const at = Date.now();
+  const its = freePool(store, { lessons, unlearned: true }).filter((p) => keep(p.card)).map((p) => {
+    const it = { setId: p.set.id, card: p.card, docName: p.set.doc, kind: 'le', key: p.card.id + '|le' };
+    const k = cardOf(store, it);
+    return { it, r: (k ? retrievability(k, at) : 0.5) + Math.random() * 0.15 };
+  });
+  return buildQueue(its.sort((a, b) => a.r - b.r).slice(0, n).map((x) => x.it));
+}
 // Cards that are already in the schedule can count toward it (when asked); a word you haven't learned never gets scheduled by free practice.
 function freeItem(store, p, cfg) {
   const kind = freeKind(cfg.dir, p.card);

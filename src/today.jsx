@@ -5,7 +5,7 @@ import { Btn, Chip, Panel, Ring, Roll, GenderDot, cx, EASE } from './ui.jsx';
 import { Session } from './study.jsx';
 import {
   SETS, SET, dueItems, endOfToday, buildQueue, grammarQ, weakTopics, troubleWords, patternsThisWeek, PATTERNS, streak, todayKey,
-  isLearned, allItems, genderClass, cardOf, itemAssessment, prepItems, setOfLesson, TNAME, readiness,
+  isLearned, allItems, genderClass, cardOf, itemAssessment, prepItems, setOfLesson, TNAME, readiness, cramItems, SMALL_WORD,
 } from './model.js';
 import { lessonText } from './mock.jsx';
 import { upcoming, nextAssessment, daysUntil, dateOf } from './course.js';
@@ -72,7 +72,8 @@ export function Today({ store, go }) {
   const runMid = (id) => {
     const sess = (items, title) => setSession({ items, title, step: 'mid-' + id });
     const once = (f) => { markDone('mid-' + id); f(); };
-    if (id === 'vocab') sess(prepItems(store, { ...mid, topics: [], kinds: ['le'] }), 'Midyear · vocab: Latin → English');
+    if (id === 'vocab') sess(cramItems(store, mid.lessons), 'Midyear · vocab: Latin → English, lessons 1–49');
+    else if (id === 'small') sess(cramItems(store, mid.lessons, SMALL_WORD), 'Midyear · small words: adverbs, prepositions, conjunctions');
     else if (id === 'uses') sess(usesItems(), 'Midyear · case & verb uses');
     else if (id === 'passage') sess(passageItems(), 'Midyear · sight passage');
     else if (id === 'forms') sess(prepItems(store, { lessons: [], topics: ['decl', 'pres', 'perf', 'perfp', 'subj', 'inf', 'part', 'imp'] }, 10), 'Midyear · forms');
