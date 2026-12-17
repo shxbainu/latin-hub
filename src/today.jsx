@@ -83,6 +83,11 @@ export function Today({ store, go }) {
     else if (id === 'hard') sess(cramItems(store, mid.lessons, HARD_WORD), 'Midyear · hard words: the ones that aren’t obvious');
     else if (id === 'lookalike') sess(cramItems(store, mid.lessons, LOOKALIKE_WORD), 'Midyear · look-alike verbs: commoveo, dimitto, pervenio…');
     else if (id === 'small') sess(cramItems(store, mid.lessons, SMALL_WORD), 'Midyear · small words: adverbs, prepositions, conjunctions');
+    else if (id === 'conj') sess(prepItems(store, { lessons: [], topics: ['pres', 'perf', 'perfp', 'sum'] }, 20), 'Midyear · conjugations');
+    else if (id === 'pp') sess(cramItems(store, mid.lessons, (c) => c.pos === 'v' && c.forms.length === 4, 20, 'fm'), 'Midyear · principal parts');
+    else if (id === 'subj') sess(prepItems(store, { lessons: [], topics: ['subj'] }, 20), 'Midyear · making subjunctives');
+    else if (id === 'decl') sess(prepItems(store, { lessons: [], topics: ['decl', 'p-ego', 'p-tu', 'p-is', 'p-hic', 'p-ille', 'p-qui'] }, 20), 'Midyear · declensions and pronouns');
+    else if (id === 'clause') sess(prepItems(store, { lessons: [], topics: ['clause', 'seq'] }, 15), 'Midyear · subjunctive uses and sequence');
     else if (id === 'pron') sess(prepItems(store, { lessons: [], topics: ['p-ego', 'p-tu', 'p-nos', 'p-vos', 'p-sui', 'p-is'] }, 12), 'Midyear · personal pronouns');
     else if (id === 'cases') sess(caseItems(), 'Midyear · case uses');
     else if (id === 'takes') sess(takesItems(), 'Midyear · what the verb takes');

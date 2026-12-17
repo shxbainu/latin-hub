@@ -418,10 +418,10 @@ const SHEET = new Set(SHEET_WORDS);
 export const ON_SHEET = (c) => SHEET.has(c.forms[0]);
 export const sortedOf = (store) => store.get('hub').sorted || {};
 export const MINE_WORD = (store) => { const s = sortedOf(store); return (c) => ON_SHEET(c) || s[c.id] === 'd'; };
-export function cramItems(store, lessons, keep = () => true, n = 25) {
+export function cramItems(store, lessons, keep = () => true, n = 25, kind = 'le') {
   const at = Date.now();
   const its = freePool(store, { lessons, unlearned: true }).filter((p) => keep(p.card)).map((p) => {
-    const it = { setId: p.set.id, card: p.card, docName: p.set.doc, kind: 'le', key: p.card.id + '|le' };
+    const it = { setId: p.set.id, card: p.card, docName: p.set.doc, kind, key: p.card.id + '|' + kind };
     const k = cardOf(store, it);
     const fixed = k && (k.h || []).slice(-2).filter((g) => g > 1).length === 2;
     return { it, r: (k ? retrievability(k, at) : 0.5) + Math.random() * 0.15 - (MISSED.has(p.card.forms[0]) && !fixed ? 2 : 0) };
