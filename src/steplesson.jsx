@@ -36,8 +36,12 @@ export function StepLesson({ lesson, onExit }) {
   const [pick, setPick] = useState(null);
   const [missed, setMissed] = useState([]);
   const [done, setDone] = useState(false);
+  // History: read the point, then it hides and you answer from memory.
+  const [quiz, setQuiz] = useState(false);
   const step = lesson.steps[order[at]];
   const ck = step && step.check;
+  const recall = lesson.history && ck;
+  const hidden = recall && quiz && pick === null;
   const answered = pick !== null;
   const checks = order.filter((i) => lesson.steps[i].check).length;
 
@@ -47,18 +51,19 @@ export function StepLesson({ lesson, onExit }) {
     if (k !== ck.answer) setMissed((m) => [...m, order[at]]);
   }
   function next() {
-    if (ck && !answered) return;
-    setPick(null);
+    if (ck && !answered && !(recall && !quiz)) return;
+    if (recall && !quiz) { setQuiz(true); return; }
+    setPick(null); setQuiz(false);
     if (at + 1 < order.length) setAt(at + 1); else setDone(true);
   }
   function redo() {
-    setOrder(missed); setMissed([]); setAt(0); setPick(null); setDone(false);
+    setOrder(missed); setMissed([]); setAt(0); setPick(null); setQuiz(false); setDone(false);
   }
   useEffect(() => {
     function onKey(e) {
       if (done) return;
-      if (ck && !answered && /^[1-4]$/.test(e.key) && ck.choices[+e.key - 1]) { e.preventDefault(); choose(+e.key - 1); }
-      else if (e.key === 'Enter' && (!ck || answered)) { e.preventDefault(); next(); }
+      if (ck && !answered && (!recall || quiz) && /^[1-4]$/.test(e.key) && ck.choices[+e.key - 1]) { e.preventDefault(); choose(+e.key - 1); }
+      else if (e.key === 'Enter' && (!ck || answered || (recall && !quiz))) { e.preventDefault(); next(); }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -91,14 +96,15 @@ export function StepLesson({ lesson, onExit }) {
           <h2 className="-mt-3 text-[26px] font-bold leading-tight tracking-tight">{step.h}</h2>
           <p className="max-w-[70ch] text-[18px] leading-relaxed">{step.say}</p>
           {step.table && <LessonTable table={step.table} />}
-          {step.facts && (
+          {hidden && <p className="rounded-xl border border-dashed border-line px-4 py-3 text-[16px] text-muted">The facts are hidden now. Answer from memory.</p>}
+          {step.facts && !hidden && (
             <ul className="grid gap-2 sm:grid-cols-2">
               {step.facts.map((f) => <li key={f} className="rounded-xl border border-line bg-sunken/50 px-3.5 py-2.5 text-[16px] leading-snug">{f}</li>)}
             </ul>
           )}
           {step.tip && <p className="flex gap-2.5 rounded-xl bg-accent-soft/50 px-4 py-3 text-[16px] leading-snug"><Lightbulb size={18} className="mt-0.5 shrink-0 text-accent" /><span>{step.tip}</span></p>}
 
-          {ck && (
+          {ck && (!recall || quiz) && (
             <div className="mt-1 flex flex-col gap-2.5 border-t border-line pt-4">
               <p className="text-[17px] font-semibold">Check: {ck.q}</p>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -117,8 +123,8 @@ export function StepLesson({ lesson, onExit }) {
             </div>
           )}
           <div className="flex items-center gap-3">
-            <Btn variant="primary" onClick={next} disabled={ck && !answered}>{at + 1 < order.length ? 'Next' : 'Finish'} <ArrowRight size={16} /></Btn>
-            <span className="text-[13px] text-muted">{ck && !answered ? 'Answer to go on · keys 1–4' : 'Enter'}</span>
+            <Btn variant="primary" onClick={next} disabled={ck && !answered && !(recall && !quiz)}>{recall && !quiz ? 'Got it, quiz me' : at + 1 < order.length ? 'Next' : 'Finish'} <ArrowRight size={16} /></Btn>
+            <span className="text-[13px] text-muted">{recall && !quiz ? 'Read the point and its facts, then hide them · Enter' : ck && !answered ? 'Answer to go on · keys 1–4' : 'Enter'}</span>
           </div>
         </Panel>
       )}
