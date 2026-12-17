@@ -3,6 +3,7 @@ import { USES, PASSAGES, MARKS, LINES, usesQ, isVerbUse, TAKES, VERB_TAKES, take
 import { HISTORY } from '../src/history.js';
 import { SHEET_WORDS } from '../src/vocabmiss.js';
 import { SETS } from '../src/model.js';
+import { LESSONS } from '../src/steplessons.js';
 let bad = 0; const fail = (...m) => { bad++; console.log('FAIL', ...m); };
 MARKS.forEach((m) => {
   if (!USES[m.code]) fail('unknown use code', m.code, m.la);
@@ -25,5 +26,11 @@ VERB_TAKES.forEach((v) => {
   if (v.codes.some((c) => !TAKES[c]) || !/\[[^\]]+\]/.test(v.la)) fail('bad take entry', v.verb);
   for (let i = 0; i < 20; i++) { const q = takesQ(v), ids = q.choices.map((c) => c.id); if (ids.length !== 4 || new Set(ids).size !== 4 || ids.filter((c) => v.codes.includes(c)).length !== 1) fail('bad take choices', v.verb, ids); }
 });
+// Step lessons: every check has a real answer, every table row matches its columns, history steps have facts.
+Object.entries(LESSONS).forEach(([id, L]) => L.steps.forEach((st) => {
+  if (st.check && !(st.check.choices[st.check.answer] && st.check.why)) fail('bad lesson check', id, st.h);
+  if (st.table && st.table.rows.some((r) => r.length !== st.table.cols.length)) fail('bad lesson table', id, st.h);
+  if (st.facts && st.facts.some((f) => !f.trim())) fail('empty fact', id, st.h);
+}));
 if (!bad) console.log('midyear ok');
 process.exitCode = bad ? 1 : 0;

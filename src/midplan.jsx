@@ -1,31 +1,29 @@
-import React from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Check, GraduationCap, Table } from 'lucide-react';
 import { Btn, Panel, cx } from './ui.jsx';
 import { daysUntil, dateOf } from './course.js';
 import { PAPER } from './papers.js';
 import { MISSED_WORDS } from './vocabmiss.js';
 import { TAKES, VERB_TAKES, USES, isVerbUse } from './midyear.js';
+import { LESSONS } from './steplessons.js';
+import { LessonTable } from './steplesson.jsx';
 // Personal pronouns (Jenney ch. 25–28): [pronoun, meaning, singular nom-gen-dat-acc-abl, plural].
-// One row per tense: 1st, 2nd, 3rd, 3rd -io, 4th. The 3rd / 4th columns are where the endings change.
-const CONJ = [
-  ['How to tell which one', 'amo, amāre', 'moneo, monēre', 'rego, regere', 'capio, capere', 'audio, audīre'],
-  ['Present', 'amo, amas, amat, amamus, amatis, amant', 'moneo, mones, monet, monemus, monetis, monent', 'rego, regis, regit, regimus, regitis, regunt', 'capio, capis, capit, capimus, capitis, capiunt', 'audio, audis, audit, audimus, auditis, audiunt'],
-  ['Imperfect', 'amabam, amabas…', 'monebam, monebas…', 'regebam, regebas…', 'capiebam, capiebas…', 'audiebam, audiebas…'],
-  ['Future', 'amabo, amabis, amabit…', 'monebo, monebis, monebit…', 'regam, reges, reget, regemus, regetis, regent', 'capiam, capies, capiet… capient', 'audiam, audies, audiet… audient'],
-  ['Present passive', 'amor, amaris, amatur…', 'moneor, moneris, monetur…', 'regor, regeris, regitur, regimur, regimini, reguntur', 'capior, caperis, capitur… capiuntur', 'audior, audiris, auditur… audiuntur'],
-  ['Present subjunctive', 'amem, ames, amet…', 'moneam, moneas, moneat…', 'regam, regas, regat…', 'capiam, capias, capiat…', 'audiam, audias, audiat…'],
-  ['Imperfect subjunctive', 'amarem', 'monerem', 'regerem', 'caperem', 'audirem'],
-  ['Infinitive: active / passive', 'amare / amari', 'monere / moneri', 'regere / regi', 'capere / capi', 'audire / audiri'],
-  ['Command: one / more', 'ama / amate', 'mone / monete', 'rege / regite', 'cape / capite', 'audi / audite'],
-];
-const PRONS = [
-  ['ego / nos', 'I / we', 'ego, mei, mihi, me, me', 'nos, nostrum, nobis, nos, nobis'],
-  ['tu / vos', 'you / you all', 'tu, tui, tibi, te, te', 'vos, vestrum, vobis, vos, vobis'],
-  ['sui (reflexive)', 'himself, herself, itself, themselves: points back to the subject', '—, sui, sibi, se, se', 'same as singular'],
-  ['is (m.)', 'he / they', 'is, eius, ei, eum, eo', 'ei, eorum, eis, eos, eis'],
-  ['ea (f.)', 'she / they', 'ea, eius, ei, eam, ea', 'eae, earum, eis, eas, eis'],
-  ['id (n.)', 'it / they', 'id, eius, ei, id, eo', 'ea, eorum, eis, ea, eis'],
-];
+// The full conjugation chart, endings marked with | so they show highlighted. Columns: 1st, 2nd, 3rd, 3rd -io, 4th.
+const CONJ_CHART = {
+  cols: ['', '1st (amo)', '2nd (moneo)', '3rd (rego)', '3rd -io (capio)', '4th (audio)'],
+  rows: [
+    ['Infinitive', 'am|āre', 'mon|ēre', 'reg|ere', 'cap|ere', 'aud|īre'],
+    ['Present', 'am|o, am|as, am|at, am|amus, am|atis, am|ant', 'mon|eo, mon|es, mon|et, mon|emus, mon|etis, mon|ent', 'reg|o, reg|is, reg|it, reg|imus, reg|itis, reg|unt', 'cap|io, cap|is, cap|it, cap|imus, cap|itis, cap|iunt', 'aud|io, aud|is, aud|it, aud|imus, aud|itis, aud|iunt'],
+    ['Imperfect', 'am|abam, am|abas…', 'mon|ebam, mon|ebas…', 'reg|ebam, reg|ebas…', 'cap|iebam, cap|iebas…', 'aud|iebam, aud|iebas…'],
+    ['Future', 'am|abo, am|abis, am|abit…', 'mon|ebo, mon|ebis, mon|ebit…', 'reg|am, reg|es, reg|et, reg|emus, reg|etis, reg|ent', 'cap|iam, cap|ies, cap|iet… cap|ient', 'aud|iam, aud|ies, aud|iet… aud|ient'],
+    ['Present passive', 'am|or, am|aris, am|atur…', 'mon|eor, mon|eris, mon|etur…', 'reg|or, reg|eris, reg|itur… reg|untur', 'cap|ior, cap|eris, cap|itur… cap|iuntur', 'aud|ior, aud|iris, aud|itur… aud|iuntur'],
+    ['Present subjunctive', 'am|em, am|es, am|et…', 'mon|eam, mon|eas, mon|eat…', 'reg|am, reg|as, reg|at…', 'cap|iam, cap|ias, cap|iat…', 'aud|iam, aud|ias, aud|iat…'],
+    ['Imperfect subjunctive', 'amar|em', 'moner|em', 'reger|em', 'caper|em', 'audir|em'],
+    ['Passive infinitive', 'am|ari', 'mon|eri', 'reg|i', 'cap|i', 'aud|iri'],
+    ['Command: one / more', 'am|a / am|ate', 'mon|e / mon|ete', 'reg|e / reg|ite', 'cap|e / cap|ite', 'aud|i / aud|ite'],
+  ],
+  hot: [3, 5, 7],
+};
 // Every noun case use, grouped by case, for the cheat sheet.
 const CASE_GROUPS = [['Nominative', /^(nom|appos)/], ['Genitive', /^gen/], ['Dative', /^dat/], ['Accusative', /^acc/], ['Ablative', /^abl/], ['Vocative and locative', /^(voc|loc)/]]
   .map(([name, re]) => [name, Object.entries(USES).filter(([c]) => !isVerbUse(c) && re.test(c))])
@@ -74,10 +72,12 @@ const DAYS = {
   ],
   0: [
     ['mine', 'Part 1 · Vocab: every don’t-know word until all are right', 'All the words you sorted as don’t know, plus your sheet, 25 a round. Words you got right stop coming; misses keep coming back. Do rounds until the counter below says 0. On the test you get 10 minutes for 100 words, so answer fast.', 60],
-    ['conj', 'Part 2 · Conjugations: 20 verb forms', 'Open “Why 3rd and 4th conjugation are weird” above first (5 min). Then present, imperfect, future, perfect system, perfect passives, sum and possum: “1st person plural present active indicative of amo = amamus.”', 15],
+    ['lconj', 'Part 2 · Learn 3rd and 4th conjugation, step by step', 'One idea per step with a small table, and a question after each: how to spot the conjugation, the present, the future trap, subjunctives, passives.', 8],
+    ['conj', 'Part 2 · Conjugations: 20 verb forms', 'Now drill it: present, imperfect, future, perfect system, perfect passives, sum and possum: “1st person plural present active indicative of amo = amamus.”', 10],
     ['pp', 'Part 2 · Principal parts: 20 verbs', 'See the verb, type all four parts: teneo, tenere, tenui, tentum. Needed for every perfect and passive form.', 10],
     ['subj', 'Part 2 · Making subjunctives: 20 forms', 'Present (amet, moneat, regat, audiat), imperfect (infinitive + -m), perfect (-erim), pluperfect (-issem), active and passive.', 15],
-    ['decl', 'Part 2 · Declensions and pronouns: 20 forms', '“Gen. sing. of rex = regis.” Noun endings (mari, vestium, auribus), plus ego, tu, is, hic, ille, qui.', 15],
+    ['lpron', 'Part 2 · Learn the personal pronouns, step by step', 'ego, tu, nos, vos, sui, is / ea / id, one small table at a time, with a question after each.', 6],
+    ['decl', 'Part 2 · Declensions and pronouns: 20 forms', '“Gen. sing. of rex = regis.” Noun endings (mari, vestium, auribus), plus ego, tu, is, hic, ille, qui.', 10],
     ['pinf', 'Part 2 · Participles, infinitives, commands: 15 forms', 'Your 2nd-weakest area on your papers: ferens, scriptus, secuturus, amari, regi, audi.', 10],
     ['sent', 'Part 3 · Sentences: translate, label the subjunctive', 'Like the test: translate each sentence, name each subjunctive (nuntiaret – purpose clause). Not every sentence has one, so check the verb first.', 20],
     ['clause', 'Part 3 · Subjunctive uses and sequence: 15 questions', 'Purpose, result, indirect command, indirect question, cum, fear: which one, and which tense.', 10],
@@ -100,7 +100,24 @@ const WEAK = [
   ['Vocative', 3, '-us → -e (Brute); -ius → -i (Luci Corneli).'],
 ];
 
-export function MidyearPlan({ a, doneIds, run, mineLeft }) {
+function LessonCard({ title, line, mins, onLearn, chart }) {
+  const [show, setShow] = useState(false);
+  return (
+    <section className={cx('flex flex-col gap-3 rounded-2xl border border-line p-4', show && 'lg:col-span-2')}>
+      <div>
+        <h3 className="text-[18px] font-bold">{title}</h3>
+        <p className="text-[15px] leading-snug text-muted">{line}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Btn variant="primary" size="sm" onClick={onLearn}><GraduationCap size={15} />Learn it step by step · {mins} min</Btn>
+        <Btn size="sm" onClick={() => setShow(!show)}><Table size={15} />{show ? 'Hide the chart' : 'Just show the chart'}</Btn>
+      </div>
+      {show && chart}
+    </section>
+  );
+}
+
+export function MidyearPlan({ a, doneIds, run, mineLeft, learn }) {
   const left = daysUntil(a);
   const today = Math.min(3, left);
   const day = (k) => { const d = new Date(dateOf(a)); d.setDate(d.getDate() - k); return d.toLocaleDateString(undefined, { weekday: 'long' }); };
@@ -120,50 +137,12 @@ export function MidyearPlan({ a, doneIds, run, mineLeft }) {
           {WEAK.map(([k, n, v]) => <div key={k}><dt className="text-[15px] font-semibold">{k} <span className="font-normal text-muted">· {n} misses</span></dt><dd className="text-[15px] leading-snug">{v}</dd></div>)}
         </dl>
       </div>
-      <details className="rounded-2xl border border-line p-4">
-        <summary className="cursor-pointer text-[17px] font-bold">Why 3rd and 4th conjugation are weird <span className="text-[13px] font-normal text-muted">rego, capio, audio: the endings that don’t match amo and moneo · click to open</span></summary>
-        <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-snug">
-          <li><b>First, figure out the conjugation</b> from the first two principal parts: amo, amāre = 1st · moneo, monēre (-eo) = 2nd · rego, regere (short -ere) = 3rd · capio, capere (-io, but -ere) = 3rd -io · audio, audīre = 4th.</li>
-          <li><b>Why 3rd is strange:</b> its vowel keeps changing. It’s <b>i</b> before most endings (reg<b>i</b>s, reg<b>i</b>t, reg<b>i</b>mus), <b>u</b> before -nt (reg<b>u</b>nt), and <b>e</b> in the infinitive (reg<b>e</b>re). 1st and 2nd keep their a or e the whole way through (amas, amat · mones, monet).</li>
-          <li><b>capio and audio add an i</b> right after the stem: cap<b>i</b>o, cap<b>i</b>unt, cap<b>i</b>ebam, aud<b>i</b>o, aud<b>i</b>unt, aud<b>i</b>ebam. capio otherwise looks like rego (capis, capit, capere); audio has a long ī everywhere (audīs, audīmus, audīre).</li>
-          <li><b>The biggest trap: the future.</b> 1st and 2nd use -bo, -bis, -bit (amabo, monebit). 3rd and 4th don’t: they use <b>-am, -es, -et, -emus, -etis, -ent</b>. So <i lang="la">reget</i> = he <b>will</b> rule, <i lang="la">audient</i> = they <b>will</b> hear, <i lang="la">capiet</i> = he <b>will</b> take.</li>
-          <li><b>The vowel trick:</b> the same letter means different things in different conjugations. An <b>e</b>: amet = subjunctive (1st), monet = present (2nd), reget / audiet = future (3rd, 4th). An <b>a</b>: amat = present (1st), moneat / regat / capiat / audiat = subjunctive. So always know the conjugation before you read the ending.</li>
-          <li><b>regam, capiam, audiam</b> (the “I” form) are both future and present subjunctive. Use the sentence: after ut / ne / cum it’s the subjunctive.</li>
-          <li><b>Passive:</b> “you are ruled” is reg<b>e</b>ris (not regiris), but audiris. The passive infinitive in 3rd is just <b>-i</b>: regi (to be ruled), capi, mitti, duci; everyone else uses -ri: amari, moneri, audiri.</li>
-          <li><b>Short commands:</b> dic, duc, fac, fer (not dice, duce…).</li>
-          <li><b>The perfect is normal for everyone:</b> rexi, cepi, audivi + the same endings (-i, -isti, -it…; -eram; -ero; -erim; -issem). Only the stem is weird, which is why principal parts matter.</li>
-        </ul>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-[14px]">
-            <thead className="text-[12px] uppercase tracking-wider text-muted"><tr><th className="py-1.5 pr-3"></th><th className="py-1.5 pr-3">1st</th><th className="py-1.5 pr-3">2nd</th><th className="py-1.5 pr-3 text-accent">3rd</th><th className="py-1.5 pr-3 text-accent">3rd -io</th><th className="py-1.5 text-accent">4th</th></tr></thead>
-            <tbody>
-              {CONJ.map(([t, ...cells]) => (
-                <tr key={t} className="border-t border-line align-top"><td className="py-2 pr-3 font-semibold">{t}</td>{cells.map((c, i) => <td key={i} lang="la" className={cx('py-2 pr-3 font-serif text-[16px]', i > 1 && 'bg-accent-soft/40')}>{c}</td>)}</tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-      <details className="rounded-2xl border border-line p-4">
-        <summary className="cursor-pointer text-[17px] font-bold">Personal pronouns <span className="text-[13px] font-normal text-muted">ego, tu, nos, vos, sui, is / ea / id · your teacher wrote “Review pronouns, ch. 25–28” · click to open</span></summary>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-[15px]">
-            <thead className="text-[13px] uppercase tracking-wider text-muted"><tr><th className="py-1.5 pr-4">Pronoun</th><th className="py-1.5 pr-4">Singular: nom, gen, dat, acc, abl</th><th className="py-1.5">Plural: nom, gen, dat, acc, abl</th></tr></thead>
-            <tbody>
-              {PRONS.map(([p, m, sg, pl]) => (
-                <tr key={p} className="border-t border-line align-top"><td className="py-2 pr-4"><b lang="la">{p}</b><span className="block text-[13px] text-muted">{m}</span></td><td lang="la" className="py-2 pr-4 font-serif text-[17px]">{sg}</td><td lang="la" className="py-2 font-serif text-[17px]">{pl}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <ul className="mt-3 flex list-disc flex-col gap-1 pl-5 text-[15px] leading-snug">
-          <li><b>Dative “to me / you / himself”:</b> mihi, tibi, sibi · nobis, vobis, sibi.</li>
-          <li><b>se vs eum:</b> se points back to the subject (Caesar se defendit = Caesar defended himself); eum is someone else (Caesar eum defendit = Caesar defended him).</li>
-          <li><b>nostrum / vestrum</b> mean “of us / of you all” (nemo nostrum = none of us). For “our / your” use the adjectives noster, vester, meus, tuus.</li>
-          <li><b>cum sticks on the end:</b> mecum, tecum, secum, nobiscum, vobiscum.</li>
-          <li><b>eius / eorum</b> = his, her / their (someone else’s); <b>suus</b> = his own, their own (the subject’s).</li>
-        </ul>
-      </details>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <LessonCard title="3rd and 4th conjugation" line="rego, capio, audio: why their endings are different, the future trap, and the vowel trick. 9 short steps, each with a question." mins={8}
+          onLearn={() => learn('conj')} chart={<LessonTable table={CONJ_CHART} />} />
+        <LessonCard title="Personal pronouns" line="ego, tu, nos, vos, sui, is / ea / id: one small table at a time (mihi, tui, vobis were on your test). 7 steps, each with a question." mins={6}
+          onLearn={() => learn('pron')} chart={<div className="flex flex-col gap-3">{LESSONS.pron.steps.slice(0, 5).map((st) => <div key={st.h}><p className="mb-1 text-[14px] font-bold">{st.h}</p><LessonTable table={st.table} /></div>)}</div>} />
+      </div>
       <details className="rounded-2xl border border-line p-4">
         <summary className="cursor-pointer text-[17px] font-bold">Every case and verb use <span className="text-[13px] font-normal text-muted">for labeling nouns, pronouns and verbs on the sight passages · click to open</span></summary>
         <p className="mt-2 text-[15px] leading-snug"><b>How to label:</b> 1) find the case from the ending, 2) ask what job the word does, 3) write both: <i>gladiis – abl. of means</i>. A preposition usually decides it for you (in + abl. = place where, cum + person = accompaniment, a / ab + person with a passive verb = agent). There’s no “ablative of purpose”: purpose is the <b>dative of purpose</b> (auxilio = as help), ad + accusative, or ut + subjunctive.</p>

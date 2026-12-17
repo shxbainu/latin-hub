@@ -15,6 +15,8 @@ import { MidyearPlan } from './midplan.jsx';
 import { paperItems } from './papers.js';
 import { Learn } from './setview.jsx';
 import { SortWords } from './sortwords.jsx';
+import { StepLesson } from './steplesson.jsx';
+import { LESSONS } from './steplessons.js';
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -47,6 +49,7 @@ export function Today({ store, go }) {
   const [learn, setLearn] = useState(null);
   const [prep, setPrep] = useState(null);
   const [sorting, setSorting] = useState(false);
+  const [lesson, setLesson] = useState(null);
   const hub = store.get('hub');
   const gram = store.get('grammar');
   const due = dueItems(store, endOfToday());
@@ -60,6 +63,7 @@ export function Today({ store, go }) {
   if (prep) return <PrepSession store={store} a={prep.a || prep} startView={prep.view} go={go} onExit={() => setPrep(null)} />;
   if (session) return <Session store={store} items={session.items} title={session.title} onExit={() => { if (session.step) markDone(session.step); setSession(null); }} emptyText="All caught up" />;
   const mine = () => setSession({ items: cramItems(store, sorting.lessons, MINE_WORD(store)), title: 'Midyear · your don’t-know words', step: 'mid-mine' });
+  if (lesson) return <StepLesson lesson={LESSONS[lesson.id]} onExit={() => { if (lesson.step) markDone(lesson.step); setLesson(null); }} />;
   if (sorting) return <SortWords store={store} lessons={sorting.lessons} onExit={() => { markDone('mid-sort'); setSorting(false); }} onPractice={() => { markDone('mid-sort'); mine(); setSorting(false); }} />;
   if (learn) {
     const unit = { key: 'a:' + learn.id, title: learn.title, sub: '', sets: learn.lessons.map(setOfLesson).filter(Boolean) };
@@ -89,6 +93,8 @@ export function Today({ store, go }) {
     else if (id === 'decl') sess(prepItems(store, { lessons: [], topics: ['decl', 'p-ego', 'p-tu', 'p-is', 'p-hic', 'p-ille', 'p-qui'] }, 20), 'Midyear · declensions and pronouns');
     else if (id === 'clause') sess(prepItems(store, { lessons: [], topics: ['clause', 'seq'] }, 15), 'Midyear · subjunctive uses and sequence');
     else if (id === 'pron') sess(prepItems(store, { lessons: [], topics: ['p-ego', 'p-tu', 'p-nos', 'p-vos', 'p-sui', 'p-is'] }, 12), 'Midyear · personal pronouns');
+    else if (id === 'lconj') setLesson({ id: 'conj', step: 'mid-lconj' });
+    else if (id === 'lpron') setLesson({ id: 'pron', step: 'mid-lpron' });
     else if (id === 'cases') sess(caseItems(), 'Midyear · case uses');
     else if (id === 'verbuses') sess(verbItems(), 'Midyear · verb mood and use');
     else if (id === 'pinf') sess(prepItems(store, { lessons: [], topics: ['part', 'inf', 'imp'] }, 15), 'Midyear · participles, infinitives, commands');
@@ -159,7 +165,7 @@ export function Today({ store, go }) {
         </div>
       </header>
 
-      {mid && <MidyearPlan a={mid} doneIds={stepsDone} run={runMid} mineLeft={cramLeft(store, mid.lessons, MINE_WORD(store))} />}
+      {mid && <MidyearPlan a={mid} doneIds={stepsDone} run={runMid} mineLeft={cramLeft(store, mid.lessons, MINE_WORD(store))} learn={(id) => setLesson({ id })} />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="flex min-w-0 flex-col gap-6">
           {first ? (

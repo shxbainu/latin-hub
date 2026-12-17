@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, ArrowLeft, BookOpen, Timer, MapPin, ChevronDown, Info, Check, Lock } from 'lucide-react';
+import { ArrowRight, ArrowLeft, BookOpen, Timer, MapPin, ChevronDown, Info, Check, Lock, GraduationCap } from 'lucide-react';
 import { Btn, Chip, Panel, Ring, cx, EASE, SPRING } from './ui.jsx';
 import { Session } from './study.jsx';
 import { readiness, prepItems, TNAME, setOfLesson } from './model.js';
@@ -9,13 +9,17 @@ import { ASSESS, KIND_NAME, daysUntil, dateOf, deadlineMs, nextAssessment } from
 import { lessonText } from './mock.jsx';
 import { PASSAGES, LINES, MARKS, usesQ } from './midyear.js';
 import { HISTORY } from './history.js';
+import { StepLesson } from './steplesson.jsx';
+import { LESSONS } from './steplessons.js';
 
 // Midyear history: notes, timeline, and the five essay questions with outlines hidden until you've tried.
 function HistoryNotes({ onBack }) {
   const H = HISTORY;
   const [hide, setHide] = useState(false);
+  const [learning, setLearning] = useState(null);
   // The 3 to learn first, then the 2 backups, keeping the sheet’s numbers.
   const order = [...H.pick.map((n) => n - 1), ...H.essays.map((_, i) => i).filter((i) => !H.pick.includes(i + 1))];
+  if (learning) return <StepLesson lesson={LESSONS[learning]} onExit={() => setLearning(null)} />;
   return (
     <div className="flex flex-col gap-5">
       <button type="button" onClick={onBack} className="flex items-center gap-1 self-start text-[13px] font-semibold text-accent hover:underline"><ArrowLeft size={15} />Back to the plan</button>
@@ -40,6 +44,7 @@ function HistoryNotes({ onBack }) {
             <div>
               <p className={cx('text-[13px] font-semibold uppercase tracking-wider', picked ? 'text-accent' : 'text-muted')}>Question {i + 1}{picked ? ' · learn this one' : ' · backup'}</p>
               <h2 className="text-[18px] font-bold leading-snug">{e.q}</h2>
+              <Btn variant={picked ? 'primary' : 'soft'} size="sm" className="mt-2" onClick={() => setLearning('h' + (i + 1))}><GraduationCap size={15} />Learn it step by step, with a question on each point · 5 min</Btn>
             </div>
             <p className="text-[15px] leading-relaxed"><b>What they’re really asking:</b> {P.gist}</p>
             <p className="rounded-lg bg-sunken px-3 py-2 text-[15px]"><b>Remember it as:</b> {P.hook}</p>
