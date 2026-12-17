@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lightbulb, X, Sparkles, Trophy, RotateCcw, ArrowRight, Target } from 'lucide-react';
+import { Lightbulb, X, Sparkles, Trophy, RotateCcw, ArrowRight, Target, Mic } from 'lucide-react';
 import { Btn, Chip, Field, Diff, DrawCheck, GenderDot, Kbd, cx, EASE, SPRING, SHAKE, CountUp } from './ui.jsx';
 import {
   SET, POS, useQ, G_RULE, gCheck, rule3, GNAME, entryText, entryRest, genderClass, fieldSpecs, checkVocab, checkCloze,
@@ -8,6 +8,10 @@ import {
 } from './model.js';
 import { autoGrade } from './sentences.js';
 import { checkFix, SECTION_NAME } from './papers.js';
+
+// Voice answers: the browser's speech recognition (Chrome, Edge, Safari). Saying "I don't know" or "pass" gives up.
+const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+const GIVE_UP = /^(i )?(don'?t|do not) know|^(pass|skip|no idea)\.?$/i;
 
 const KIND_LABEL = { le: 'Latin → English', el: 'Whole entry', fm: 'Forms & gender', gd: 'Gender', use: 'Vocab × grammar', cloze: 'In context', gram: 'Grammar', tr: 'Translate', fix: 'From your papers' };
 
@@ -62,7 +66,7 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
 
   useEffect(() => { setTimeout(() => refs.current[0] && refs.current[0].focus(), 30); return () => clearTimeout(timer.current); }, []);
 
-  function check(gaveUp, gdPick) {
+  function check(gaveUp, gdPick, vals = values) {
     if (res) return;
     let r;
     if (item.kind === 'gd') {
@@ -74,23 +78,24 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
       r = { ok, cells: [ok], golds: [gold.label], picked: gdPick, pickedLabel: mine ? mine.label : '—', goldLabel: gold.label };
       if (!ok) r.diag = { cat: q.topic, msg: 'Answer: ' + gold.label + (q.topic === 'seq' && gold.sub ? ' (' + gold.sub + ')' : '') + '. ' + q.why };
     } else if (item.kind === 'fix') {
-      const ok = !gaveUp && checkFix(item.m, values[0]);
+      const ok = !gaveUp && checkFix(item.m, vals[0]);
       r = { ok, cells: [ok], golds: [item.m.right] };
     } else if (item.kind === 'tr') {
       // Word-matching grader; only a full match counts, "I was correct" overrules it.
-      const ag = autoGrade(item.s, values[0]);
+      const ag = autoGrade(item.s, vals[0]);
       r = { ok: !gaveUp && ag.verdict === 'right', cells: [!gaveUp && ag.verdict === 'right'], golds: [item.s.en], ag };
     } else if (item.kind === 'cloze') {
-      const ok = !gaveUp && checkCloze(item.cz, values[0]);
+      const ok = !gaveUp && checkCloze(item.cz, vals[0]);
       r = { ok, cells: [ok], golds: [item.cz.ans[0]] };
     } else if (q) {
-      const cells = q.cells.map((c, i) => !gaveUp && gCheck(c, values[i]));
+      const cells = q.cells.map((c, i) => !gaveUp && gCheck(c, vals[i]));
       r = { ok: cells.every(Boolean), cells, golds: q.cells.map((c) => c.gold) };
     } else {
-      const v = checkVocab(item, values, set);
+      const v = checkVocab(item, vals, set);
       r = { ok: !gaveUp && v.ok, cells: v.cells.map((x) => !gaveUp && x), golds: v.golds || [card.meaning] };
     }
-    if (!r.ok && !gaveUp && !r.diag) r.diag = diagnose(item, q, values[0]);
+    if (!r.ok && !gaveUp && !r.diag) r.diag = diagnose(item, q, vals[0]);
+    r.vals = vals;
     setRes(r);
     // A mock miss stops on the right answer; a mock hit and placement move on at once.
     if (mode === 'place' || (mode === 'mock' && r.ok)) { commit(r.ok ? 3 : 1, r); return; }
@@ -99,8 +104,32 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
   function commit(g, r = res) {
     clearTimeout(timer.current);
     if (mode !== 'place') grade(store, { ...item, q }, g, g === 1 ? r && r.diag : null);
-    onDone({ ok: g > 1, item, q, diag: r && r.diag, values, golds: r && r.golds, picked: r && (r.pickedGender || r.picked), pickedLabel: r && r.pickedLabel, goldLabel: r && r.goldLabel });
+    onDone({ ok: g > 1, item, q, diag: r && r.diag, values: (r && r.vals) || values, golds: r && r.golds, picked: r && (r.pickedGender || r.picked), pickedLabel: r && r.pickedLabel, goldLabel: r && r.goldLabel });
   }
+
+  const canSpeak = !!SR && specs.length === 1 && specs[0].lang === 'en' && mode !== 'place';
+  const [voice, setVoice] = useState(() => localStorage.getItem('voice') === '1');
+  const [listening, setListening] = useState(false);
+  const rec = useRef(null);
+  function listen() {
+    if (rec.current || res) return;
+    const r = new SR();
+    r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 5;
+    r.onresult = (e) => {
+      const alts = Array.from(e.results[0], (x) => x.transcript.trim().toLowerCase());
+      if (GIVE_UP.test(alts[0])) return check(true);
+      // The recognizer often hears a homophone ("see" for "sea"); take whichever guess is right.
+      const said = (item.kind === 'le' && alts.find((x) => checkVocab(item, [x], set).ok)) || alts[0];
+      setValues([said]);
+      check(false, undefined, [said]);
+    };
+    r.onend = () => { rec.current = null; setListening(false); };
+    rec.current = r; setListening(true);
+    try { r.start(); } catch { r.onend(); }
+  }
+  function toggleVoice() { const v = !voice; localStorage.setItem('voice', v ? '1' : ''); setVoice(v); if (v) listen(); }
+  useEffect(() => { if (canSpeak && voice) listen(); return () => rec.current && rec.current.abort(); }, []);
+  useEffect(() => { if (res && rec.current) rec.current.abort(); }, [res]);
 
   // Keyboard: Enter moves on after an answer; m / f / n answer a gender card.
   useEffect(() => {
@@ -244,8 +273,10 @@ export function StudyCard({ item, store, mode = 'practice', onDone }) {
           {!res && (
             <div className="flex flex-wrap items-center gap-2.5">
               <Btn variant="primary" type="submit">Check</Btn>
+              {canSpeak && <Btn onClick={listen} disabled={listening} className={listening ? 'animate-pulse' : ''}><Mic size={16} />{listening ? 'Listening… say it' : 'Say it'}</Btn>}
               {mode !== 'mock' && <Btn onClick={() => setHint(true)} disabled={hint}><Lightbulb size={16} />Hint</Btn>}
               <Btn variant="ghost" onClick={() => check(true)}>{mode === 'mock' ? 'Skip' : 'I don’t know'}</Btn>
+              {canSpeak && <Btn variant="ghost" size="sm" onClick={toggleVoice} title="Listen automatically on every card">Voice mode: {voice ? 'on' : 'off'}</Btn>}
             </div>
           )}
           <AnimatePresence>
