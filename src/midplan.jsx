@@ -84,7 +84,7 @@ const DAYS = {
     ['cases', 'Part 4 · Case uses: label 20 nouns', 'gladiis – abl. of means. Open “Every case and verb use” above first.', 15],
     ['verbuses', 'Part 4 · Verb mood and use: label 15 verbs', 'portare – infinitive of indirect statement. Indicative, imperative, the infinitives, participles, every subjunctive use. The list is in “Every case and verb use” above.', 10],
     ['passage', 'Part 4 · Sight passage', 'Translate line by line, then label case and mood. Both passages are probably about Zoch ch. 15; this is the biggest part of the exam (35%).', 20],
-    ['history', 'Part 5 · History from zero: learn 3 essays', 'You answer 2 of the 5 in 15 minutes, so learn 3. Read the chapter notes (10 min). Pick 3 questions and read their model answers (15 min). Close it and write each thesis plus 3 facts (names, dates, Latin terms) from memory, then check (15 min).', 40],
+    ['history', 'Part 5 · History from zero: learn 3 essays', 'Learn questions 2, 3 and 5 (they share facts). For each: read what it’s asking and the 4 points (5 min each). Then tick “Test yourself” and say each point and its facts out loud before you look (15 min). Last, write one from memory in 7 minutes, like the test.', 40],
     ['takes', 'If you have time left: what the verb takes', 'impero + dative + ut vs iubeo + accusative + infinitive.', 5],
   ],
 };
