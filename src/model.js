@@ -431,7 +431,7 @@ export function cramItems(store, lessons, keep = () => true, n = 25, kind = 'le'
 // How many of the chosen words you got right the last time you saw them (Latin → English).
 export function cramLeft(store, lessons, keep) {
   const ps = freePool(store, { lessons, unlearned: true }).filter((p) => keep(p.card));
-  const right = ps.filter((p) => { const k = cardOf(store, { setId: p.set.id, card: p.card, kind: 'le', key: p.card.id + '|le' }); return k && k.lastGrade > 1; }).length;
+  const right = ps.filter((p) => { const k = cardOf(store, { docName: p.set.doc, key: p.card.id + '|le' }); return k && k.lastGrade > 1; }).length;
   return { total: ps.length, left: ps.length - right };
 }
 // Cards that are already in the schedule can count toward it (when asked); a word you haven't learned never gets scheduled by free practice.
