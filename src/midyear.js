@@ -4,15 +4,23 @@
 export const USES = {
   'nom-subj': ['Nominative: subject', 'Does the action of the verb.'],
   'nom-pred': ['Nominative: predicate nominative', 'Renames the subject after sum, or a passive like factus est.'],
+  appos: ['Apposition (same case as the noun it renames)', 'A noun next to another noun, in the same case, renaming it: Caesar, dux Romanorum = Caesar, the general of the Romans.'],
   'gen-poss': ['Genitive: possession', '“of”: whose it is or what it belongs to.'],
   'gen-part': ['Genitive: partitive (of the whole)', 'The whole that a part is taken from: pars militum = part of the soldiers.'],
+  'gen-desc': ['Genitive of description', 'A noun + adjective describing a person or thing: vir magnae virtutis = a man of great courage.'],
   'dat-io': ['Dative: indirect object', '“to / for” someone, with verbs of giving, showing, telling.'],
   'dat-verb': ['Dative with a special verb', 'impero, persuadeo, noceo, pareo, credo, faveo… take the dative.'],
   'dat-adj': ['Dative with an adjective', 'amicus, inimicus, similis, gratus + dative: friendly to.'],
+  'dat-comp': ['Dative with a compound verb', 'Verbs with a prefix (prae-, inter-, ob-, sub-…): Labienum castris praefecit = he put Labienus in charge of the camp.'],
+  'dat-purp': ['Dative of purpose (double dative)', 'What something is FOR, often with a dative of the person too: legionem auxilio misit = he sent a legion as (for) help.'],
+  'dat-poss': ['Dative of possession', 'With a form of sum, the owner is dative: mihi est liber = I have a book.'],
   'acc-do': ['Accusative: direct object', 'Receives the action of the verb.'],
   'acc-to': ['Accusative: place to which', 'Motion toward: in / ad + accusative, or a city name alone (Romam).'],
   'acc-time': ['Accusative: extent of time', 'How long: multas horas = for many hours.'],
+  'acc-space': ['Accusative: extent of space', 'How far or how big: tria milia passuum = (for) three miles; decem pedes altus = ten feet high.'],
   'acc-inf': ['Accusative: subject of an infinitive', 'In indirect statement or after iubeo, the infinitive’s subject is accusative.'],
+  'acc-two': ['Accusative: predicate accusative (two accusatives)', 'With call, name, elect, make: Caesarem consulem creaverunt = they elected Caesar consul. consulem is the 2nd accusative.'],
+  'acc-prep': ['Accusative with a preposition', 'ad, ante, apud, circum, contra, inter, ob, per, post, propter, trans take the accusative: trans flumen = across the river.'],
   'abl-means': ['Ablative of means', 'With what thing, no preposition: gladiis = with swords.'],
   'abl-manner': ['Ablative of manner', 'How it is done: (cum +) a noun with an adjective, magna virtute = with great courage.'],
   'abl-acc': ['Ablative of accompaniment', 'With whom: cum + a person or an army.'],
@@ -22,6 +30,13 @@ export const USES = {
   'abl-where': ['Ablative: place where', 'Where: in + ablative.'],
   'abl-from': ['Ablative: place from which', 'Motion away: a / ab, e / ex, de + ablative, or a city name alone (Roma).'],
   'abl-sep': ['Ablative of separation', 'Freed or kept from something: periculo liberavit = freed from danger.'],
+  'abl-cause': ['Ablative of cause', 'WHY, with no preposition: timore fugerunt = they fled because of fear.'],
+  'abl-resp': ['Ablative of respect', 'In what way / in what respect: virtute superabant = they surpassed (them) in courage.'],
+  'abl-desc': ['Ablative of description', 'Like the genitive of description, often for looks: vir magno corpore = a man with a large body.'],
+  'abl-comp': ['Ablative of comparison', '“than”, with a comparative and no quam: clarior Pompeio = more famous than Pompey.'],
+  'abl-deg': ['Ablative of degree of difference', 'BY HOW MUCH, with a comparative or post / ante: multo altior = much higher; paulo post = a little later.'],
+  'abl-abs': ['Ablative absolute (the noun)', 'A noun + participle (or two nouns) in the ablative, set off by commas: oppido capto = with the town captured; Caesare duce = with Caesar as leader.'],
+  loc: ['Locative: place where (cities, domus)', 'No preposition, for city names and domus: Romae = at Rome, domi = at home.'],
   voc: ['Vocative: direct address', 'Someone being spoken to.'],
   ind: ['Indicative: main verb', 'States a fact (or asks a question) in the main clause.'],
   imp: ['Imperative: command', 'A direct order: servate! = keep!'],
@@ -100,7 +115,69 @@ export const PASSAGES = [
 
 const plain = (la) => la.replace(/\{([^:}]+):[^}]+\}/g, '$1');
 // Every labeled word as its own item: { p (passage index), l (line index), word, code, sentence (with only this word bracketed), la, en }.
-export const MARKS = PASSAGES.flatMap((P, p) => P.lines.flatMap(([la, en], l) => {
+// Short example sentences, about two per case use (p = -1 in MARKS: examples, not a passage).
+export const EXAMPLES = [
+  ['{Milites:nom-subj} castra muniverunt.', 'The soldiers fortified the camp.'],
+  ['Caesar erat {dux:nom-pred} bonus.', 'Caesar was a good general.'],
+  ['Caesar, {dux:appos} Romanorum, Gallos vicit.', 'Caesar, the general of the Romans, defeated the Gauls.'],
+  ['Romam, {urbem:appos} magnam, vidimus.', 'We saw Rome, a great city.'],
+  ['Castra {hostium:gen-poss} capta sunt.', 'The camp of the enemy was captured.'],
+  ['Pars {copiarum:gen-part} in castris mansit.', 'Part of the troops stayed in camp.'],
+  ['Multi {militum:gen-part} fugerunt.', 'Many of the soldiers fled.'],
+  ['Caesar erat vir magnae {virtutis:gen-desc}.', 'Caesar was a man of great courage.'],
+  ['Erat murus decem {pedum:gen-desc}.', 'It was a wall of ten feet.'],
+  ['Puer {puellae:dat-io} donum dedit.', 'The boy gave the girl a gift.'],
+  ['Nuntius {consuli:dat-io} victoriam nuntiavit.', 'The messenger reported the victory to the consul.'],
+  ['{Tibi:dat-verb} credo.', 'I believe you.'],
+  ['Dux {militibus:dat-verb} imperavit ut pugnarent.', 'The general ordered the soldiers to fight.'],
+  ['Galli erant {Romanis:dat-adj} inimici.', 'The Gauls were unfriendly to the Romans.'],
+  ['Filius est {patri:dat-adj} similis.', 'The son is like his father.'],
+  ['Caesar Labienum {castris:dat-comp} praefecit.', 'Caesar put Labienus in charge of the camp.'],
+  ['Galli {proelio:dat-comp} non interfuerunt.', 'The Gauls did not take part in the battle.'],
+  ['Caesar legionem {auxilio:dat-purp} misit.', 'Caesar sent a legion as help.'],
+  ['Ea res {saluti:dat-purp} nobis fuit.', 'That thing was a means of safety for us.'],
+  ['{Mihi:dat-poss} est liber.', 'I have a book.'],
+  ['{Caesari:dat-poss} erant multae legiones.', 'Caesar had many legions.'],
+  ['Romani {oppidum:acc-do} oppugnaverunt.', 'The Romans attacked the town.'],
+  ['Milites {Romam:acc-to} redierunt.', 'The soldiers returned to Rome.'],
+  ['Galli in {silvas:acc-to} fugerunt.', 'The Gauls fled into the woods.'],
+  ['Multos {annos:acc-time} in Gallia mansit.', 'He stayed in Gaul for many years.'],
+  ['Tres {dies:acc-time} pugnaverunt.', 'They fought for three days.'],
+  ['Milites tria {milia:acc-space} passuum processerunt.', 'The soldiers advanced three miles.'],
+  ['Murus erat decem {pedes:acc-space} altus.', 'The wall was ten feet high.'],
+  ['Dux {milites:acc-inf} pugnare iussit.', 'The general ordered the soldiers to fight.'],
+  ['Nuntius dixit {hostes:acc-inf} venire.', 'The messenger said that the enemy was coming.'],
+  ['Romani Caesarem {consulem:acc-two} creaverunt.', 'The Romans elected Caesar consul.'],
+  ['Eum {regem:acc-two} appellaverunt.', 'They called him king.'],
+  ['Copias trans {flumen:acc-prep} duxit.', 'He led the troops across the river.'],
+  ['Propter {timorem:acc-prep} fugerunt.', 'They fled because of fear.'],
+  ['Hostes {pilis:abl-means} vulneraverunt.', 'They wounded the enemy with javelins.'],
+  ['Summa cum {virtute:abl-manner} pugnaverunt.', 'They fought with the greatest courage.'],
+  ['Caesar cum {legionibus:abl-acc} venit.', 'Caesar came with the legions.'],
+  ['Oppidum a {Romanis:abl-agent} captum est.', 'The town was captured by the Romans.'],
+  ['Prima {luce:abl-when} castra moverunt.', 'At dawn they broke camp.'],
+  ['Eo {tempore:abl-when} Caesar in Gallia erat.', 'At that time Caesar was in Gaul.'],
+  ['Paucis {horis:abl-within} pervenerunt.', 'They arrived within a few hours.'],
+  ['In {colle:abl-where} castra posuit.', 'He pitched camp on the hill.'],
+  ['Ex {urbe:abl-from} fugerunt.', 'They fled out of the city.'],
+  ['{Roma:abl-from} discessit.', 'He left Rome.'],
+  ['Romani hostes {oppido:abl-sep} prohibuerunt.', 'The Romans kept the enemy from the town.'],
+  ['Milites {timore:abl-cause} fugerunt.', 'The soldiers fled because of fear.'],
+  ['Galli {iniuriis:abl-cause} incitati sunt.', 'The Gauls were stirred up because of the wrongs.'],
+  ['Helvetii {virtute:abl-resp} reliquos Gallos superabant.', 'The Helvetians surpassed the other Gauls in courage.'],
+  ['Hi omnes {lingua:abl-resp} inter se differunt.', 'These all differ from one another in language.'],
+  ['Erat vir magno {corpore:abl-desc}.', 'He was a man with a large body.'],
+  ['Caesar erat clarior {Pompeio:abl-comp}.', 'Caesar was more famous than Pompey.'],
+  ['Nihil est {libertate:abl-comp} melius.', 'Nothing is better than freedom.'],
+  ['{Paulo:abl-deg} post Caesar venit.', 'A little later Caesar came.'],
+  ['Hic mons {multo:abl-deg} altior est.', 'This mountain is much higher.'],
+  ['{Oppido:abl-abs} capto, milites discesserunt.', 'With the town captured, the soldiers left.'],
+  ['{Caesare:abl-abs} duce, Romani vicerunt.', 'With Caesar as leader, the Romans won.'],
+  ['Caesar {Romae:loc} erat.', 'Caesar was at Rome.'],
+  ['Pater {domi:loc} mansit.', 'Father stayed at home.'],
+  ['Quid facis, {amice:voc}?', 'What are you doing, friend?'],
+];
+export const MARKS = [...PASSAGES.map((P, p) => [P.lines, p]), [EXAMPLES, -1]].flatMap(([lines, p]) => lines.flatMap(([la, en], l) => {
   const out = [];
   la.replace(/\{([^:}]+):([^}]+)\}/g, (m, word, code) => {
     out.push({ p, l, word, code, la: plain(la), en, sentence: plain(la.replace(m, '[' + word + ']')) });
@@ -113,9 +190,11 @@ export const LINES = PASSAGES.flatMap((P, p) => P.lines.map(([la, en], l) => ({ 
 
 const shuf = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 const family = (code) => (isVerbUse(code) ? code.split('-')[0].replace('part', 'part') : code.split('-')[0]);
+// Uses that can both be right for one word (in Graeciam is place to which AND acc. with a preposition): never offer one as a wrong choice for the other.
+const CLASH = { 'acc-to': ['acc-prep'], 'acc-prep': ['acc-to'], 'dat-comp': ['dat-verb'], 'dat-verb': ['dat-comp'], 'gen-desc': ['abl-desc'], 'abl-desc': ['gen-desc'] };
 // Four choices: the answer, two from the same case / mood (the real confusions), one from elsewhere on the same side.
 function useChoices(code) {
-  const side = Object.keys(USES).filter((c) => c !== code && isVerbUse(c) === isVerbUse(code));
+  const side = Object.keys(USES).filter((c) => c !== code && isVerbUse(c) === isVerbUse(code) && !(CLASH[code] || []).includes(c));
   const near = shuf(side.filter((c) => family(c) === family(code))).slice(0, 2);
   const far = shuf(side.filter((c) => !near.includes(c))).slice(0, 3 - near.length);
   return shuf([code, ...near, ...far]).map((c) => ({ id: c, label: USES[c][0], sub: '' }));
@@ -128,7 +207,7 @@ export function usesQ(topic, mark) {
   return {
     topic: verb ? 'mooduse' : 'caseuse', choice: true, head: null, sentence: m.sentence, en: m.en, choices: useChoices(m.code), answer: m.code,
     prompt: verb ? 'Mood and use of the highlighted verb?' : 'Case and use of the highlighted word?', ask: verb ? 'mood and use' : 'case and use',
-    why: USES[m.code][1], rule: verb ? 'mooduse' : 'caseuse', id: 'use:' + m.p + ':' + m.l + ':' + m.word, tag: PASSAGES[m.p].title,
+    why: USES[m.code][1], rule: verb ? 'mooduse' : 'caseuse', id: 'use:' + m.p + ':' + m.l + ':' + m.word, tag: m.p < 0 ? 'Case-use example' : PASSAGES[m.p].title,
   };
 }
 
@@ -199,3 +278,9 @@ export function takesQ(v) {
   };
 }
 export const takesItems = (n = 15) => shuf(VERB_TAKES).slice(0, n).map((v) => ({ kind: 'gram', q: takesQ(v), topic: 'mooduse', key: 'g' + Math.random() }));
+
+// A round of case-use questions covering as many different uses as possible (one example per use).
+export const caseItems = (n = 20) => shuf(Object.keys(USES).filter((c) => !isVerbUse(c))).slice(0, n).map((c) => {
+  const ms = MARKS.filter((m) => m.code === c), q = usesQ(null, ms[Math.floor(Math.random() * ms.length)]);
+  return { kind: 'gram', q, topic: q.topic, key: 'g' + Math.random() };
+});

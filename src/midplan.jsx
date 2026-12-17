@@ -4,7 +4,10 @@ import { Btn, Panel, cx } from './ui.jsx';
 import { daysUntil, dateOf } from './course.js';
 import { PAPER } from './papers.js';
 import { MISSED_WORDS } from './vocabmiss.js';
-import { TAKES, VERB_TAKES } from './midyear.js';
+import { TAKES, VERB_TAKES, USES, isVerbUse } from './midyear.js';
+// Every noun case use, grouped by case, for the cheat sheet.
+const CASE_GROUPS = [['Nominative', /^(nom|appos)/], ['Genitive', /^gen/], ['Dative', /^dat/], ['Accusative', /^acc/], ['Ablative', /^abl/], ['Vocative and locative', /^(voc|loc)/]]
+  .map(([name, re]) => [name, Object.entries(USES).filter(([c]) => !isVerbUse(c) && re.test(c))]);
 import { SETS, HARD_WORD } from './model.js';
 const HARD_N = SETS.filter((s) => +s.short.slice(1) <= 49).reduce((n, s) => n + s.cards.filter(HARD_WORD).length, 0);
 
@@ -35,6 +38,7 @@ const DAYS = {
   1: [
     ['sort', 'Know it or not? Sort every word', 'Flip through each word in lessons 1–49 (the ones on your sheet are already counted as don’t know) and tap Know or Don’t know. About 2 seconds a word; it saves as you go, so you can stop and come back.', 25],
     ['mine', 'Drill your don’t-know words', 'Your sheet plus everything you marked don’t know. You type the meaning; misses come back. 25 a round, do rounds until they stick.', 20],
+    ['cases', 'Case uses: label 20 nouns', 'Every case use from Jenney’s, one example sentence each: abl. of means, acc. of extent of time, dat. of purpose… The full list is in “Every case use” above. Part 4 is 35%; do 2 rounds.', 12],
     ['takes', 'What the verb takes: impero + dative + ut, iubeo + accusative + infinitive…', 'Pick what each verb takes; after each one you see an example sentence. The full list is in “What each verb takes” above. 15 questions; do 2 rounds.', 10],
     ['small', 'Small words: adverbs, prepositions, conjunctions', 'procul, sic, tam, tot, mox, ob, propter… 99 of them, 25 at a time, the ones you missed first. Do it twice.', 10],
     ['lookalike', 'Look-alike verbs: commoveo, dimitto, intermitto, pervenio…', 'Verbs that look like a simpler verb but mean something else. You guessed these from the prefix on your test and lost points. 48 of them; do 2 rounds.', 10],
@@ -47,6 +51,7 @@ const DAYS = {
   ],
   0: [
     ['mine', 'Morning: your don’t-know words, one round', 'The ones you still miss come first.', 8],
+    ['cases', 'Morning: case uses, one round', 'Read “Every case use” first, then label 20.', 8],
     ['takes', 'Morning: what the verb takes, one round', 'impero + dative + ut vs iubeo + accusative + infinitive, and the rest.', 5],
     ['small', 'Morning: small words, one round', 'Adverbs and prepositions, 25 quick cards.', 5],
     ['lookalike', 'Morning: look-alike verbs, one round', 'commoveo, dimitto, pervenio…', 5],
@@ -88,6 +93,20 @@ export function MidyearPlan({ a, doneIds, run }) {
           {WEAK.map(([k, n, v]) => <div key={k}><dt className="text-[15px] font-semibold">{k} <span className="font-normal text-muted">· {n} misses</span></dt><dd className="text-[15px] leading-snug">{v}</dd></div>)}
         </dl>
       </div>
+      <details className="rounded-2xl border border-line p-4">
+        <summary className="cursor-pointer text-[17px] font-bold">Every case use <span className="text-[13px] font-normal text-muted">for labeling nouns and pronouns on the sight passages · click to open</span></summary>
+        <p className="mt-2 text-[15px] leading-snug"><b>How to label:</b> 1) find the case from the ending, 2) ask what job the word does, 3) write both: <i>gladiis – abl. of means</i>. A preposition usually decides it for you (in + abl. = place where, cum + person = accompaniment, a / ab + person with a passive verb = agent). There’s no “ablative of purpose”: purpose is the <b>dative of purpose</b> (auxilio = as help), ad + accusative, or ut + subjunctive.</p>
+        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+          {CASE_GROUPS.map(([name, uses]) => (
+            <section key={name} className="rounded-xl bg-surface px-3.5 py-2.5">
+              <h4 className="text-[15px] font-bold text-accent">{name}</h4>
+              <dl className="mt-1 flex flex-col gap-1.5">
+                {uses.map(([c, [label, why]]) => <div key={c}><dt className="text-[14px] font-semibold">{label.replace(/^(Nominative|Genitive|Dative|Accusative|Ablative|Vocative|Locative): /, '')}</dt><dd className="text-[14px] leading-snug text-muted">{why}</dd></div>)}
+              </dl>
+            </section>
+          ))}
+        </div>
+      </details>
       <details className="rounded-2xl border border-line p-4">
         <summary className="cursor-pointer text-[17px] font-bold">What each verb takes <span className="text-[13px] font-normal text-muted">which case the person goes in, and ut / ne or an infinitive · click to open</span></summary>
         <p className="mt-2 text-[15px] leading-snug"><b>The big trap:</b> impero takes the <b>dative + ut</b> (militibus imperavit ut pugnarent), but iubeo takes the <b>accusative + infinitive</b> (milites pugnare iussit). Both mean “ordered the soldiers to fight.” When you see ut / ne after a verb of asking or ordering, translate it as “to” / “not to.”</p>
