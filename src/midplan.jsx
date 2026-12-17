@@ -160,7 +160,7 @@ export function MidyearPlan({ a, doneIds, run, mineLeft }) {
                 <span className="text-[13px] font-normal text-muted">about {DAYS[k].reduce((n, s) => n + s[3], 0)} min</span></h3>
               <ol className="flex flex-col gap-1.5">
                 {DAYS[k].map(([id, title, why, min], i) => {
-                  const done = isToday && doneIds.includes('mid-' + id);
+                  const done = isToday && (id === 'mine' && mineLeft ? mineLeft.left === 0 : doneIds.includes('mid-' + id));
                   return (
                     <li key={id + i} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-surface px-3.5 py-2.5">
                       <span className={cx('flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold', done ? 'bg-good text-white' : 'bg-sunken text-muted')}>{done ? <Check size={14} /> : i + 1}</span>

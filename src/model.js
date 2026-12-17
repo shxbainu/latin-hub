@@ -424,14 +424,16 @@ export function cramItems(store, lessons, keep = () => true, n = 25, kind = 'le'
     const it = { setId: p.set.id, card: p.card, docName: p.set.doc, kind, key: p.card.id + '|' + kind };
     const k = cardOf(store, it);
     const fixed = k && (k.h || []).slice(-2).filter((g) => g > 1).length === 2;
-    return { it, r: (k ? retrievability(k, at) : 0.5) + Math.random() * 0.15 - (MISSED.has(p.card.forms[0]) && !fixed ? 2 : 0) };
+    return { it, r: (k ? retrievability(k, at) : 0.5) + (rightToday(k) ? 5 : 0) + Math.random() * 0.15 - (MISSED.has(p.card.forms[0]) && !fixed ? 2 : 0) };
   });
   return buildQueue(its.sort((a, b) => a.r - b.r).slice(0, n).map((x) => x.it));
 }
-// How many of the chosen words you got right the last time you saw them (Latin → English).
+// Last answer today was right: only today's answers count toward "all right" on exam day.
+const rightToday = (k) => k && k.lastGrade > 1 && todayKey(k.last) === todayKey();
+// How many of the chosen words you haven't got right yet today (Latin → English).
 export function cramLeft(store, lessons, keep) {
   const ps = freePool(store, { lessons, unlearned: true }).filter((p) => keep(p.card));
-  const right = ps.filter((p) => { const k = cardOf(store, { docName: p.set.doc, key: p.card.id + '|le' }); return k && k.lastGrade > 1; }).length;
+  const right = ps.filter((p) => rightToday(cardOf(store, { docName: p.set.doc, key: p.card.id + '|le' }))).length;
   return { total: ps.length, left: ps.length - right };
 }
 // Cards that are already in the schedule can count toward it (when asked); a word you haven't learned never gets scheduled by free practice.
