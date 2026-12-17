@@ -77,7 +77,7 @@ const DAYS = {
     ['conj', 'Part 2 · Conjugations: 20 verb forms', 'Now drill it: present, imperfect, future, perfect system, perfect passives, sum and possum: “1st person plural present active indicative of amo = amamus.”', 10],
     ['pp', 'Part 2 · Principal parts: 20 verbs', 'See the verb, type all four parts: teneo, tenere, tenui, tentum. Needed for every perfect and passive form.', 10],
     ['subj', 'Part 2 · Making subjunctives: 20 forms', 'Present (amet, moneat, regat, audiat), imperfect (infinitive + -m), perfect (-erim), pluperfect (-issem), active and passive.', 15],
-    ['lpron', 'Part 2 · Learn the personal pronouns, step by step', 'ego, tu, nos, vos, sui, is / ea / id, one small table at a time, with a question after each.', 6],
+    ['lpron', 'Part 2 · Personal pronouns: fill out the whole chart', 'Type every form of ego, nos, tu, vos, sui, then is / ea / id, from memory. Check, then redo the wrong boxes until both charts are all right.', 8],
     ['decl', 'Part 2 · Declensions and pronouns: 20 forms', '“Gen. sing. of rex = regis.” Noun endings (mari, vestium, auribus), plus ego, tu, is, hic, ille, qui.', 10],
     ['pinf', 'Part 2 · Participles, infinitives, commands: 15 forms', 'Your 2nd-weakest area on your papers: ferens, scriptus, secuturus, amari, regi, audi.', 10],
     ['sent', 'Part 3 · Sentences: translate, label the subjunctive', 'Like the test: translate each sentence, name each subjunctive (nuntiaret – purpose clause). Not every sentence has one, so check the verb first.', 20],
@@ -101,7 +101,7 @@ const WEAK = [
   ['Vocative', 3, '-us → -e (Brute); -ius → -i (Luci Corneli).'],
 ];
 
-function LessonCard({ title, line, mins, onLearn, chart }) {
+function LessonCard({ title, line, mins, onLearn, chart, learnLabel, extra }) {
   const [show, setShow] = useState(false);
   return (
     <section className={cx('flex flex-col gap-3 rounded-2xl border border-line p-4', show && 'lg:col-span-2')}>
@@ -110,7 +110,8 @@ function LessonCard({ title, line, mins, onLearn, chart }) {
         <p className="text-[15px] leading-snug text-muted">{line}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Btn variant="primary" size="sm" onClick={onLearn}><GraduationCap size={15} />Learn it step by step · {mins} min</Btn>
+        <Btn variant="primary" size="sm" onClick={onLearn}><GraduationCap size={15} />{learnLabel || 'Learn it step by step'} · {mins} min</Btn>
+        {extra}
         <Btn size="sm" onClick={() => setShow(!show)}><Table size={15} />{show ? 'Hide the chart' : 'Just show the chart'}</Btn>
       </div>
       {show && chart}
@@ -156,8 +157,9 @@ export function MidyearPlan({ a, doneIds, run, mineLeft, learn }) {
       <div className="grid gap-3 lg:grid-cols-2">
         <LessonCard title="3rd and 4th conjugation" line="rego, capio, audio: why their endings are different, the future trap, and the vowel trick. 9 short steps, each with a question." mins={8}
           onLearn={() => learn('conj')} chart={<LessonTable table={CONJ_CHART} />} />
-        <LessonCard title="Personal pronouns" line="ego, tu, nos, vos, sui, is / ea / id: one small table at a time (mihi, tui, vobis were on your test). 7 steps, each with a question." mins={6}
-          onLearn={() => learn('pron')} chart={<div className="flex flex-col gap-3">{LESSONS.pron.steps.slice(0, 5).map((st) => <div key={st.h}><p className="mb-1 text-[14px] font-bold">{st.h}</p><LessonTable table={st.table} /></div>)}</div>} />
+        <LessonCard title="Personal pronouns" line="ego, tu, nos, vos, sui, is / ea / id. Fill out the whole chart from memory, check it, then redo just the boxes you got wrong (mihi, tui, vobis were on your test)." mins={8}
+          learnLabel="Fill out the whole chart" onLearn={() => learn('pronchart')}
+          extra={<Btn size="sm" onClick={() => learn('pron')}>Step-by-step lesson</Btn>} chart={<div className="flex flex-col gap-3">{LESSONS.pron.steps.slice(0, 5).map((st) => <div key={st.h}><p className="mb-1 text-[14px] font-bold">{st.h}</p><LessonTable table={st.table} /></div>)}</div>} />
       </div>
       <details className="rounded-2xl border border-line p-4">
         <summary className="cursor-pointer text-[17px] font-bold">Every case and verb use <span className="text-[13px] font-normal text-muted">for labeling nouns, pronouns and verbs on the sight passages · click to open</span></summary>
