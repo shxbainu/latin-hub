@@ -94,7 +94,7 @@ export function StepLesson({ lesson, onExit }) {
         <Panel className="flex flex-col gap-4 p-6">
           <p className="text-[13px] font-semibold text-accent">Step {at + 1} of {order.length}</p>
           <h2 className="-mt-3 text-[26px] font-bold leading-tight tracking-tight">{step.h}</h2>
-          <p className="max-w-[70ch] text-[18px] leading-relaxed">{step.say}</p>
+          {!hidden && <p className="max-w-[70ch] text-[18px] leading-relaxed">{step.say}</p>}
           {step.table && <LessonTable table={step.table} />}
           {hidden && <p className="rounded-xl border border-dashed border-line px-4 py-3 text-[16px] text-muted">The facts are hidden now. Answer from memory.</p>}
           {step.facts && !hidden && (
