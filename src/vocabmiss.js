@@ -16,3 +16,7 @@ similis Troianus pax lux vox respondeo Britannia Britannus Gallus Graecia Helvet
 scribo curro libertas nox timor homo lex pars vinum murus domus exercitus manus senatus audio dormio venio dies res publicus possum absum
 adsum difficilis dissimilis nobilis toga victor unus ipse idem credo scio luna sol stella senator aurum centurio forum oculus immortalis
 privatus necesse communis`.split(/\s+/);
+// Words from the student's own diagnostic sheet (Dec 16): always count as "don't know" in the sort.
+export const SHEET_WORDS = `talis ibi multitudo eo iniquus committo paene tamen excedo traduco probo valeo trado adventus paulum postulo
+propinquus propter interim -ne copia munio cedo proelium moneo valles locus tandem reddo iniuria pervenio inimicus unde contineo delecto
+collis quod iacio vel etiam tam officium discedo`.split(/\s+/);

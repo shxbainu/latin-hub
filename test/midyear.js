@@ -1,6 +1,8 @@
 // Midyear: sight passages, case / mood labels, history notes.
 import { USES, PASSAGES, MARKS, LINES, usesQ, isVerbUse } from '../src/midyear.js';
 import { HISTORY } from '../src/history.js';
+import { SHEET_WORDS } from '../src/vocabmiss.js';
+import { SETS } from '../src/model.js';
 let bad = 0; const fail = (...m) => { bad++; console.log('FAIL', ...m); };
 MARKS.forEach((m) => {
   if (!USES[m.code]) fail('unknown use code', m.code, m.la);
@@ -16,5 +18,7 @@ for (let i = 0; i < 300; i++) {
 }
 ['caseuse', 'mooduse'].forEach((t) => { for (let i = 0; i < 50; i++) if (usesQ(t).topic !== t) fail('wrong topic from usesQ', t); });
 if (HISTORY.essays.length !== 5 || HISTORY.essays.some((e) => !e.q || !e.thesis || !e.model || e.points.length < 4)) fail('history essays');
+const heads = new Set(SETS.filter((s) => +s.short.slice(1) <= 49).flatMap((s) => s.cards.map((c) => c.forms[0])));
+SHEET_WORDS.forEach((w) => { if (!heads.has(w)) fail('sheet word not in lessons 1-49', w); });
 if (!bad) console.log('midyear ok');
 process.exitCode = bad ? 1 : 0;

@@ -5,7 +5,7 @@ import { Btn, Chip, Panel, Ring, Roll, GenderDot, cx, EASE } from './ui.jsx';
 import { Session } from './study.jsx';
 import {
   SETS, SET, dueItems, endOfToday, buildQueue, grammarQ, weakTopics, troubleWords, patternsThisWeek, PATTERNS, streak, todayKey,
-  isLearned, allItems, genderClass, cardOf, itemAssessment, prepItems, setOfLesson, TNAME, readiness, cramItems, SMALL_WORD, LOOKALIKE_WORD, HARD_WORD,
+  isLearned, allItems, genderClass, cardOf, itemAssessment, prepItems, setOfLesson, TNAME, readiness, cramItems, SMALL_WORD, LOOKALIKE_WORD, HARD_WORD, MINE_WORD,
 } from './model.js';
 import { lessonText } from './mock.jsx';
 import { upcoming, nextAssessment, daysUntil, dateOf } from './course.js';
@@ -13,6 +13,7 @@ import { AssessmentCard, PrepSession, whenText, readyOf, usesItems, passageItems
 import { MidyearPlan } from './midplan.jsx';
 import { paperItems } from './papers.js';
 import { Learn } from './setview.jsx';
+import { SortWords } from './sortwords.jsx';
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -44,6 +45,7 @@ export function Today({ store, go }) {
   const [session, setSession] = useState(null);
   const [learn, setLearn] = useState(null);
   const [prep, setPrep] = useState(null);
+  const [sorting, setSorting] = useState(false);
   const hub = store.get('hub');
   const gram = store.get('grammar');
   const due = dueItems(store, endOfToday());
@@ -56,6 +58,8 @@ export function Today({ store, go }) {
 
   if (prep) return <PrepSession store={store} a={prep.a || prep} startView={prep.view} go={go} onExit={() => setPrep(null)} />;
   if (session) return <Session store={store} items={session.items} title={session.title} onExit={() => { if (session.step) markDone(session.step); setSession(null); }} emptyText="All caught up" />;
+  const mine = () => setSession({ items: cramItems(store, sorting.lessons, MINE_WORD(store)), title: 'Midyear · your don’t-know words', step: 'mid-mine' });
+  if (sorting) return <SortWords store={store} lessons={sorting.lessons} onExit={() => { markDone('mid-sort'); setSorting(false); }} onPractice={() => { markDone('mid-sort'); mine(); setSorting(false); }} />;
   if (learn) {
     const unit = { key: 'a:' + learn.id, title: learn.title, sub: '', sets: learn.lessons.map(setOfLesson).filter(Boolean) };
     return (
@@ -72,7 +76,9 @@ export function Today({ store, go }) {
   const runMid = (id) => {
     const sess = (items, title) => setSession({ items, title, step: 'mid-' + id });
     const once = (f) => { markDone('mid-' + id); f(); };
-    if (id === 'vocab') sess(cramItems(store, mid.lessons), 'Midyear · vocab: Latin → English, lessons 1–49');
+    if (id === 'sort') setSorting({ lessons: mid.lessons });
+    else if (id === 'mine') sess(cramItems(store, mid.lessons, MINE_WORD(store)), 'Midyear · your don’t-know words');
+    else if (id === 'vocab') sess(cramItems(store, mid.lessons), 'Midyear · vocab: Latin → English, lessons 1–49');
     else if (id === 'hard') sess(cramItems(store, mid.lessons, HARD_WORD), 'Midyear · hard words: the ones that aren’t obvious');
     else if (id === 'lookalike') sess(cramItems(store, mid.lessons, LOOKALIKE_WORD), 'Midyear · look-alike verbs: commoveo, dimitto, pervenio…');
     else if (id === 'small') sess(cramItems(store, mid.lessons, SMALL_WORD), 'Midyear · small words: adverbs, prepositions, conjunctions');

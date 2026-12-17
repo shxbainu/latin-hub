@@ -7,7 +7,7 @@ import { review, retrievability, DAY, MIN } from './fsrs.js';
 import { LESSON_RAW, LESSON_SYN, LESSON_HOOK } from './lessons.js';
 import { CLAUSES, CLAUSE_TYPES, CLAUSE_NAME, CLUE, SEQ_FRAMES, SEQ_KEY, SEQ_LABEL } from './clauses.js';
 import { usesQ } from './midyear.js';
-import { MISSED_WORDS, EASY_WORDS } from './vocabmiss.js';
+import { MISSED_WORDS, EASY_WORDS, SHEET_WORDS } from './vocabmiss.js';
 import { ASSESS, assessmentFor, assessmentForTopic, deadlineMs, daysUntil, REVIEWS } from './course.js';
 
 export { G, G_RULE, gCheck, rule3, GNAME, entryRest, fieldLabels, normLatin, glosses, hasExtraForms };
@@ -413,6 +413,11 @@ export const LOOKALIKE_WORD = (c) => LOOKALIKE.has(c.forms[0]);
 const MISSED = new Set(MISSED_WORDS), EASY = new Set(EASY_WORDS);
 // Hard = not obvious: everything except easy words, small words and look-alikes (which have their own drills), plus anything you missed.
 export const HARD_WORD = (c) => MISSED.has(c.forms[0]) || (!EASY.has(c.forms[0]) && !SMALL_WORD(c) && !LOOKALIKE_WORD(c));
+// Know / don't-know sort: words on the student's sheet, plus every word they marked "don't know".
+const SHEET = new Set(SHEET_WORDS);
+export const ON_SHEET = (c) => SHEET.has(c.forms[0]);
+export const sortedOf = (store) => store.get('hub').sorted || {};
+export const MINE_WORD = (store) => { const s = sortedOf(store); return (c) => ON_SHEET(c) || s[c.id] === 'd'; };
 export function cramItems(store, lessons, keep = () => true, n = 25) {
   const at = Date.now();
   const its = freePool(store, { lessons, unlearned: true }).filter((p) => keep(p.card)).map((p) => {

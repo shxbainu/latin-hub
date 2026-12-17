@@ -32,6 +32,8 @@ const DAYS = {
     ['history', 'History: outline 2 essays from memory, then check', 'Write the thesis and 4 points first, then open the outline.', 15],
   ],
   1: [
+    ['sort', 'Know it or not? Sort every word', 'Flip through each word in lessons 1–49 (the ones on your sheet are already counted as don’t know) and tap Know or Don’t know. About 2 seconds a word; it saves as you go, so you can stop and come back.', 25],
+    ['mine', 'Drill your don’t-know words', 'Your sheet plus everything you marked don’t know. You type the meaning; misses come back. 25 a round, do rounds until they stick.', 20],
     ['small', 'Small words: adverbs, prepositions, conjunctions', 'procul, sic, tam, tot, mox, ob, propter… 99 of them, 25 at a time, the ones you missed first. Do it twice.', 10],
     ['lookalike', 'Look-alike verbs: commoveo, dimitto, intermitto, pervenio…', 'Verbs that look like a simpler verb but mean something else. You guessed these from the prefix on your test and lost points. 48 of them; do 2 rounds.', 10],
     ['hard', 'Hard words: copia, iubeo, cedo, gero, spatium…', 'The ' + HARD_N + ' words in lessons 1–49 that aren’t obvious (easy ones like puella and video are left out). Words you missed on tests come first. 25 a round; do as many rounds as you can.', 20],
@@ -42,6 +44,7 @@ const DAYS = {
     ['mock', 'If you still have energy: midyear mock', 'Every Latin part, timed.', 15],
   ],
   0: [
+    ['mine', 'Morning: your don’t-know words, one round', 'The ones you still miss come first.', 8],
     ['small', 'Morning: small words, one round', 'Adverbs and prepositions, 25 quick cards.', 5],
     ['lookalike', 'Morning: look-alike verbs, one round', 'commoveo, dimitto, pervenio…', 5],
     ['hard', 'Morning: hard words, one round', 'Only the ones you still miss come first.', 5],
