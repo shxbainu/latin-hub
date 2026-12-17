@@ -5,7 +5,7 @@ import { Btn, Chip, Panel, Ring, Roll, GenderDot, cx, EASE } from './ui.jsx';
 import { Session } from './study.jsx';
 import {
   SETS, SET, dueItems, endOfToday, buildQueue, grammarQ, weakTopics, troubleWords, patternsThisWeek, PATTERNS, streak, todayKey,
-  isLearned, allItems, genderClass, cardOf, itemAssessment, prepItems, setOfLesson, TNAME, readiness, cramItems, SMALL_WORD, LOOKALIKE_WORD, HARD_WORD, MINE_WORD,
+  isLearned, allItems, genderClass, cardOf, itemAssessment, prepItems, setOfLesson, TNAME, readiness, cramItems, cramLeft, SMALL_WORD, LOOKALIKE_WORD, HARD_WORD, MINE_WORD,
 } from './model.js';
 import { lessonText } from './mock.jsx';
 import { upcoming, nextAssessment, daysUntil, dateOf } from './course.js';
@@ -156,7 +156,7 @@ export function Today({ store, go }) {
         </div>
       </header>
 
-      {mid && <MidyearPlan a={mid} doneIds={stepsDone} run={runMid} />}
+      {mid && <MidyearPlan a={mid} doneIds={stepsDone} run={runMid} mineLeft={cramLeft(store, mid.lessons, MINE_WORD(store))} />}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="flex min-w-0 flex-col gap-6">
           {first ? (

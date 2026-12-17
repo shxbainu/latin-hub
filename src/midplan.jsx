@@ -60,17 +60,17 @@ const DAYS = {
     ['mock', 'If you still have energy: midyear mock', 'Every Latin part, timed.', 15],
   ],
   0: [
-    ['mine', 'Vocab: your don’t-know words, 2 rounds', 'The words you sorted as don’t know, plus your sheet. Misses come first. Type the meaning. Vocab is only 10%, so stop after 2 rounds.', 25],
-    ['conj', 'Conjugations: 20 verb forms', 'Present, imperfect, future, perfect system, perfect passives, sum and possum. Read the rule on every miss.', 25],
-    ['pp', 'Principal parts: 20 verbs', 'See the verb, type all four parts: teneo, tenere, tenui, tentum. Needed for every perfect and passive form.', 20],
-    ['subj', 'Making subjunctives: 20 forms', 'Present (amet, moneat, regat, audiat), imperfect (infinitive + -m), perfect (-erim), pluperfect (-issem), active and passive.', 20],
-    ['decl', 'Declensions and pronouns: 20 forms', 'Noun endings (mari, vestium, auribus), plus ego, tu, is, hic, ille, qui.', 20],
-    ['cases', 'Case uses: label 20 nouns, 2 rounds', 'Open “Every case use” above first. Part 4 (sight) is 35%.', 20],
-    ['clause', 'Subjunctive uses and sequence: 15 questions', 'Purpose, result, indirect command, indirect question, cum, fear: which one, and which tense.', 15],
+    ['mine', 'Vocab: every don’t-know word until all are right', 'All the words you sorted as don’t know, plus your sheet, 25 a round. Words you got right stop coming; misses keep coming back. Do rounds until the counter below says 0.', 60],
+    ['conj', 'Conjugations: 20 verb forms', 'Present, imperfect, future, perfect system, perfect passives, sum and possum. Read the rule on every miss.', 15],
+    ['pp', 'Principal parts: 20 verbs', 'See the verb, type all four parts: teneo, tenere, tenui, tentum. Needed for every perfect and passive form.', 15],
+    ['subj', 'Making subjunctives: 20 forms', 'Present (amet, moneat, regat, audiat), imperfect (infinitive + -m), perfect (-erim), pluperfect (-issem), active and passive.', 15],
+    ['decl', 'Declensions and pronouns: 20 forms', 'Noun endings (mari, vestium, auribus), plus ego, tu, is, hic, ille, qui.', 15],
+    ['cases', 'Case uses: label 20 nouns', 'Open “Every case use” above first. Part 4 (sight) is 35%.', 20],
+    ['clause', 'Subjunctive uses and sequence: 15 questions', 'Purpose, result, indirect command, indirect question, cum, fear: which one, and which tense.', 10],
     ['takes', 'What the verb takes: one round', 'impero + dative + ut vs iubeo + accusative + infinitive.', 10],
+    ['history', 'History from zero: learn 3 essays', 'You answer 2 of the 5 in 15 minutes, so learn 3. Read the chapter notes (10 min). Pick 3 questions and read their model answers (15 min). Close it and write each thesis plus 3 facts (names, dates, Latin terms) from memory, then check (15 min).', 40],
     ['passage', 'Sight passage', 'Translate line by line, then label case and mood. This is the biggest part of the exam.', 20],
-    ['history', 'History: reread your 3 model answers', 'Thesis, then the names, dates and Latin terms. Then say one out loud from memory.', 20],
-    ['papers', 'Your paper mistakes, one last round', 'The ones you still miss come first.', 15],
+    ['papers', 'If you have time left: paper mistakes', 'The ones you still miss come first.', 10],
   ],
 };
 
@@ -85,7 +85,7 @@ const WEAK = [
   ['Vocative', 3, '-us → -e (Brute); -ius → -i (Luci Corneli).'],
 ];
 
-export function MidyearPlan({ a, doneIds, run }) {
+export function MidyearPlan({ a, doneIds, run, mineLeft }) {
   const left = daysUntil(a);
   const today = Math.min(3, left);
   const day = (k) => { const d = new Date(dateOf(a)); d.setDate(d.getDate() - k); return d.toLocaleDateString(undefined, { weekday: 'long' }); };
@@ -164,7 +164,7 @@ export function MidyearPlan({ a, doneIds, run }) {
                   return (
                     <li key={id + i} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-surface px-3.5 py-2.5">
                       <span className={cx('flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold', done ? 'bg-good text-white' : 'bg-sunken text-muted')}>{done ? <Check size={14} /> : i + 1}</span>
-                      <span className="min-w-0 flex-1 basis-[240px]"><span className={cx('block text-[16px] font-semibold', done && 'text-muted line-through decoration-1')}>{title}</span><span className="block text-[14px] text-muted">{why} · {min} min</span></span>
+                      <span className="min-w-0 flex-1 basis-[240px]"><span className={cx('block text-[16px] font-semibold', done && 'text-muted line-through decoration-1')}>{title}</span><span className="block text-[14px] text-muted">{why} · {min} min</span>{id === 'mine' && mineLeft && <span className={cx('block text-[14px] font-semibold', mineLeft.left ? 'text-accent' : 'text-good')}>{mineLeft.left ? mineLeft.left + ' of ' + mineLeft.total + ' still not right · keep going until this says 0' : 'All ' + mineLeft.total + ' right. Done.'}</span>}</span>
                       {isToday && <Btn size="sm" variant={done ? 'ghost' : 'soft'} onClick={() => run(id)}>{done ? 'Again' : 'Start'} <ArrowRight size={14} /></Btn>}
                     </li>
                   );
