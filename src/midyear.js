@@ -131,3 +131,71 @@ export function usesQ(topic, mark) {
     why: USES[m.code][1], rule: verb ? 'mooduse' : 'caseuse', id: 'use:' + m.p + ':' + m.l + ':' + m.word, tag: PASSAGES[m.p].title,
   };
 }
+
+/* ---------- What each verb takes (case of the person, ut / ne, infinitive…) ---------- */
+export const TAKES = {
+  'dat-ut': ['Dative + ut / ne', 'Indirect command. The person told is dative: militibus imperavit ut… = he ordered the soldiers to…'],
+  'acc-ut': ['Accusative + ut / ne', 'Indirect command. The person asked is accusative: matrem rogavit ut… = she asked her mother to…'],
+  'ab-ut': ['a / ab + ablative + ut / ne', 'Indirect command. You demand or ask FROM someone: ab hostibus postulaverunt ut… = they demanded from the enemy that…'],
+  'acc-inf': ['Accusative + infinitive, no ut', 'An order with an infinitive, not ut: milites pugnare iussit = he ordered the soldiers to fight.'],
+  'is': ['Accusative + infinitive = “that…”', 'Indirect statement, after saying, thinking, knowing, hearing: dixit hostes venire = he said that the enemy was coming.'],
+  'dat': ['Dative (special verb)', 'The person is dative, not accusative: tibi credo = I believe you.'],
+  'acc-dat': ['Accusative thing + dative person', 'Give / hand over something TO someone: puellae donum dedit = he gave the girl a gift.'],
+  'comp': ['Just an infinitive (complementary)', 'Can / ought / want / begin / decide TO do something: pugnare possunt = they can fight.'],
+  'fear': ['ne / ut + subjunctive (fear clause)', 'timeo ne = I fear THAT; timeo ut = I fear that… NOT. Backwards from what you expect.'],
+  'iq': ['Question word + subjunctive', 'Indirect question: cur, ubi, quis… + subjunctive: nescio cur venerit = I don’t know why he came.'],
+  'sep': ['Ablative of separation', 'Free or keep FROM something, often no preposition: periculo liberavit = he freed them from danger.'],
+  'relp': ['qui / ut + subjunctive (purpose)', 'Sent people TO do something: legatos misit qui pacem peterent = he sent envoys to ask for peace.'],
+  'res': ['ut + subjunctive (result)', 'accidit ut… = it happened that… The ut clause says what happened.'],
+};
+// [verb as in the word list, its other right answers…], meaning, example (bracketed word is the person / thing it takes), English.
+export const VERB_TAKES = [
+  [['impero', 'dat-ut'], 'order, command', 'Dux [militibus] imperavit ut pugnarent.', 'The general ordered the soldiers to fight.'],
+  [['persuadeo', 'dat-ut'], 'persuade', 'Caesar [Gallis] persuasit ne fugerent.', 'Caesar persuaded the Gauls not to flee.'],
+  [['mando', 'dat-ut', 'acc-dat'], 'command, entrust', 'Consul [legato] mandavit ut castra muniret.', 'The consul ordered the lieutenant to fortify the camp.'],
+  [['rogo', 'acc-ut', 'iq'], 'ask', 'Puella [matrem] rogavit ut veniret.', 'The girl asked her mother to come.'],
+  [['oro', 'acc-ut'], 'beg', 'Captivi [Caesarem] oraverunt ne se interficeret.', 'The captives begged Caesar not to kill them.'],
+  [['moneo', 'acc-ut'], 'warn, advise', 'Pater [filium] monuit ne pugnaret.', 'The father warned his son not to fight.'],
+  [['postulo', 'ab-ut'], 'demand', 'Romani [ab hostibus] postulaverunt ut arma traderent.', 'The Romans demanded from the enemy that they hand over their weapons.'],
+  [['peto', 'ab-ut'], 'seek, ask', 'Galli [a Caesare] petiverunt ne oppidum deleret.', 'The Gauls asked Caesar not to destroy the town.'],
+  [['iubeo', 'acc-inf'], 'order', 'Dux [milites] pugnare iussit.', 'The general ordered the soldiers to fight. (Same meaning as impero, but accusative + infinitive.)'],
+  [['cogo', 'acc-inf'], 'compel, force', 'Hostes [nostros] fugere coegerunt.', 'The enemy forced our men to flee.'],
+  [['dico', 'is'], 'say, tell', 'Nuntius dixit [hostes] venire.', 'The messenger said that the enemy was coming.'],
+  [['nego', 'is'], 'deny, say… not', 'Puer negavit [se] pecuniam cepisse.', 'The boy said that he had not taken the money.'],
+  [['puto', 'is'], 'think', 'Putabam [te] amicum esse.', 'I thought that you were a friend.'],
+  [['spero', 'is'], 'hope', 'Speramus [nos] victuros esse.', 'We hope that we will win.'],
+  [['sentio', 'is'], 'feel, realize', 'Caesar sensit [hostes] fugere.', 'Caesar realized that the enemy was fleeing.'],
+  [['scio', 'is'], 'know', 'Scio [te] fortem esse.', 'I know that you are brave.'],
+  [['cognosco', 'is'], 'learn, find out', 'Caesar cognovit [Gallos] castra movisse.', 'Caesar found out that the Gauls had moved camp.'],
+  [['nuntio', 'is', 'acc-dat'], 'announce, report', 'Nuntiaverunt [Romanos] vicisse.', 'They announced that the Romans had won.'],
+  [['audio', 'is'], 'hear', 'Audivi [regem] mortuum esse.', 'I heard that the king had died.'],
+  [['respondeo', 'is'], 'reply, answer', 'Respondit [se] non venturum esse.', 'He replied that he would not come.'],
+  [['credo', 'dat', 'is'], 'believe, trust', '[Tibi] credo.', 'I believe you.'],
+  [['do', 'acc-dat'], 'give', 'Puer [puellae] donum dedit.', 'The boy gave the girl a gift.'],
+  [['trado', 'acc-dat'], 'hand over, surrender', 'Oppidum [hostibus] tradiderunt.', 'They handed the town over to the enemy.'],
+  [['possum', 'comp'], 'be able, can', 'Milites [pugnare] non possunt.', 'The soldiers can’t fight.'],
+  [['debeo', 'comp'], 'owe, ought', 'Patriam [defendere] debemus.', 'We ought to defend our country.'],
+  [['cupio', 'comp', 'is'], 'want, desire', 'Graeci liberi [esse] cupiebant.', 'The Greeks wanted to be free.'],
+  [['incipio', 'comp'], 'begin', 'Milites castra [munire] inceperunt.', 'The soldiers began to fortify the camp.'],
+  [['constituo', 'comp'], 'decide', 'Caesar bellum [gerere] constituit.', 'Caesar decided to wage war.'],
+  [['paro', 'comp'], 'prepare', 'Hostes oppidum [oppugnare] parabant.', 'The enemy were preparing to attack the town.'],
+  [['dubito', 'comp', 'iq'], 'doubt, hesitate', 'Milites [pugnare] non dubitaverunt.', 'The soldiers did not hesitate to fight.'],
+  [['timeo', 'fear', 'comp'], 'fear', 'Timeo [ne] hostes veniant.', 'I fear that the enemy will come.'],
+  [['nescio', 'iq', 'is', 'comp'], 'not know', 'Nescio [cur] venerit.', 'I don’t know why he came.'],
+  [['quaero', 'iq'], 'seek, ask', 'Ex me quaesivit [ubi] pater esset.', 'He asked me where my father was.'],
+  [['libero', 'sep'], 'free, set free', 'Flamininus Graecos [periculo] liberavit.', 'Flamininus freed the Greeks from danger.'],
+  [['prohibeo', 'sep', 'acc-inf'], 'keep from, prevent', 'Romani hostes [oppido] prohibuerunt.', 'The Romans kept the enemy from the town.'],
+  [['mitto', 'relp'], 'send', 'Caesar legatos misit [qui] pacem peterent.', 'Caesar sent envoys to ask for peace.'],
+  [['accido', 'res'], 'happen', 'Accidit [ut] hostes eo die venirent.', 'It happened that the enemy came on that day.'],
+].map(([[verb, ...codes], meaning, la, en]) => ({ verb, codes, meaning, la, en }));
+// One question: what does this verb take? Wrong choices never include another right answer for that verb.
+export function takesQ(v) {
+  const others = shuf(Object.keys(TAKES).filter((c) => !v.codes.includes(c))).slice(0, 3);
+  return {
+    topic: 'mooduse', choice: true, head: null, rule: 'mooduse', id: 'take:' + v.verb, tag: 'What the verb takes',
+    sentence: '[' + v.verb + '] = ' + v.meaning, prompt: 'What does it take?', ask: 'what it takes',
+    en: v.la.replace(/[[\]]/g, '') + ' = ' + v.en, why: TAKES[v.codes[0]][1],
+    answer: v.codes[0], choices: shuf([v.codes[0], ...others]).map((c) => ({ id: c, label: TAKES[c][0], sub: '' })),
+  };
+}
+export const takesItems = (n = 15) => shuf(VERB_TAKES).slice(0, n).map((v) => ({ kind: 'gram', q: takesQ(v), topic: 'mooduse', key: 'g' + Math.random() }));

@@ -1,5 +1,5 @@
 // Midyear: sight passages, case / mood labels, history notes.
-import { USES, PASSAGES, MARKS, LINES, usesQ, isVerbUse } from '../src/midyear.js';
+import { USES, PASSAGES, MARKS, LINES, usesQ, isVerbUse, TAKES, VERB_TAKES, takesQ } from '../src/midyear.js';
 import { HISTORY } from '../src/history.js';
 import { SHEET_WORDS } from '../src/vocabmiss.js';
 import { SETS } from '../src/model.js';
@@ -20,5 +20,10 @@ for (let i = 0; i < 300; i++) {
 if (HISTORY.essays.length !== 5 || HISTORY.essays.some((e) => !e.q || !e.thesis || !e.model || e.points.length < 4)) fail('history essays');
 const heads = new Set(SETS.filter((s) => +s.short.slice(1) <= 49).flatMap((s) => s.cards.map((c) => c.forms[0])));
 SHEET_WORDS.forEach((w) => { if (!heads.has(w)) fail('sheet word not in lessons 1-49', w); });
+VERB_TAKES.forEach((v) => {
+  if (!heads.has(v.verb)) fail('take verb not in lessons 1-49', v.verb);
+  if (v.codes.some((c) => !TAKES[c]) || !/\[[^\]]+\]/.test(v.la)) fail('bad take entry', v.verb);
+  for (let i = 0; i < 20; i++) { const q = takesQ(v), ids = q.choices.map((c) => c.id); if (ids.length !== 4 || new Set(ids).size !== 4 || ids.filter((c) => v.codes.includes(c)).length !== 1) fail('bad take choices', v.verb, ids); }
+});
 if (!bad) console.log('midyear ok');
 process.exitCode = bad ? 1 : 0;

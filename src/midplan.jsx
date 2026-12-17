@@ -4,6 +4,7 @@ import { Btn, Panel, cx } from './ui.jsx';
 import { daysUntil, dateOf } from './course.js';
 import { PAPER } from './papers.js';
 import { MISSED_WORDS } from './vocabmiss.js';
+import { TAKES, VERB_TAKES } from './midyear.js';
 import { SETS, HARD_WORD } from './model.js';
 const HARD_N = SETS.filter((s) => +s.short.slice(1) <= 49).reduce((n, s) => n + s.cards.filter(HARD_WORD).length, 0);
 
@@ -34,6 +35,7 @@ const DAYS = {
   1: [
     ['sort', 'Know it or not? Sort every word', 'Flip through each word in lessons 1–49 (the ones on your sheet are already counted as don’t know) and tap Know or Don’t know. About 2 seconds a word; it saves as you go, so you can stop and come back.', 25],
     ['mine', 'Drill your don’t-know words', 'Your sheet plus everything you marked don’t know. You type the meaning; misses come back. 25 a round, do rounds until they stick.', 20],
+    ['takes', 'What the verb takes: impero + dative + ut, iubeo + accusative + infinitive…', 'Pick what each verb takes; after each one you see an example sentence. The full list is in “What each verb takes” above. 15 questions; do 2 rounds.', 10],
     ['small', 'Small words: adverbs, prepositions, conjunctions', 'procul, sic, tam, tot, mox, ob, propter… 99 of them, 25 at a time, the ones you missed first. Do it twice.', 10],
     ['lookalike', 'Look-alike verbs: commoveo, dimitto, intermitto, pervenio…', 'Verbs that look like a simpler verb but mean something else. You guessed these from the prefix on your test and lost points. 48 of them; do 2 rounds.', 10],
     ['hard', 'Hard words: copia, iubeo, cedo, gero, spatium…', 'The ' + HARD_N + ' words in lessons 1–49 that aren’t obvious (easy ones like puella and video are left out). Words you missed on tests come first. 25 a round; do as many rounds as you can.', 20],
@@ -45,6 +47,7 @@ const DAYS = {
   ],
   0: [
     ['mine', 'Morning: your don’t-know words, one round', 'The ones you still miss come first.', 8],
+    ['takes', 'Morning: what the verb takes, one round', 'impero + dative + ut vs iubeo + accusative + infinitive, and the rest.', 5],
     ['small', 'Morning: small words, one round', 'Adverbs and prepositions, 25 quick cards.', 5],
     ['lookalike', 'Morning: look-alike verbs, one round', 'commoveo, dimitto, pervenio…', 5],
     ['hard', 'Morning: hard words, one round', 'Only the ones you still miss come first.', 5],
@@ -85,6 +88,18 @@ export function MidyearPlan({ a, doneIds, run }) {
           {WEAK.map(([k, n, v]) => <div key={k}><dt className="text-[15px] font-semibold">{k} <span className="font-normal text-muted">· {n} misses</span></dt><dd className="text-[15px] leading-snug">{v}</dd></div>)}
         </dl>
       </div>
+      <details className="rounded-2xl border border-line p-4">
+        <summary className="cursor-pointer text-[17px] font-bold">What each verb takes <span className="text-[13px] font-normal text-muted">which case the person goes in, and ut / ne or an infinitive · click to open</span></summary>
+        <p className="mt-2 text-[15px] leading-snug"><b>The big trap:</b> impero takes the <b>dative + ut</b> (militibus imperavit ut pugnarent), but iubeo takes the <b>accusative + infinitive</b> (milites pugnare iussit). Both mean “ordered the soldiers to fight.” When you see ut / ne after a verb of asking or ordering, translate it as “to” / “not to.”</p>
+        <dl className="mt-3 flex flex-col gap-2.5">
+          {Object.entries(TAKES).map(([code, [label, why]]) => (
+            <div key={code} className="rounded-xl bg-surface px-3.5 py-2.5">
+              <dt className="text-[15px] font-semibold">{label}: <span lang="la" className="font-serif text-[17px] font-normal text-accent">{VERB_TAKES.filter((v) => v.codes[0] === code).map((v) => v.verb).join(', ')}</span></dt>
+              <dd className="text-[14px] leading-snug text-muted">{why}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
       <div className="flex flex-col gap-4">
         {shown.map((k) => {
           const isToday = k === today;
