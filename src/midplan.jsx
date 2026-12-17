@@ -6,6 +6,7 @@ import { PAPER } from './papers.js';
 import { MISSED_WORDS } from './vocabmiss.js';
 import { TAKES, VERB_TAKES, USES, isVerbUse } from './midyear.js';
 import { LESSONS } from './steplessons.js';
+import { HISTORY } from './history.js';
 import { LessonTable } from './steplesson.jsx';
 // Personal pronouns (Jenney ch. 25–28): [pronoun, meaning, singular nom-gen-dat-acc-abl, plural].
 // The full conjugation chart, endings marked with | so they show highlighted. Columns: 1st, 2nd, 3rd, 3rd -io, 4th.
@@ -137,6 +138,21 @@ export function MidyearPlan({ a, doneIds, run, mineLeft, learn }) {
           {WEAK.map(([k, n, v]) => <div key={k}><dt className="text-[15px] font-semibold">{k} <span className="font-normal text-muted">· {n} misses</span></dt><dd className="text-[15px] leading-snug">{v}</dd></div>)}
         </dl>
       </div>
+      <section className="flex flex-col gap-3 rounded-2xl border border-accent/40 bg-accent-soft/30 p-4">
+        <div>
+          <h3 className="text-[18px] font-bold">History essays: Zoch ch. 15 <span className="text-[14px] font-normal text-muted">Part 5 · you write 2 of 5 in 15 minutes</span></h3>
+          <p className="text-[15px] leading-snug text-muted">Learn these 3; they share facts. Each lesson shows one point at a time, then hides it and asks you a question.</p>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {HISTORY.pick.map((n) => (
+            <button key={n} type="button" onClick={() => learn('h' + n)} className="flex flex-col gap-1 rounded-xl border border-line bg-surface px-3.5 py-3 text-left hover:border-accent/60">
+              <span className="flex items-center gap-1.5 text-[13px] font-semibold text-accent"><GraduationCap size={14} />Question {n} · 5 min</span>
+              <span className="text-[15px] font-semibold leading-snug">{HISTORY.essays[n - 1].q}</span>
+            </button>
+          ))}
+        </div>
+        <Btn size="sm" className="self-start" onClick={() => run('history')}>All 5 questions, the points to write, and the timeline <ArrowRight size={15} /></Btn>
+      </section>
       <div className="grid gap-3 lg:grid-cols-2">
         <LessonCard title="3rd and 4th conjugation" line="rego, capio, audio: why their endings are different, the future trap, and the vowel trick. 9 short steps, each with a question." mins={8}
           onLearn={() => learn('conj')} chart={<LessonTable table={CONJ_CHART} />} />
