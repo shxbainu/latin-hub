@@ -7,10 +7,10 @@ import {
   SETS, SET, dueItems, endOfToday, buildQueue, grammarQ, weakTopics, troubleWords, patternsThisWeek, PATTERNS, streak, todayKey,
   isLearned, allItems, genderClass, cardOf, itemAssessment, prepItems, setOfLesson, TNAME, readiness, cramItems, cramLeft, SMALL_WORD, LOOKALIKE_WORD, HARD_WORD, MINE_WORD,
 } from './model.js';
-import { lessonText } from './mock.jsx';
+import { lessonText, sentItems } from './mock.jsx';
 import { upcoming, nextAssessment, daysUntil, dateOf } from './course.js';
 import { AssessmentCard, PrepSession, whenText, readyOf, usesItems, passageItems } from './coursepage.jsx';
-import { takesItems, caseItems } from './midyear.js';
+import { takesItems, caseItems, verbItems } from './midyear.js';
 import { MidyearPlan } from './midplan.jsx';
 import { paperItems } from './papers.js';
 import { Learn } from './setview.jsx';
@@ -90,6 +90,9 @@ export function Today({ store, go }) {
     else if (id === 'clause') sess(prepItems(store, { lessons: [], topics: ['clause', 'seq'] }, 15), 'Midyear · subjunctive uses and sequence');
     else if (id === 'pron') sess(prepItems(store, { lessons: [], topics: ['p-ego', 'p-tu', 'p-nos', 'p-vos', 'p-sui', 'p-is'] }, 12), 'Midyear · personal pronouns');
     else if (id === 'cases') sess(caseItems(), 'Midyear · case uses');
+    else if (id === 'verbuses') sess(verbItems(), 'Midyear · verb mood and use');
+    else if (id === 'pinf') sess(prepItems(store, { lessons: [], topics: ['part', 'inf', 'imp'] }, 15), 'Midyear · participles, infinitives, commands');
+    else if (id === 'sent') sess(sentItems(), 'Midyear · sentences: translate, label the subjunctive');
     else if (id === 'takes') sess(takesItems(), 'Midyear · what the verb takes');
     else if (id === 'uses') sess(usesItems(), 'Midyear · case & verb uses');
     else if (id === 'passage') sess(passageItems(), 'Midyear · sight passage');

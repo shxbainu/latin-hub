@@ -280,6 +280,14 @@ export function takesQ(v) {
 export const takesItems = (n = 15) => shuf(VERB_TAKES).slice(0, n).map((v) => ({ kind: 'gram', q: takesQ(v), topic: 'mooduse', key: 'g' + Math.random() }));
 
 // A round of case-use questions covering as many different uses as possible (one example per use).
+// Part 4c: label the mood and use of verbs (portare – infinitive of indirect statement). One per use, then repeats.
+export const verbItems = (n = 15) => {
+  const codes = shuf(Object.keys(USES).filter((c) => isVerbUse(c) && MARKS.some((m) => m.code === c)));
+  return Array.from({ length: n }, (_, i) => {
+    const ms = MARKS.filter((m) => m.code === codes[i % codes.length]), q = usesQ(null, ms[Math.floor(Math.random() * ms.length)]);
+    return { kind: 'gram', q, topic: q.topic, key: 'g' + Math.random() };
+  });
+};
 export const caseItems = (n = 20) => shuf(Object.keys(USES).filter((c) => !isVerbUse(c))).slice(0, n).map((c) => {
   const ms = MARKS.filter((m) => m.code === c), q = usesQ(null, ms[Math.floor(Math.random() * ms.length)]);
   return { kind: 'gram', q, topic: q.topic, key: 'g' + Math.random() };

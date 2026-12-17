@@ -28,7 +28,8 @@ const PRONS = [
 ];
 // Every noun case use, grouped by case, for the cheat sheet.
 const CASE_GROUPS = [['Nominative', /^(nom|appos)/], ['Genitive', /^gen/], ['Dative', /^dat/], ['Accusative', /^acc/], ['Ablative', /^abl/], ['Vocative and locative', /^(voc|loc)/]]
-  .map(([name, re]) => [name, Object.entries(USES).filter(([c]) => !isVerbUse(c) && re.test(c))]);
+  .map(([name, re]) => [name, Object.entries(USES).filter(([c]) => !isVerbUse(c) && re.test(c))])
+  .concat([['Verbs: mood and use (portare – infinitive of indirect statement)', Object.entries(USES).filter(([c]) => isVerbUse(c))]]);
 import { SETS, HARD_WORD } from './model.js';
 const HARD_N = SETS.filter((s) => +s.short.slice(1) <= 49).reduce((n, s) => n + s.cards.filter(HARD_WORD).length, 0);
 
@@ -59,7 +60,7 @@ const DAYS = {
   1: [
     ['sort', 'Know it or not? Sort every word', 'Flip through each word in lessons 1–49 (the ones on your sheet are already counted as don’t know) and tap Know or Don’t know. About 2 seconds a word; it saves as you go, so you can stop and come back.', 25],
     ['mine', 'Drill your don’t-know words', 'Your sheet plus everything you marked don’t know. You type the meaning; misses come back. 25 a round, do rounds until they stick.', 20],
-    ['cases', 'Case uses: label 20 nouns', 'Every case use from Jenney’s, one example sentence each: abl. of means, acc. of extent of time, dat. of purpose… The full list is in “Every case use” above. Part 4 is 35%; do 2 rounds.', 12],
+    ['cases', 'Case uses: label 20 nouns', 'Every case use from Jenney’s, one example sentence each: abl. of means, acc. of extent of time, dat. of purpose… The full list is in “Every case and verb use” above. Part 4 is 35%; do 2 rounds.', 12],
     ['pron', 'Personal pronouns: ego, tu, nos, vos, sui, is', 'Your teacher wrote “Review pronouns, ch. 25–28.” Read the chart above, then fill in 12 forms: mihi, tui, vobis, eius…', 8],
     ['takes', 'What the verb takes: impero + dative + ut, iubeo + accusative + infinitive…', 'Pick what each verb takes; after each one you see an example sentence. The full list is in “What each verb takes” above. 15 questions; do 2 rounds.', 10],
     ['small', 'Small words: adverbs, prepositions, conjunctions', 'procul, sic, tam, tot, mox, ob, propter… 99 of them, 25 at a time, the ones you missed first. Do it twice.', 10],
@@ -72,17 +73,19 @@ const DAYS = {
     ['mock', 'If you still have energy: midyear mock', 'Every Latin part, timed.', 15],
   ],
   0: [
-    ['mine', 'Vocab: every don’t-know word until all are right', 'All the words you sorted as don’t know, plus your sheet, 25 a round. Words you got right stop coming; misses keep coming back. Do rounds until the counter below says 0.', 60],
-    ['conj', 'Conjugations: 20 verb forms', 'Open “Why 3rd and 4th conjugation are weird” above first (5 min). Then present, imperfect, future, perfect system, perfect passives, sum and possum. Read the rule on every miss.', 15],
-    ['pp', 'Principal parts: 20 verbs', 'See the verb, type all four parts: teneo, tenere, tenui, tentum. Needed for every perfect and passive form.', 15],
-    ['subj', 'Making subjunctives: 20 forms', 'Present (amet, moneat, regat, audiat), imperfect (infinitive + -m), perfect (-erim), pluperfect (-issem), active and passive.', 15],
-    ['decl', 'Declensions and pronouns: 20 forms', 'Noun endings (mari, vestium, auribus), plus ego, tu, is, hic, ille, qui.', 15],
-    ['cases', 'Case uses: label 20 nouns', 'Open “Every case use” above first. Part 4 (sight) is 35%.', 20],
-    ['clause', 'Subjunctive uses and sequence: 15 questions', 'Purpose, result, indirect command, indirect question, cum, fear: which one, and which tense.', 10],
-    ['takes', 'What the verb takes: one round', 'impero + dative + ut vs iubeo + accusative + infinitive.', 10],
-    ['history', 'History from zero: learn 3 essays', 'You answer 2 of the 5 in 15 minutes, so learn 3. Read the chapter notes (10 min). Pick 3 questions and read their model answers (15 min). Close it and write each thesis plus 3 facts (names, dates, Latin terms) from memory, then check (15 min).', 40],
-    ['passage', 'Sight passage', 'Translate line by line, then label case and mood. This is the biggest part of the exam.', 20],
-    ['papers', 'If you have time left: paper mistakes', 'The ones you still miss come first.', 10],
+    ['mine', 'Part 1 · Vocab: every don’t-know word until all are right', 'All the words you sorted as don’t know, plus your sheet, 25 a round. Words you got right stop coming; misses keep coming back. Do rounds until the counter below says 0. On the test you get 10 minutes for 100 words, so answer fast.', 60],
+    ['conj', 'Part 2 · Conjugations: 20 verb forms', 'Open “Why 3rd and 4th conjugation are weird” above first (5 min). Then present, imperfect, future, perfect system, perfect passives, sum and possum: “1st person plural present active indicative of amo = amamus.”', 15],
+    ['pp', 'Part 2 · Principal parts: 20 verbs', 'See the verb, type all four parts: teneo, tenere, tenui, tentum. Needed for every perfect and passive form.', 10],
+    ['subj', 'Part 2 · Making subjunctives: 20 forms', 'Present (amet, moneat, regat, audiat), imperfect (infinitive + -m), perfect (-erim), pluperfect (-issem), active and passive.', 15],
+    ['decl', 'Part 2 · Declensions and pronouns: 20 forms', '“Gen. sing. of rex = regis.” Noun endings (mari, vestium, auribus), plus ego, tu, is, hic, ille, qui.', 15],
+    ['pinf', 'Part 2 · Participles, infinitives, commands: 15 forms', 'Your 2nd-weakest area on your papers: ferens, scriptus, secuturus, amari, regi, audi.', 10],
+    ['sent', 'Part 3 · Sentences: translate, label the subjunctive', 'Like the test: translate each sentence, name each subjunctive (nuntiaret – purpose clause). Not every sentence has one, so check the verb first.', 20],
+    ['clause', 'Part 3 · Subjunctive uses and sequence: 15 questions', 'Purpose, result, indirect command, indirect question, cum, fear: which one, and which tense.', 10],
+    ['cases', 'Part 4 · Case uses: label 20 nouns', 'gladiis – abl. of means. Open “Every case and verb use” above first.', 15],
+    ['verbuses', 'Part 4 · Verb mood and use: label 15 verbs', 'portare – infinitive of indirect statement. Indicative, imperative, the infinitives, participles, every subjunctive use. The list is in “Every case and verb use” above.', 10],
+    ['passage', 'Part 4 · Sight passage', 'Translate line by line, then label case and mood. Both passages are probably about Zoch ch. 15; this is the biggest part of the exam (35%).', 20],
+    ['history', 'Part 5 · History from zero: learn 3 essays', 'You answer 2 of the 5 in 15 minutes, so learn 3. Read the chapter notes (10 min). Pick 3 questions and read their model answers (15 min). Close it and write each thesis plus 3 facts (names, dates, Latin terms) from memory, then check (15 min).', 40],
+    ['takes', 'If you have time left: what the verb takes', 'impero + dative + ut vs iubeo + accusative + infinitive.', 5],
   ],
 };
 
@@ -162,7 +165,7 @@ export function MidyearPlan({ a, doneIds, run, mineLeft }) {
         </ul>
       </details>
       <details className="rounded-2xl border border-line p-4">
-        <summary className="cursor-pointer text-[17px] font-bold">Every case use <span className="text-[13px] font-normal text-muted">for labeling nouns and pronouns on the sight passages · click to open</span></summary>
+        <summary className="cursor-pointer text-[17px] font-bold">Every case and verb use <span className="text-[13px] font-normal text-muted">for labeling nouns, pronouns and verbs on the sight passages · click to open</span></summary>
         <p className="mt-2 text-[15px] leading-snug"><b>How to label:</b> 1) find the case from the ending, 2) ask what job the word does, 3) write both: <i>gladiis – abl. of means</i>. A preposition usually decides it for you (in + abl. = place where, cum + person = accompaniment, a / ab + person with a passive verb = agent). There’s no “ablative of purpose”: purpose is the <b>dative of purpose</b> (auxilio = as help), ad + accusative, or ut + subjunctive.</p>
         <div className="mt-3 grid gap-3 lg:grid-cols-2">
           {CASE_GROUPS.map(([name, uses]) => (

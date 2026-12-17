@@ -43,6 +43,12 @@ function buildParts(store, cfg) {
 // Midyear layout (sight translation is the biggest part). History essays are practiced in the Prep plan, not here.
 export const MID_PARTS = [['vocab', 'Vocabulary: Latin → English', 4], ['forms', 'Forms', 4], ['sent', 'Sentences: translate, label the subjunctive', 6], ['sight', 'Sight passage: translate, label case and mood', 10]];
 const trItem = (s, part) => ({ kind: 'tr', s: { dir: 'la', key: [], tip: '', ...s }, topic: 'clause', key: 'tr' + Math.random(), part });
+// Part 3 practice: translate whole sentences, label the subjunctive. Not all are subjunctive, like the real test.
+export const sentItems = () => shuffle([
+  ...shuffle(SENTENCES.filter((x) => x.dir === 'la')).slice(0, 4).map((x) => trItem(x, 'sent')),
+  ...shuffle(LINES).slice(0, 2).map((x) => trItem(x, 'sent')),
+  ...[0, 1, 2, 3].map(() => { const q = laSentenceQ('type'); return { kind: 'gram', q, topic: q.topic, key: 'g' + Math.random() }; }),
+]);
 function buildMidyear(store, cfg) {
   const lessons = new Set(cfg.lessons), le = [];
   SETS.forEach((set) => {
