@@ -77,7 +77,7 @@ const DAYS = {
     ['conj', 'Part 2 · Conjugations: 20 verb forms', 'Now drill it: present, imperfect, future, perfect system, perfect passives, sum and possum: “1st person plural present active indicative of amo = amamus.”', 10],
     ['pp', 'Part 2 · Principal parts: 20 verbs', 'See the verb, type all four parts: teneo, tenere, tenui, tentum. Needed for every perfect and passive form.', 10],
     ['subj', 'Part 2 · Making subjunctives: 20 forms', 'Present (amet, moneat, regat, audiat), imperfect (infinitive + -m), perfect (-erim), pluperfect (-issem), active and passive.', 15],
-    ['lpron', 'Part 2 · Personal pronouns: fill out the whole chart', 'Type every form of ego, nos, tu, vos, sui, then is / ea / id, from memory. Check, then redo the wrong boxes until both charts are all right.', 8],
+    ['lpron', 'Part 2 · Pronouns: fill out the full chart for each one', 'ego, tu, sui, is, then hic, ille, ipse, idem, qui: one chart each. Check, then redo the wrong boxes until each chart is all right.', 15],
     ['decl', 'Part 2 · Declensions and pronouns: 20 forms', '“Gen. sing. of rex = regis.” Noun endings (mari, vestium, auribus), plus ego, tu, is, hic, ille, qui.', 10],
     ['pinf', 'Part 2 · Participles, infinitives, commands: 15 forms', 'Your 2nd-weakest area on your papers: ferens, scriptus, secuturus, amari, regi, audi.', 10],
     ['sent', 'Part 3 · Sentences: translate, label the subjunctive', 'Like the test: translate each sentence, name each subjunctive (nuntiaret – purpose clause). Not every sentence has one, so check the verb first.', 20],
@@ -157,8 +157,8 @@ export function MidyearPlan({ a, doneIds, run, mineLeft, learn }) {
       <div className="grid gap-3 lg:grid-cols-2">
         <LessonCard title="3rd and 4th conjugation" line="rego, capio, audio: why their endings are different, the future trap, and the vowel trick. 9 short steps, each with a question." mins={8}
           onLearn={() => learn('conj')} chart={<LessonTable table={CONJ_CHART} />} />
-        <LessonCard title="Personal pronouns" line="ego, tu, nos, vos, sui, is / ea / id. Fill out the whole chart from memory, check it, then redo just the boxes you got wrong (mihi, tui, vobis were on your test)." mins={8}
-          learnLabel="Fill out the whole chart" onLearn={() => learn('pronchart')}
+        <LessonCard title="Pronoun charts" line="A full chart for each pronoun: ego, tu, sui, is, hic, ille, ipse, idem, qui. Fill each one out from memory, check it, then redo just the boxes you got wrong (mihi, tui, vobis were on your test)." mins={15}
+          learnLabel="Fill out the charts" onLearn={() => learn('pronchart')}
           extra={<Btn size="sm" onClick={() => learn('pron')}>Step-by-step lesson</Btn>} chart={<div className="flex flex-col gap-3">{LESSONS.pron.steps.slice(0, 5).map((st) => <div key={st.h}><p className="mb-1 text-[14px] font-bold">{st.h}</p><LessonTable table={st.table} /></div>)}</div>} />
       </div>
       <details className="rounded-2xl border border-line p-4">
