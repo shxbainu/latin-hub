@@ -1135,5 +1135,181 @@ export const PAPER_RAW = [
   "wrote": "tantas flores, tantos urbes",
   "right": "tantos flores, tantas urbes",
   "rule": "flos is masculine (tantos), urbs is feminine (tantas): match the noun's gender, not its ending."
+ },
+ {
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "sentence",
+  "prompt": "Centurio a militibus quaesivit quot hostes prope vallum consisterent.",
+  "wrote": "The centurion asked the soldiers how many enemies were assembled near the valley",
+  "right": "The centurion asked the soldiers how many enemies were halting near the rampart / The centurion asked the soldiers how many enemies stood near the rampart",
+  "rule": "vallum = rampart (the wall around a camp); valley is valles. quot + subjunctive = indirect question: how many."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "sentence",
+  "prompt": "Tanta erat tempestas ut milites impediti e castris produci non possent.",
+  "wrote": "The storm was so great that the soldiers would not be led out of the camps",
+  "right": "The storm was so great that the hindered soldiers could not be led out of the camp",
+  "rule": "impediti = hindered (impeditus). possent = could, not would. castra is plural in form but means one camp."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "sentence",
+  "prompt": "Cum nuntius ad regem venisset, rex eum rogavit ut sibi de calamitate renuntiaret.",
+  "wrote": "When the messenger had come to the king, the king asked him to bring back word to him about the storm",
+  "right": "When the messenger had come to the king, the king asked him to report to him about the disaster",
+  "rule": "calamitas = disaster (storm is tempestas). rogavit ut + subjunctive = asked him to… sibi = to him (the king)."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "sentence",
+  "prompt": "Mercator timebat ne hostes aedificia incenderent, ergo cives ut urbem conservarent rogavit.",
+  "wrote": "The merchant was fearing that the enemy would set fire to the buildings, therefore he asked the citizens to remain in the city",
+  "right": "The merchant was afraid that the enemy would set fire to the buildings, therefore he asked the citizens to save the city",
+  "rule": "conservo = save, keep (not remain). ut urbem conservarent after rogavit = indirect command: to save the city."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "sentence",
+  "prompt": "Centurio credidit milites nostros hostes pulsuros esse et vallum conservaturos esse.",
+  "wrote": "The centurion trusted that his soldiers would rout our enemies and would keep the valley",
+  "right": "The centurion believed that our soldiers would drive back the enemy and would save the rampart",
+  "rule": "milites nostros = our soldiers, the accusative subject of the infinitive; hostes is the object. credo + accusative + infinitive = believe that. vallum = rampart."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "forms",
+  "prompt": "tu: genitive singular",
+  "wrote": "t—",
+  "right": "tui",
+  "rule": "tu, tui, tibi, te, te. Plural vos, vestrum, vobis, vos, vobis."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "forms",
+  "prompt": "ego: dative singular",
+  "wrote": "eo",
+  "right": "mihi",
+  "rule": "ego, mei, mihi, me, me. Plural nos, nostrum, nobis, nos, nobis."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "forms",
+  "prompt": "vis (force): dative singular",
+  "wrote": "vir",
+  "right": "vi",
+  "rule": "vis is irregular: vis, —, vi, vim, vi. Plural vires, virium, viribus, vires, viribus. vir is “man”."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "forms",
+  "prompt": "illa (f.): ablative singular",
+  "wrote": "ille",
+  "right": "illa",
+  "rule": "ille, illa, illud: ablative singular illo, illa, illo (like bonus)."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "forms",
+  "prompt": "mare: ablative singular",
+  "wrote": "mo",
+  "right": "mari",
+  "rule": "mare is an i-stem neuter in -e: abl. sg. mari, nom. pl. maria, gen. pl. marium."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "forms",
+  "prompt": "Marcus Porcius Cato: vocative singular",
+  "wrote": "Marci Porci Cato",
+  "right": "Marce Porci Cato",
+  "rule": "-us → -e (Marce), -ius → -i (Porci), and a 3rd-declension vocative is the same as the nominative (Cato)."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "forms",
+  "prompt": "vestis: genitive plural",
+  "wrote": "vestem",
+  "right": "vestium",
+  "rule": "vestis is an i-stem (-is nouns with the same number of syllables in nom. and gen.): gen. pl. -ium."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "forms",
+  "prompt": "auris: dative plural",
+  "wrote": "aures",
+  "right": "auribus",
+  "rule": "3rd declension dative and ablative plural end in -ibus."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "forms",
+  "prompt": "vos: ablative plural",
+  "wrote": "vo",
+  "right": "vobis",
+  "rule": "vos, vestrum, vobis, vos, vobis."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "vocab",
+  "prompt": "regio: meaning",
+  "wrote": "rule",
+  "right": "region, direction",
+  "rule": "regio, regionis f. = region. (rule is rego / regnum.)"
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "vocab",
+  "prompt": "accido: meaning",
+  "wrote": "kill, slay",
+  "right": "happen, fall upon",
+  "rule": "accido = happen (accidit ut = it happened that). occido = kill."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "vocab",
+  "prompt": "praetereā: meaning",
+  "wrote": "(blank)",
+  "right": "besides, moreover",
+  "rule": "praeterea = besides, moreover."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "vocab",
+  "prompt": "impeditus: meaning",
+  "wrote": "disadvantaged",
+  "right": "hindered, in difficulty",
+  "rule": "impeditus = hindered (from impedio, hinder). impedimenta = baggage."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "vocab",
+  "prompt": "subitō: meaning",
+  "wrote": "almost",
+  "right": "suddenly",
+  "rule": "subito = suddenly. almost is paene."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "vocab",
+  "prompt": "procul: meaning",
+  "wrote": "almost",
+  "right": "at some distance, far",
+  "rule": "procul = at a distance, far off."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "vocab",
+  "prompt": "quot: meaning",
+  "wrote": "how much",
+  "right": "how many",
+  "rule": "quot = how many (quantus = how great / how much). tot = so many."
+ },
+{
+  "img": "Jenney 1-49 test (Dec 16)",
+  "section": "vocab",
+  "prompt": "umquam: meaning",
+  "wrote": "always",
+  "right": "ever",
+  "rule": "umquam = ever; numquam = never; semper = always."
  }
 ];

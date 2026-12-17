@@ -4,6 +4,7 @@ export const MISSED_WORDS = [
   'tantus', 'accido', 'regio', 'tribunus', 'cupiditas', 'deficio', 'dimitto', 'incito', 'intermitto', 'negotium', 'tot', 'sic', 'flumen',
   'coorior', 'venio', 'pervenio', 'imperator', 'copia',
   'olim', 'puer', 'tandem', 'ab', 'imperium', 'oppidum', 'dux', 'hora', 'pedes',
+  'vallum', 'calamitas', 'conservo', 'impeditus', 'subito', 'procul', 'quot', 'umquam', 'praeterea', 'regio', 'vis', 'consisto',
 ];
 // Words that are obvious (English look-alikes, names, first-year basics). Everything else in lessons 1–49 counts as a hard word.
 export const EASY_WORDS = `aqua femina fortuna Gallia insula Italia lingua littera memoria natura poeta provincia puella vita est sunt amicitia patria

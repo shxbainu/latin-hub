@@ -83,6 +83,7 @@ export function Today({ store, go }) {
     else if (id === 'hard') sess(cramItems(store, mid.lessons, HARD_WORD), 'Midyear · hard words: the ones that aren’t obvious');
     else if (id === 'lookalike') sess(cramItems(store, mid.lessons, LOOKALIKE_WORD), 'Midyear · look-alike verbs: commoveo, dimitto, pervenio…');
     else if (id === 'small') sess(cramItems(store, mid.lessons, SMALL_WORD), 'Midyear · small words: adverbs, prepositions, conjunctions');
+    else if (id === 'pron') sess(prepItems(store, { lessons: [], topics: ['p-ego', 'p-tu', 'p-nos', 'p-vos', 'p-sui', 'p-is'] }, 12), 'Midyear · personal pronouns');
     else if (id === 'cases') sess(caseItems(), 'Midyear · case uses');
     else if (id === 'takes') sess(takesItems(), 'Midyear · what the verb takes');
     else if (id === 'uses') sess(usesItems(), 'Midyear · case & verb uses');
